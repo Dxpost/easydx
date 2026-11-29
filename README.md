@@ -20,7 +20,7 @@ The panel runs in your browser; everything runs on your own PC. The program is a
 
 ## Download
 
-A ready-to-run Windows version will appear under [Releases](../../releases). See **MANUAL.txt** (English) or **HANDLEIDING.txt** (Dutch).
+**Download:** the ready-to-run Windows version is under [Releases](../../releases/latest) (EasyDX_Windows.zip). See **MANUAL.txt** (English) or **HANDLEIDING.txt** (Dutch).
 
 ## Run from source
 
@@ -50,7 +50,7 @@ Made by DX Luisterpost (a Dutch listening post), together with Claude (AI).
 
 **EasyDX** is een gratis ontvangstprogramma voor Windows en de RTL-SDR-dongle, van 0,5 MHz tot 1,7 GHz. Het ziet eruit als een echte ontvanger: draaien, luisteren, loggen. Het programma is er in het Nederlands en Engels.
 
-- Kant-en-klare versie: komt onder [Releases](../../releases). Lees **HANDLEIDING.txt**.
+- Kant-en-klare versie: staat onder [Releases](../../releases/latest) (EasyDX_Windows.zip). Lees **HANDLEIDING.txt**.
 - Zelf uit de broncode draaien: zie **LEESMIJ.txt**.
 - Vragen of ideeën: via [Issues](../../issues), met je versienummer.
 - Een kopje koffie: [ko-fi.com/dxluisterpost](https://ko-fi.com/dxluisterpost) – helemaal vrijwillig.
