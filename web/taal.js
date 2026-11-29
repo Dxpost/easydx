@@ -379,6 +379,7 @@
     ['Geen geluid: {}', 'No audio: {}'],
     ['SINPO gemeten: {}', 'SINPO measured: {}'], ['buur {}', 'neighbour {}'],
     ['In gebruik: {}', 'In use: {}'],
+    ['Gekozen: {}. Klik op OPSLAAN.', 'Selected: {}. Click SAVE.'], ['coördinaten {}', 'coordinates {}'],
     ['Kalibreren: afwijking te groot ({}) – staat de zender op de juiste frequentie?', 'Calibrate: offset too large ({}) – is the station on the correct frequency?'],
     ['Frequentiecorrectie dongle: {} (was {})', 'Dongle frequency correction: {} (was {})'],
     ['Opgeslagen: opnames\\{}', 'Saved: opnames\\{}'],

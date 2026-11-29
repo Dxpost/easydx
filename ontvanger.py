@@ -42,7 +42,7 @@ import eigen
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.76"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.77"                     # ook subtiel op het paneel (rechts naast het logo)
 INSTELLINGEN = os.path.join(HIER, "instellingen.json")
 ROTOR = None                       # rotorbesturing (rotor.py), gemaakt bij het starten
 TROPO = None                       # tropo-verwachting (tropo.py), gemaakt bij het starten

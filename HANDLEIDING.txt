@@ -63,7 +63,8 @@ programma nieuw is en niet "ondertekend".
 STAP 4. EIGEN LUISTERPOST (bij de eerste start)
 
 Bij de eerste start opent het venster EIGEN LUISTERPOST:
- - Naam op het paneel: bijvoorbeeld DX LUISTERPOST en je woonplaats.
+ - Naam op het paneel: bijvoorbeeld DX LUISTERPOST en je woonplaats. Kies je
+   hieronder je plaats, dan komt die er vanzelf achter (aanpassen mag).
  - Woonplaats: typ je plaats en klik op ZOEK. Kies de juiste uit de lijst en
    klik op OPSLAAN.
 Alleen de plaats wordt gebruikt (afgerond op ongeveer 1 km), nooit je adres.

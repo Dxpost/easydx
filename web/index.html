@@ -1861,8 +1861,19 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     $('eigenPlaats').value = d.plaats || ''; eigenGekozen = null; $('eigenKeuze').innerHTML = ''; eigenMeld('');
     open('eigenScherm'); $('eigenNaam').focus();
   }
+  let eigenAutoNaam = '';
   function eigenKies(p, knop){
     eigenGekozen = p;
+    // naam nog standaard (of eerder automatisch ingevuld)? Dan de plaatsnaam erachter zetten
+    const vak = $('eigenNaam'), nu = vak.value.trim().toUpperCase();
+    if (p.plaats && (nu === '' || nu === 'DX LUISTERPOST' || nu === 'DX LISTENING POST' || nu === eigenAutoNaam)){
+      const basis = nu.startsWith('DX LISTENING POST') ? 'DX LISTENING POST' : nu.startsWith('DX LUISTERPOST') ? 'DX LUISTERPOST'
+                  : (window.EASYDX_TAAL === 'en' ? 'DX LISTENING POST' : 'DX LUISTERPOST');
+      const plaats = p.plaats.toUpperCase();
+      let n = basis + ' ' + plaats;
+      if (n.length > 28) n = ('DX ' + plaats).length <= 28 ? 'DX ' + plaats : plaats.slice(0, 28);
+      vak.value = n; eigenAutoNaam = n;
+    }
     $('eigenKeuze').querySelectorAll('button').forEach(b => { b.style.background = ''; b.setAttribute('aria-selected', 'false'); });
     if (knop){ knop.style.background = '#2a6fb0'; knop.setAttribute('aria-selected', 'true'); }
     eigenMeld('Gekozen: ' + (p.plaats ? p.plaats + (p.provincie ? ' (' + p.provincie + ')' : '') : 'coördinaten ' + p.lat.toFixed(2) + ', ' + p.lon.toFixed(2)) + '. Klik op OPSLAAN.', true);

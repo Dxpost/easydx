@@ -63,7 +63,8 @@ and not "signed".
 STEP 4. MY LISTENING POST (at the first start)
 
 At the first start the window MY LISTENING POST opens:
- - Name on the panel: for example DX LISTENING POST and your town.
+ - Name on the panel: for example DX LISTENING POST and your town. When you
+   choose your town below, it is added automatically (you may change it).
  - Home town: type your town and click SEARCH. Choose the right one from the
    list and click SAVE.
 Only the town is used (rounded to about 1 km), never your address.
