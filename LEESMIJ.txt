@@ -1,0 +1,287 @@
+EASYDX  –  SDR-ontvanger · 0,5 MHz – 1,7 GHz
+Versie 1.15.76
+=====================================================================
+
+EENMALIG INSTALLEREN
+--------------------
+1. Python
+   Download Python (64-bit) van https://www.python.org/downloads/
+   Zet bij de installatie het vinkje aan bij "Add python.exe to PATH".
+
+2. Programma uitpakken
+   Pak deze zip uit naar C:\  (de map DXOntvanger zit al in de zip,
+   dan krijg je vanzelf C:\DXOntvanger). Let op: Windows stelt bij
+   "Alles uitpakken" zelf een andere map voor; wis die en typ C:\
+   (niet in "Program Files" en niet vanuit de zip starten).
+
+3. Driver voor de V4
+   - Download Release.zip van https://github.com/rtlsdrblog/rtl-sdr-blog/releases
+   - Open daarin de map x64 (NIET x86).
+   - Kopieer alle .dll-bestanden daaruit (rtlsdr.dll, msvcr100.dll,
+     pthreadVC2.dll) naar de map "driver" van dit programma.
+   - De WinUSB-driver (Zadig) heb je al als SDR# of SDR++ werkt met je V4.
+
+4. Dubbelklik op installeer.bat en wacht tot "Klaar!" verschijnt.
+
+STARTEN
+-------
+- Sluit eerst SDR#, SDR++ of ander SDR-programma (de dongle kan maar door
+  één programma tegelijk gebruikt worden).
+- Dubbelklik op start.bat. Het frontpaneel opent in je browser.
+- Laat het zwarte venster open; sluit het om de ontvanger te stoppen.
+- demo.bat start de ontvanger zonder dongle, met kunstmatige zenders.
+
+BEDIENING
+---------
+TUNE      muiswiel op de knop, links/rechts klikken, of rondslepen
+          toetsenbord: pijl links/rechts
+FREQUENTIE  klik op de cijfers of typ direct cijfers en Enter.
+          Getal vanaf 500 = kHz (1485, 6070), onder de 500 = MHz
+          (86.3 = 86,3 MHz, 145.5 = 145,5 MHz). Typ je een frequentie in een
+          andere band, dan neemt de ontvanger de mode van die band over.
+AFSTEMINDICATOR  boven de frequentie, zoals op de TEF (AM/SAM/CW):
+          rood pijltje links = je staat te laag, rechts = te hoog,
+          beide + groen bolletje = precies goed (binnen 30 Hz; bij FM
+          binnen 300 Hz, bij WFM binnen 2 kHz).
+          Klik erop om precies op de draaggolf af te stemmen.
+BAND      klik = volgende band, rechtsklik = vorige, of muiswiel.
+          Net als een echte bandschakelaar stopt hij bij de eerste (MG) en
+          de laatste band (PMR446). Draai je langs DAB, dan schakelt de
+          dongle pas om als de knop een seconde stilstaat.
+          Omroepbanden (groen) en amateurbanden (blauw, "HAM"):
+          160m/80m/40m in LSB, 60m/20m/17m/15m/12m/10m in USB, 30m in CW.
+          CB (27 MHz, oranje): start op kanaal 19 in FM. Met STAP op
+          "KANAAL" springt TUNE per kanaalnummer (1-40, ook 23-24-25 in de
+          juiste volgorde). Op het display staat "CB KANAAL 19".
+          VHF/UHF (vanaf versie 1.3, met een antenne voor die banden!):
+            6m HAM 50-52 MHz (USB), 4m HAM 70-70,5 MHz (USB),
+            3,5m 84 t/m 87,5 MHz (WFM, de "3,5 meter" onder de FM-band),
+            FM 87,5-108 MHz (WFM, omroep), LUCHTVAART 118-137 MHz (AM),
+            2m HAM 144-146 MHz (FM), MARIFOON 156-162 MHz (FM),
+            70cm HAM 430-440 MHz (FM), PMR446 (FM).
+          Kleuren: groen = omroep, blauw = HAM, oranje = CB,
+          paars = luchtvaart/marifoon/PMR.
+          Per band worden frequentie, stap en mode onthouden.
+          toetsenbord: Page Up / Page Down
+MODE      AM, SAM (synchrone AM, beste voor zwakke MG-stations),
+          SAM-L / SAM-U (synchrone AM, alleen onderste of bovenste
+          zijband: kies de kant zonder storing), FM (smalle FM voor 27 MHz,
+          10m, 2m, 70cm, marifoon, PMR, met automatische squelch: "SQL OPEN"
+          bij een signaal), WFM (brede FM voor de FM-band en 3,5m, in stereo
+          met RDS, ook met squelch), LSB, USB, CW
+STAP      10 Hz, 100 Hz, 1 kHz, 5 kHz, 9 kHz, 10 kHz (CB: per kanaal),
+          12,5 kHz, 25 kHz, 50 kHz, 100 kHz
+FILTER    0,5 – 16 kHz bandbreedte.
+          In WFM: AUTO (standaard), of zelf 56 / 64 / 72 / 84 / 97 / 114 /
+          133 / 151 / 168 / 184 / 200 kHz, zoals op de TEF.
+          AUTO meet steeds hoe sterk de buurzenders op 100 kHz afstand zijn
+          en knijpt het filter vanzelf (tot 84 kHz) als ze in de weg zitten;
+          zonder last blijft het breed (151 kHz) voor stereo en RDS.
+          Op het display: "BW AUTO 84 kHz" = AUTO staat nu op 84 kHz.
+          Onder 120 kHz speelt hij mono (stereo past er dan niet meer in).
+SQUELCH   in WFM standaard UIT (zoals op de TEF): je hoort ook zwakke zenders
+          met ruis. Klik op het blokje "SQL UIT" om hem aan te zetten (dan
+          gaat het geluid dicht onder ongeveer 3 dB S/N). Bij smalle FM
+          (CB, 2m, marifoon) blijft de squelch automatisch.
+VOL       muiswiel, omhoog/omlaag slepen, links/rechts klikken,
+          of pijltje omhoog/omlaag op het toetsenbord
+NB        noise blanker: knipt korte tikken/knetters weg op het brede
+          signaal (pomp, schakelaars, schrikdraad, bougies).
+          Op het display: hoeveel procent er weggeknipt wordt.
+NR        ruisonderdrukking: dempt gelijkmatig geruis.
+NOTCH     haalt netbrom (50 Hz en veelvouden) en fluittonen weg.
+          Probeer ze aan/uit en kijk/luister wat helpt; S/N-meter helpt.
+SCAN      zoekt alle stations (draaggolven) in de huidige band, met
+          sterkte, geschatte S/N en (op MG) de afwijking van het 9 kHz-
+          raster. Klik op een regel om te luisteren. +MEM = opslaan: typ
+          een naam en druk Enter (leeg laten = frequentie als naam).
+          In WFM (FM-band, 3,5m) zoekt hij brede zenders van ~150 kHz; de
+          FM-band duurt ongeveer een halve minuut. Op 3,5m staan de
+          gevonden zenders op het 100 kHz-raster (84,2 / 84,3 / ...), en twee
+          zenders op 100 kHz van elkaar worden allebei getoond.
+          In smalle FM (2m, 70cm, PMR, marifoon, CB) telt een station pas als
+          het hele kanaal (12 kHz) minstens 4 dB boven de ruis zit; losse
+          ruispiekjes en stoorpiekjes van de pc tellen niet meer mee. Is er
+          op dat moment niemand in de lucht, dan blijft de lijst leeg.
+SCANNER   (knop in het SCAN-venster) loopt kanaal voor kanaal door de
+          band met de ingestelde STAP, net als een echte scanner. Hoort hij
+          iets, dan stopt hij (op het display: SCAN STOP); valt het
+          signaal 2,5 seconde weg, dan zoekt hij verder. Aan het einde van
+          de band begint hij vooraan opnieuw.
+          - Afstemknop draaien: meteen verder zoeken, die kant op.
+          - Zolang de scanner loopt staan er knoppen onder het display:
+            VERDER           = verder zoeken
+            OVERSLAAN        = deze frequentie overslaan, alleen nu
+            ALTIJD OVERSLAAN = altijd overslaan (blijft bewaard;
+                               leegmaken: SCAN -> OVERSLAAN WISSEN)
+            SCANNER UIT      = stoppen
+            Handig voor stoorpiekjes, bijv. 144,000 MHz (veelvoud van
+            28,8 MHz, de klok van de V4 zelf).
+          - SCAN-knop, BAND, MODE of een geheugen kiezen: scanner uit.
+          Werkt het best in FM (2m, 70cm, PMR, marifoon, CB) en AM
+          (luchtvaart). Tijdens het zoeken is het geluid altijd dicht, ook
+          in WFM (3,5m, FM-band). In SSB een grotere stap kiezen (1 kHz), anders
+          duurt een rondje erg lang. Snelheid: ongeveer 4 kanalen per
+          seconde; 2m (160 kanalen van 12,5 kHz) duurt zo'n 40 seconden.
+DONGLE    klik op de BRON-regel op het display (het venster DONGLE):
+          - welke dongle in gebruik is;
+          - meer dongles aangesloten? Kies welke de ontvanger gebruikt
+            (wordt onthouden, je hoeft er dan geen uit te trekken);
+          - FREQUENTIECORRECTIE: goedkope stickjes zitten er een paar kHz
+            naast (afstemindicator staat dan opzij). Stem af op de juiste
+            frequentie van een sterke zender (bijv. 107.7) en klik op
+            KALIBREREN OP DEZE ZENDER. Per dongle onthouden. Eerst een
+            kwartiertje laten warm worden. Bij de V4 meestal niet nodig.
+          - alleen bij andere dongles dan de V4: vinkje "aparte
+            HF-ingang (100 kHz - 30 MHz)". Aan (kastje met twee ingangen):
+            MG/KG via die ingang ("direct sampling") tot 28,8 MHz. Uit
+            (gewoon stickje): CB en 10m via de gewone ingang vanaf 24 MHz;
+            MG/KG kan zo'n stickje niet.
+          Bovenaan het paneel staat het bereik van de dongle in gebruik.
+          Het zwarte venster toont bij het starten welke dongle het is.
+AUTO-MODE klik op het mode-blokje linksboven op het display (AM, FM ...):
+          er komt een A achter (bijv. "FM A"). De ontvanger herkent dan
+          zelf of een station in AM, FM, USB of LSB uitzendt en schakelt
+          na ongeveer een seconde om. Handig op 27 MHz en de HAM-banden,
+          ook samen met de SCANNER.
+          - Alleen bij modulatie (spraak, muziek); een kale draaggolf of
+            ruis laat de mode zoals hij is.
+          - SAM blijft SAM bij een AM-zender; in CW en WFM doet hij niets.
+          - Nog eens klikken = AUTO uit.
+CW-TEKST  in MODE CW leest de ontvanger de morse mee en zet die om in
+          tekst, in de regel "CW:" onder de frequentie (zoals RDS).
+          - Stem af op het signaal; de toon mag een paar honderd Hz
+            naast zitten, hij zoekt zelf de toonhoogte en het tempo.
+          - Filter 500 Hz geeft het beste resultaat.
+          - Klik op de tekst = wissen. Muis erop = toon en tempo.
+          - Bakens (machinaal geseind) gaan vrijwel foutloos, tot ongeveer
+            6 dB S/N. Met de hand geseind of bij fading komt er af en toe
+            een fout teken tussen (_ = onbekend teken).
+          - 2m: morse en bakens tussen 144,000 en 144,150 en 144,400-
+            144,490 MHz. Demo: baken op 144,430 MHz.
+MEM       geheugens: zender opslaan met een eigen naam, klikken = oproepen
+          (frequentie, mode en filter). Opgeslagen in geheugens.json.
+          De lijst toont de geheugens van de band waar je nu op zit; met
+          ALLE BANDEN zie je alles. NAAM = naam wijzigen (Enter), ✕ = weg.
+REC       neemt het geluid op als WAV in de map "opnames"
+VID       video-opname van het frontpaneel MET het geluid van de ontvanger.
+          Klik VID, kies in het venster van de browser "Dit tabblad" en
+          klik "Delen". Het lampje wordt rood en de tijd loopt. Klik VID
+          nogmaals om te stoppen. De video komt als .mp4 in de map "video"
+          (speelt direct af in WhatsApp). Het geluid wordt opgenomen los
+          van de VOL-knop. Het display blijft tijdens de opname alles
+          gewoon tonen (zender, afstand, richting, RDS).
+          LET OP: na het installeren van versie 0.9 eenmalig installeer.bat
+          opnieuw draaien (er komt een onderdeel voor video bij).
+LOG       storingslogboek: grafiek van het storingsniveau over de dag,
+          de rustigste uren en tijdelijke storingsblokken (bijv. de pomp).
+          Het programma meet vanzelf elke 10 seconden zolang het aan staat
+          (bestanden in de map "logboek", te openen in Excel).
+DX        (vanaf 1.8) DX-logboek: legt een gehoord station vast, in dezelfde
+          kolommen als een Excel-lijst: Datum · Tijd · Freq · dBµV · Station ·
+          Locatie · Coördinaten van uit luisterpost · Afstand · Operator,
+          plus Opmerking. Alles wordt vooraf ingevuld met wat de ontvanger
+          nu hoort (RDS-naam, zendmast, richting en afstand); aanpassen mag.
+          Bij een piraat: typ de plaats. Staat die plaats al eerder in het
+          logboek, dan komen richting en afstand vanzelf mee.
+          OPSLAAN zet de regel in de map "dxlog" (één bestand per band, opent
+          zo in Excel) en kopieert hem meteen: in je eigen Excel-lijst klik je
+          op de eerste lege cel onder "Datum" en druk je Ctrl+V.
+          dBµV is een schatting uit de S-meter van de dongle (dBm + 107);
+          vergelijk het niet 1-op-1 met de TEF.
+ON/OFF    ontvangst aan/uit
+
+STEREO EN RDS (alleen in WFM)
+-----------------------------
+STEREO    rood = stereo. "ST ZWAK" = de zender is stereo, maar te zwak:
+          de ontvanger schuift dan zelf geleidelijk naar mono (minder ruis).
+          MONO (grijs) = geen stereo-pilot, of zelf op mono gezet.
+          Klik op het STEREO/MONO-blokje om mono aan of uit te zetten.
+          NR en NOTCH werken alleen in mono.
+RDS       in de regel "RDS:" staan de zendernaam, het soort programma en de
+          radiotekst. Beweeg de muis erover voor de PI-code en de hele tekst.
+          RDS heeft een vrij sterk signaal nodig; de naam vult zich soms
+          stukje voor stukje aan. Piraten op 3,5m hebben meestal geen RDS.
+          MEM op een FM-zender: als je geen naam typt, wordt de RDS-naam
+          gebruikt.
+ZENDER    (vanaf 1.7) zodra RDS een PI-code geeft, zoekt de ontvanger op
+          welke zendmast het is: in plaats van "BRON:" staat er dan
+          "ZENDER:" met plaats, land, vermogen, polarisatie, afstand en
+          richting, bijv. "Lopik (HOL) · 50 kW H · 40 km · 225° ZW".
+          De richting is handig voor de rotor. Muis erover = zendernaam.
+          De gegevens komen van maps.fmdx.org (dezelfde database als de
+          FM-DX Webserver). Het programma haalt die lijst eens per week op
+          (bestand fmdx_db.json); daarvoor stuurt het de locatie uit
+          zenderdb_qth.txt mee, op plaatsniveau. Die stel je in via het
+          venster EIGEN LUISTERPOST (BRON-regel → DONGLE). Een update
+          overschrijft het niet.
+          Zonder RDS (bijv. piraten) is de zendmast niet te bepalen.
+REC/VID   opnames zijn nu stereo (bij AM/SSB staat links en rechts hetzelfde).
+
+DAB+ (vanaf versie 1.5)
+-----------------------
+BAND      draai naar "DAB" (na MARIFOON), of typ een DAB-frequentie
+          (bijv. 220.352 voor kanaal 11C). De dongle schakelt dan zelf om
+          naar 2,048 MS/s; dat duurt een seconde.
+TUNE      per DAB-kanaal: 5A ... 13F.
+FILTER    vorige/volgende zender in het ensemble.
+DAB-regel op het display: ensemble · zender · soort programma · lopende
+          tekst (DLS). KLIK erop voor de zenderlijst met alle zenders, de
+          bitrate, de volledige DLS-tekst, SNR, FIC en TII. Klik op een
+          zender om te luisteren, +MEM om hem op te slaan.
+BRON-regel: FIC = hoeveel van de ensemble-informatie foutloos binnenkomt
+          (100% = perfect), EId = ensemblecode, TII = welke zendmast je
+          ontvangt (hoofd-/sub-code; in een netwerk zenden alle masten
+          hetzelfde, maar elke mast heeft een eigen TII-code).
+S/N       de SNR van het DAB-signaal. Onder ongeveer 5 dB hapert het geluid,
+          de namen en TII komen vaak nog wel door.
+SCAN      in DAB: alle kanalen 5A-13F langs (ongeveer een minuut). De lijst
+          toont kanaal, ensemble, aantal zenders, SNR, EId en TII.
+          Klik op een regel om erheen te gaan.
+LOG       in DAB: het DAB-DX-logboek. Elk ontvangen ensemble komt er vanzelf
+          in (ook bij een scan), met tijd, SNR en TII. Een nieuwe zendmast
+          (TII) op hetzelfde kanaal wordt apart gelogd. Bestanden in de map
+          "dablog" (te openen in Excel).
+MEM       slaat de gekozen DAB-zender op (kanaal + zender).
+Ook oude DAB-zenders (MP2, o.a. nog in Engeland) worden afgespeeld.
+Antenne: DAB in band III (174-240 MHz) is meestal verticaal gepolariseerd.
+
+OP HET DISPLAY
+--------------
+RF ... dB A   versterking van de dongle; A = automatisch.
+              Het programma zet de versterking zelf net onder het punt waar
+              de V4 overstuurd raakt. Raakt hij toch overstuurd, dan licht
+              OVL rood op en gaat de versterking omlaag.
+S-METER       sterkte van het signaal in het filter (dBm is een schatting)
+S/N           hoeveel het station boven de ruis naast het kanaal uitkomt.
+              Draai je loop op de HOOGSTE S/N, niet op de hoogste S-meter.
+STORINGSMETER ruisniveau naast het kanaal. Draai je loop op de LAAGSTE
+              stand om een stoorbron weg te draaien.
+
+INSTELLINGEN (instellingen.json, ontstaat na de eerste keer)
+-----------------------------------------------------------
+"rf_max_db"      maximale versterking voor de automaat (standaard 40)
+"smeter_kal_db"  ijking van de S-meter in dB (standaard 10)
+"if_bw_khz"      breedte van het filter in de dongle (standaard 350 kHz).
+                 Houdt sterke zenders verderop (747/1008 kHz) buiten de ADC.
+                 0 = volledig open (oude gedrag).
+"ppm_dongle"     frequentiecorrectie per dongle (via DONGLE → KALIBREREN)
+"biastee"        false laten! Alleen true als je loop zijn voeding via de
+                 coax van de dongle krijgt.
+Wijzig dit alleen als het programma niet draait.
+
+PROBLEMEN
+---------
+"rtlsdr.dll niet gevonden"   -> stap 3, map x64.
+"Geen RTL-SDR gevonden"      -> dongle in een andere USB-poort, Zadig.
+"Kan de dongle niet openen"  -> er draait nog een ander SDR-programma.
+Geen geluid                  -> controleer het standaard afspeelapparaat
+                                van Windows en de VOL-knop.
+
+ANTENNES
+--------
+De V4 schakelt zelf om: onder 28,8 MHz via de HF-ingang (je loop), daarboven
+via de VHF/UHF-tuner. Het is wel dezelfde antenne-aansluiting: wissel van
+antenne (of gebruik een antenneschakelaar) als je naar VHF/UHF gaat. De
+MG-loop met LNA is voor VHF niet geschikt. In WFM zet het programma het
+filter in de dongle zelf breder (1 MHz).

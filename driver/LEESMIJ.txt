@@ -1,0 +1,12 @@
+Zet in deze map de bestanden uit de map x64 van de RTL-SDR Blog driver:
+
+  rtlsdr.dll
+  msvcr100.dll
+  pthreadVC2.dll   (of pthread.dll, wat er in de x64-map staat)
+
+Download: https://github.com/rtlsdrblog/rtl-sdr-blog/releases  ->  Release.zip
+Gebruik de map x64, NIET x86.
+
+dabkern.dll zit er al bij (hoort bij het programma, niet bij de RTL-SDR-driver).
+Daarin: de Viterbi-decoder voor DAB, Reed-Solomon (Phil Karn, LGPL) en de
+AAC-decoder faad2 (GPL) voor het geluid van DAB+-zenders.

@@ -1,0 +1,2198 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script src="/web/taal.js"></script>
+<title>EasyDX</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@font-face{font-family:Paneel;src:local("Bahnschrift"),local("Bahnschrift SemiCondensed");}
+html,body{margin:0;height:100%;background:#e6e6e3;overflow:hidden}
+body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif;user-select:none}
+#schaal{position:absolute;left:50%;top:50%;width:1240px;height:600px;transform-origin:center center}
+.paneel{position:absolute;left:0;top:0;width:1240px;height:570px;border-radius:10px;box-sizing:border-box;
+ background:linear-gradient(100deg,rgba(255,255,255,0) 10%,rgba(255,255,255,.35) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.18) 82%,rgba(255,255,255,0) 95%),
+ repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.05) 1px 2px,rgba(255,255,255,.04) 2px 3px),
+ linear-gradient(180deg,#dcdedf,#c1c4c6 55%,#d3d5d6);
+ box-shadow:0 18px 30px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(0,0,0,.25),inset 2px 0 0 rgba(255,255,255,.5),inset -2px 0 0 rgba(0,0,0,.15)}
+.voet{position:absolute;bottom:0;width:90px;height:34px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#6c6f72,#e9eaeb 40%,#8b8e91 70%,#5b5e61)}
+.screw{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fafafa,#b9bcbe 45%,#7d8083 80%,#5d6063);box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 -1px 1px rgba(0,0,0,.35)}
+.screw::after{content:"";position:absolute;left:7px;top:7px;width:12px;height:12px;background:linear-gradient(160deg,#2b2d2f,#55585b);clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+.engrave{font-weight:600;color:#3b3e41;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.18);letter-spacing:.06em}
+.knob{position:relative;border-radius:50%;background:repeating-conic-gradient(#1e1f20 0 5deg,#4a4c4e 5deg 10deg);box-shadow:0 6px 10px rgba(0,0,0,.45),0 0 0 3px #9ea1a3,0 0 0 5px #6a6d70;border:none;padding:0;cursor:pointer}
+.knob:focus-visible,.pbtn:focus-visible,.aanuit:focus-visible{outline:3px solid #2b6cb0;outline-offset:4px}
+.cap{position:absolute;border-radius:50%;background:conic-gradient(from 20deg,#f4f4f4,#a9acae,#eceded,#8f9295,#f2f2f2,#a3a6a8,#f4f4f4);box-shadow:inset 0 2px 3px rgba(255,255,255,.8),inset 0 -3px 4px rgba(0,0,0,.35);transition:transform .12s}
+.pip{position:absolute;left:50%;top:6%;width:4px;height:22%;margin-left:-2px;border-radius:2px;background:#1b1c1d}
+.kgroep{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:50px;padding:0 4px;height:58px;justify-content:center;border:none;border-radius:8px;cursor:pointer;background:linear-gradient(180deg,#eef0f1,#b8bbbe);box-shadow:0 3px 5px rgba(0,0,0,.35),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.2);font:600 12px Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.04em;color:#2d3033}
+.pbtn:active{transform:translateY(1px)}
+.pbtn[disabled]{cursor:default;color:#7a7d80}
+.led{width:22px;height:5px;border-radius:3px;background:#5d6063}
+.scherm{width:100%;height:100%;background:#050505;border-radius:3px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 18px rgba(0,0,0,.9);color:#f2f2f2}
+.dchip{font-weight:600;font-size:15px;padding:1px 6px;border:1.5px solid #e8e8e8;border-radius:3px;line-height:18px;white-space:nowrap}
+.dchip.uit{color:#5a5a5a;border-color:#3a3a3a}
+.dchip.inv{background:#f2f2f2;color:#050505}
+#lichtkrant{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;gap:10px;background:#1a1200;border-bottom:2px solid #ffb347;color:#ffd27f;font:600 18px Bahnschrift,'Segoe UI',sans-serif;padding:6px 10px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+#lichtkrant .baan{flex:1;overflow:hidden;white-space:nowrap}
+#lichtkrant .baan span{display:inline-block;padding-left:100%;animation:lkLoop 22s linear infinite}
+#lichtkrant.rood{background:#2a0705;border-color:#ff5a4f;color:#ffb0a8}
+@keyframes lkLoop{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+#lichtkrant button{background:none;border:1px solid currentColor;color:inherit;border-radius:4px;font:inherit;font-size:14px;padding:2px 8px;cursor:pointer}
+.drow{display:flex;align-items:center;gap:8px;font-size:17px;border-top:1px solid #4a4a4a;padding:4px 10px;min-height:24px}
+.dlab{color:#bdbdbd;font-weight:500;min-width:118px}
+.segs{display:flex;gap:2px;align-items:flex-end}
+.segs span{background:#262626}
+.scherm2,#logScherm{position:fixed;inset:0;background:rgba(20,21,22,.55);display:none;align-items:center;justify-content:center;z-index:10}
+.venster2,#logVenster{width:min(1200px,94vw);max-height:92vh;overflow:auto;background:#050505;border-radius:8px;border:7px solid #8e9194;box-shadow:0 20px 40px rgba(0,0,0,.5);color:#f2f2f2;padding:16px 20px;box-sizing:border-box;font-family:Bahnschrift,"Segoe UI",sans-serif}
+.venster2 h2,#logVenster h2{margin:0;font-size:22px;font-weight:600;letter-spacing:.04em}
+.lknop{background:#1d1e1f;color:#f2f2f2;border:1.5px solid #8a8a8a;border-radius:4px;font:600 15px Bahnschrift,"Segoe UI",sans-serif;padding:4px 12px;cursor:pointer}
+.lknop:hover{background:#2c2d2e}
+.lkol{flex:1;min-width:250px;border-top:1px solid #4a4a4a;padding-top:8px}
+.lkol h3{margin:0 0 6px;font-size:15px;color:#bdbdbd;font-weight:500;letter-spacing:.05em}
+.lkol div{font-size:16px;line-height:1.5}
+.tabel{width:100%;border-collapse:collapse;font-size:16px}
+.tabel th{color:#bdbdbd;font-weight:500;text-align:left;border-bottom:1px solid #4a4a4a;padding:4px 8px;position:sticky;top:0;background:#050505}
+.tabel td{padding:4px 8px;border-bottom:1px solid #1d1e1f}
+.tabel tr.rij{cursor:pointer}
+.tabel tr.rij:hover td{background:#1d1e1f}
+.balk{display:inline-block;height:10px;background:#7fd17f;border-radius:2px;vertical-align:middle}
+.minik{background:#1d1e1f;color:#f2f2f2;border:1px solid #6a6a6a;border-radius:3px;font:600 13px Bahnschrift,"Segoe UI",sans-serif;padding:2px 8px;cursor:pointer}
+.minik:hover{background:#2c2d2e}
+.invoer{background:#111;color:#fff;border:1px solid #777;border-radius:3px;font:500 16px Bahnschrift,"Segoe UI",sans-serif;padding:4px 8px}
+#freqInvoer{font:600 60px Bahnschrift,"Segoe UI",sans-serif;width:330px;background:#111;color:#fff;border:1px solid #777;text-align:right}
+</style>
+</head>
+<body>
+<section id="srInfo" class="sr-only" aria-labelledby="srKop">
+  <h1 id="srKop">EasyDX ontvangst</h1>
+  <ul id="srLijst"></ul>
+  <h2>Sneltoetsen</h2>
+  <p>Eerst NVDA plus spatie voor de focusmodus, of ga met Tab naar het frontpaneel. Pijl links en rechts: afstemmen. Pijl omhoog en omlaag: volume. Cijfers typen en Enter: frequentie invoeren, onder 500 is megahertz. B: band kiezen. M: mode kiezen. F: filter kiezen. S: stap kiezen. In een kieslijst: pijltjes en Enter, Escape sluit. I: alle gegevens voorlezen. R: RDS voorlezen. G: signaalsterkte voorlezen. Page Up en Page Down: volgende of vorige band.</p>
+</section>
+<div id="srMeld" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="lichtkrant" role="status"><span style="font-size:20px">📡</span><div class="baan"><span id="lkTekst"></span></div><button id="lkLog" style="display:none">LOGGEN</button><button id="lkMeer">MEER</button><button id="lkWeg" title="Melding wegklikken">✕</button></div>
+<div id="schaal">
+  <div class="voet" style="left:70px"></div><div class="voet" style="right:70px"></div>
+  <div class="paneel" role="application" aria-label="Frontpaneel EasyDX. Pijl links en rechts afstemmen, B band, M mode, F filter, S stap, I gegevens voorlezen">
+    <div class="screw" style="left:24px;top:24px"></div><div class="screw" style="right:24px;top:24px"></div>
+    <div class="screw" style="left:24px;bottom:24px"></div><div class="screw" style="right:24px;bottom:24px"></div>
+
+    <div class="engrave" id="kop" style="position:absolute;left:84px;top:34px;width:584px;text-align:center;font-size:30px">SDR V4 · 0,5 MHz – 1,7 GHz</div>
+
+    <div style="position:absolute;left:84px;top:84px;width:584px;height:330px;border-radius:6px;background:linear-gradient(180deg,#5d6063,#9a9da0);padding:7px;box-sizing:border-box;box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.8)">
+      <div class="scherm" id="scherm">
+        <div id="schermAan" style="display:flex;flex-direction:column;height:100%">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px 6px">
+            <span class="dchip inv" id="dMode">AM</span>
+            <span class="dchip" id="dBw">BW 6.0 kHz</span>
+            <span class="dchip" id="dStap">STAP 9 kHz</span>
+            <span class="dchip uit" id="dOvl">OVL</span>
+            <span style="flex:1"></span>
+            <span class="dchip" id="dRf">RF 28.0 dB A</span>
+          </div>
+          <div style="display:flex;gap:6px;padding:0 10px 6px">
+            <span class="dchip uit" id="dNb">NB</span>
+            <span class="dchip uit" id="dNr">NR</span>
+            <span class="dchip uit" id="dNotch">NOTCH</span>
+            <span class="dchip uit" id="dRec">REC</span>
+            <span class="dchip" id="dVol">VOL 10</span>
+            <span class="dchip" id="dSql" style="display:none">SQL</span>
+            <span class="dchip" id="dSt" style="display:none;cursor:pointer" title="Klik: stereo / mono">STEREO</span>
+            <span class="dchip" id="dScan" style="display:none;cursor:pointer">SCANNER</span>
+            <span class="dchip" id="dRot" style="display:none;cursor:pointer" title="Rotor – klik voor het venster ROTOR">ROT</span>
+            <span class="dchip uit" id="dTropo" style="cursor:pointer" title="Tropo-verwachting – klik voor details">TROPO</span>
+            <span style="flex:1"></span>
+            <span class="dchip" id="dBand" style="border-color:#7fd17f;color:#7fd17f">MG</span>
+          </div>
+          <div style="display:flex;gap:10px;padding:2px 10px 0;flex:1">
+            <div style="width:210px;display:flex;flex-direction:column;gap:4px">
+              <div style="font-size:15px;color:#bdbdbd">S-METER</div>
+              <div class="segs" id="sSegs" style="height:16px"></div>
+              <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600"><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span>+10</span><span>+40</span></div>
+              <div style="font-size:15px;color:#bdbdbd;margin-top:6px">S/N</div>
+              <div class="segs" id="snSegs" style="height:12px"></div>
+              <div style="display:flex;justify-content:space-between;font-size:14px"><span>0</span><span>10</span><span>20</span><span>30 dB</span></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:flex-end;justify-content:center">
+              <div style="align-self:stretch;display:flex;align-items:center"><span id="dKlok" style="font:500 14px Bahnschrift,'Segoe UI',sans-serif;margin-left:6px;margin-right:auto;color:#9a9a9a;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap" title="Datum en tijd (staan ook in je video's). Klik: wisselen tussen eigen tijd en UTC"></span>
+              <button id="afstem" title="Afstemindicator – klik om precies op de draaggolf af te stemmen" aria-label="Afstemindicator, klik om precies af te stemmen" style="display:flex;align-items:center;gap:6px;background:none;border:none;padding:0 2px 2px;cursor:pointer;margin-bottom:2px">
+                <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><polygon id="pijlL" points="0,7 16,0 16,14" fill="#262626"/></svg>
+                <span id="bol" style="width:11px;height:11px;border-radius:50%;background:#262626;display:inline-block"></span>
+                <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><polygon id="pijlR" points="16,7 0,0 0,14" fill="#262626"/></svg>
+                <span id="afstemHz" style="font:500 14px Bahnschrift,'Segoe UI',sans-serif;color:#8a8a8a;min-width:58px;text-align:right"></span>
+              </button></div>
+              <div id="freqVak" style="display:flex;align-items:baseline;gap:4px;cursor:text" title="Klik om een frequentie in te typen">
+                <span id="fMain" style="font-size:76px;font-weight:600;line-height:1">1008</span>
+                <span id="fSub" style="font-size:30px;font-weight:600;color:#cfcfcf">.00</span>
+                <span id="fUnit" style="font-size:28px;font-weight:500;margin-left:6px">kHz</span>
+              </div>
+              <div style="display:flex;gap:18px;margin-top:6px;font-size:22px">
+                <span><span style="color:#bdbdbd">S/N </span><span id="dSn" style="color:#7fd17f;font-weight:600">0.0</span> dB</span>
+                <span id="dSterkte" style="font-weight:600;cursor:pointer" title="Signaalsterkte – klik: wisselen tussen dBm, dBµV en S-punten"><span id="dDbm">-120.0</span><span id="dDbmEh" style="font-size:15px;font-weight:500"> dBm≈</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="drow"><span class="dlab" id="dFiltLab">FILTERS:</span><span id="dStoring" style="color:#7a7a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1">geen ruisfilters aan</span></div>
+          <div class="drow"><span class="dlab" id="dBronLab">BRON:</span><span id="dBron" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer">–</span></div>
+          <div class="drow"><span class="dlab" id="dNzLab">STORINGSMETER:</span><span id="nzWrap" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px"><span class="segs" id="nzSegs" style="height:12px"></span><span class="segs" id="nzSegs2" style="height:5px;display:none"></span></span><span id="dRuis" style="font-size:15px;color:#bdbdbd;min-width:62px;text-align:right">–</span><button id="scoopKnop" title="Modulatiescoop openen" style="display:none;margin-left:8px;background:#1e1e1e;border:1px solid #666;color:#d8d8d8;border-radius:4px;font:600 12px Bahnschrift,sans-serif;padding:1px 6px;cursor:pointer">SCOOP</button></div>
+        </div>
+        <div id="schermUit" style="display:none;flex:1;align-items:center;justify-content:center;color:#2a2a2a;font-size:20px;height:100%">UIT</div>
+      </div>
+    </div>
+
+    <div class="engrave" id="gravure" style="position:absolute;left:84px;top:428px;width:584px;text-align:center;font-size:26px;white-space:nowrap;overflow:hidden">EASYDX</div>
+    <!-- logo als gravure: EasyDX (web/eigen_logo.png; wordt alleen getoond als het bestand bestaat) -->
+    <!-- softwareversie, subtiel gegraveerd -->
+    <div class="engrave" id="versie" style="position:absolute;left:452px;top:520px;text-align:left;font-size:12px;font-weight:500;color:#5a5d60;letter-spacing:.08em"></div>
+    <img id="eigenLogo" src="/web/eigen_logo.png?v=easydx" alt="EasyDX software" onerror="this.remove()"
+         style="position:absolute;left:313px;top:474px;height:64px;pointer-events:none;opacity:.92;filter:drop-shadow(0 1px 0 rgba(255,255,255,.75)) drop-shadow(0 -1px 0 rgba(0,0,0,.25))">
+
+    <div style="position:absolute;left:720px;top:40px;display:flex;flex-direction:column;gap:30px;align-items:center">
+      <div class="kgroep"><span class="engrave" style="font-size:17px">BAND</span>
+        <button class="knob" style="width:74px;height:74px" data-cmd="band" aria-label="Band (klik: kiesvenster, wiel of rechtermuisknop: draaien)"><span class="cap" id="kBand" style="inset:10px"><span class="pip"></span></span></button></div>
+      <div class="kgroep"><span class="engrave" style="font-size:17px">MODE</span>
+        <button class="knob" style="width:74px;height:74px" data-cmd="mode" aria-label="Mode (klik: kiesvenster, wiel of rechtermuisknop: draaien)"><span class="cap" id="kMode" style="inset:10px"><span class="pip"></span></span></button></div>
+      <div class="kgroep"><span class="engrave" style="font-size:17px">STAP</span>
+        <button class="knob" style="width:74px;height:74px" data-cmd="stap" aria-label="Afstemstap"><span class="cap" id="kStap" style="inset:10px"><span class="pip"></span></span></button></div>
+    </div>
+
+    <div style="position:absolute;left:860px;top:40px;display:flex;flex-direction:column;align-items:center;gap:10px;width:300px">
+      <span class="engrave" style="font-size:22px">TUNE</span>
+      <div id="tune" style="position:relative;width:216px;height:216px">
+        <div class="knob" style="position:absolute;inset:0;cursor:default;background:repeating-conic-gradient(#2a2b2c 0 3deg,#77797b 3deg 6deg);box-shadow:0 12px 18px rgba(0,0,0,.45),0 0 0 4px #a5a8aa,0 0 0 7px #6a6d70">
+          <span class="cap" id="kTune" style="inset:16px;transition:none;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.05) 1px 3px),conic-gradient(from 10deg,#f6f6f6,#a4a7a9,#efefef,#8c8f92,#f4f4f4,#9fa2a4,#f6f6f6)">
+            <span style="position:absolute;left:50%;top:18%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#8a8d90,#d7d9da 70%);box-shadow:inset 0 3px 5px rgba(0,0,0,.45)"></span>
+          </span>
+        </div>
+        <button aria-label="Omlaag afstemmen" id="tuneOmlaag" style="position:absolute;left:0;top:0;width:50%;height:100%;border:none;background:transparent;cursor:w-resize;border-radius:108px 0 0 108px"></button>
+        <button aria-label="Omhoog afstemmen" id="tuneOmhoog" style="position:absolute;right:0;top:0;width:50%;height:100%;border:none;background:transparent;cursor:e-resize;border-radius:0 108px 108px 0"></button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="pbtn" id="tuneLaag" aria-label="Omlaag afstemmen (ingedrukt houden = doorlopen)" title="Omlaag – ingedrukt houden = doorlopen" style="height:30px;min-width:40px;font-size:14px">◀</button>
+        <span class="engrave" style="font-size:13px;color:#55585b;white-space:nowrap">WIEL · ◂ ▸ · SLEPEN</span>
+        <button class="pbtn" id="tuneHoog" aria-label="Omhoog afstemmen (ingedrukt houden = doorlopen)" title="Omhoog – ingedrukt houden = doorlopen" style="height:30px;min-width:40px;font-size:14px">▶</button>
+      </div>
+    </div>
+
+    <div style="position:absolute;left:836px;top:346px;display:flex;align-items:flex-end;gap:40px">
+      <div class="kgroep" style="gap:22px"><span class="engrave" style="font-size:17px">FILTER</span>
+        <button class="knob" data-cmd="bw" aria-label="Filterbreedte" style="width:66px;height:66px;background:conic-gradient(from 0deg,#f2f2f2,#9da0a3,#ececec,#8a8d90,#f0f0f0,#a1a4a6,#f2f2f2);box-shadow:0 6px 10px rgba(0,0,0,.4),0 0 0 3px #8e9194"><span class="cap" id="kBw" style="inset:8px"><span class="pip"></span></span></button></div>
+      <div class="kgroep" style="gap:22px"><span class="engrave" style="font-size:17px">VOL</span>
+        <div style="position:relative;width:66px;height:66px">
+        <svg aria-hidden="true" viewBox="-60 -60 120 120" style="position:absolute;left:-27px;top:-27px;width:120px;height:120px;pointer-events:none">
+          <g id="volSchaal" stroke="#3b3e41" stroke-width="2" stroke-linecap="round"></g>
+          <g id="volCijfers" fill="#3b3e41" font-size="9" font-weight="600" text-anchor="middle" font-family="Bahnschrift,Segoe UI,sans-serif"></g>
+        </svg>
+        <button class="knob" id="volKnop" data-cmd="vol" aria-label="Volume (wiel, slepen, klik links/rechts, pijl omhoog/omlaag)" style="width:66px;height:66px;background:conic-gradient(from 0deg,#f2f2f2,#9da0a3,#ececec,#8a8d90,#f0f0f0,#a1a4a6,#f2f2f2);box-shadow:0 6px 10px rgba(0,0,0,.4),0 0 0 3px #8e9194"><span class="cap" id="kVol" style="inset:8px"><span class="pip"></span></span></button></div></div>
+      <div class="kgroep" style="gap:20px"><span class="engrave" style="font-size:17px">ON/OFF</span>
+        <button class="aanuit" id="aanuit" aria-label="Aan of uit" style="width:70px;height:70px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#5a5d60,#1c1d1e 75%);box-shadow:0 0 0 4px #b7babc,0 0 0 7px #6a6d70,0 6px 10px rgba(0,0,0,.45)">
+          <svg id="pwr" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4fb3ff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
+        </button></div>
+    </div>
+
+    <!-- scannerknoppen: alleen zichtbaar zolang de scanner loopt -->
+    <div id="scanBalkje" style="position:absolute;left:84px;top:478px;width:560px;display:none;align-items:center;justify-content:center;gap:8px">
+      <button class="pbtn" id="scVerder" title="Verder zoeken (zelfde richting)"><span class="led"></span><span>VERDER</span></button>
+      <button class="pbtn" id="scSkip1" title="Deze frequentie overslaan, alleen zolang de scanner nu loopt"><span class="led"></span><span>OVERSLAAN</span></button>
+      <button class="pbtn" id="scSkipVast" title="Deze frequentie altijd overslaan (blijft bewaard; wissen via SCAN → OVERSLAAN WISSEN)"><span class="led"></span><span>ALTIJD OVERSLAAN</span></button>
+      <button class="pbtn" id="scUit" title="Scanner uit"><span class="led" style="background:#7fd17f;box-shadow:0 0 5px #7fd17f"></span><span>SCANNER UIT</span></button>
+    </div>
+    <div style="position:absolute;left:596px;top:478px;display:flex;align-items:center;gap:6px">
+      <button class="pbtn schakel" data-cmd="nb" aria-pressed="false" aria-label="NB, noise blanker" title="Noise blanker: knipt korte tikken en knetters weg (pomp, schakelaars, bougies)"><span class="led"></span><span>NB</span></button>
+      <button class="pbtn schakel" data-cmd="nr" aria-pressed="false" aria-label="NR, ruisonderdrukking" title="Ruisonderdrukking: dempt het gelijkmatige geruis"><span class="led"></span><span>NR</span></button>
+      <button class="pbtn schakel" data-cmd="notch" aria-pressed="false" aria-label="NOTCH, bromfilter" title="Notch: haalt netbrom (50 Hz) en fluittonen automatisch weg"><span class="led"></span><span>NOTCH</span></button>
+      <button class="pbtn" id="scanKnop" title="Bandscan: zoekt alle stations in de huidige band · SCANNER: stopt bij signaal (loopt de scanner, dan zet deze knop hem uit)"><span class="led" id="scanLed"></span><span>SCAN</span></button>
+      <button class="pbtn" id="wvKnop" aria-pressed="false" title="Waterval: het spectrum rond de afgestemde frequentie, als bewegend beeld – zwakke draaggolven zie je als strepen. Klik in de waterval = daarheen afstemmen"><span class="led" id="wvLed"></span><span>WATERVAL</span></button>
+      <button class="pbtn" id="memKnop" title="Geheugens: je favoriete stations"><span class="led" style="background:#4fb3ff;box-shadow:0 0 5px #4fb3ff"></span><span>MEM</span></button>
+      <button class="pbtn" id="recKnop" aria-pressed="false"><span class="led" id="recLed"></span><span>REC</span></button>
+      <button class="pbtn" id="vidKnop" aria-pressed="false" title="Video-opname van het frontpaneel met geluid (mp4)"><span class="led" id="vidLed"></span><span id="vidTxt">VID</span></button>
+      <button class="pbtn" id="logKnop" title="Storingslogboek: grafiek van het storingsniveau over de dag"><span class="led" id="logLed" style="background:#4fb3ff;box-shadow:0 0 5px #4fb3ff"></span><span>LOG</span></button>
+      <button class="pbtn" id="dxKnop" title="DX-logboek: gehoord station vastleggen (datum, tijd, freq, dBµV, station, locatie, richting, afstand)"><span class="led" style="background:#4fb3ff;box-shadow:0 0 5px #4fb3ff"></span><span>DX</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="scherm2" id="scoopScherm" role="dialog" aria-labelledby="scoopTitel" style="background:transparent;pointer-events:none;align-items:flex-start;padding-top:4vh">
+  <div class="venster2" style="pointer-events:auto;width:min(800px,96vw);padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="scoopTitel">MODULATIESCOOP</h2><span id="scoopInfo" style="font-size:16px;color:#7fd17f"></span>
+      <span style="flex:1"></span>
+      <button class="lknop" id="scoopSluit">SLUITEN</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:10px">
+      <div style="flex:1.5"><div style="font-size:12px;color:#9a9a9a;margin-bottom:3px">OMHULLENDE (± 40 ms)</div><canvas id="scoopTijd" width="460" height="260" style="width:100%;height:260px;background:#000;border:1px solid #333"></canvas></div>
+      <div style="flex:1"><div style="font-size:12px;color:#9a9a9a;margin-bottom:3px">TRAPEZIUM</div><canvas id="scoopTrap" width="300" height="260" style="width:100%;height:260px;background:#000;border:1px solid #333"></canvas></div>
+    </div>
+    <canvas id="scoopBalk" width="760" height="58" style="width:100%;height:58px;margin-top:8px"></canvas>
+    <div style="font-size:12px;color:#9a9a9a;margin-top:6px">Omhullende: middenlijn = nul (100% negatief), buitenste stippellijnen = 100% positief. Trapezium: linker stippellijn = 100% negatief, rechter = 100% positief. Raakt de omhullende de middenlijn of klapt het trapezium links om, dan stuurt de zender over. Alleen in AM en SAM.</div>
+  </div>
+</div>
+
+<div class="scherm2" id="wvScherm" role="dialog" aria-labelledby="wvTitel" style="background:transparent;pointer-events:none;align-items:flex-start;padding-top:2vh">
+  <div class="venster2" style="pointer-events:auto;width:min(1060px,96vw);padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="wvTitel">WATERVAL</h2><span id="wvInfo" style="font-size:17px;color:#7fd17f"></span>
+      <span style="flex:1"></span>
+      <button class="lknop" id="wvSmal" title="Inzoomen: kleiner stuk band, zenders worden breder en fijner in beeld">INZOOMEN +</button>
+      <button class="lknop" id="wvBreed" title="Uitzoomen: groter stuk band in beeld">UITZOOMEN −</button>
+      <button class="lknop" id="wvAuto" title="Breedte automatisch per mode (MG/KG 100 kHz, FM 200 kHz, WFM 1 MHz)">AUTO</button>
+      <button class="lknop" id="wvSluit">SLUITEN</button>
+    </div>
+    <div id="wvVak" style="position:relative;margin-top:10px;cursor:crosshair">
+      <canvas id="wvAs" width="1000" height="26" style="width:100%;height:26px;display:block"></canvas>
+      <canvas id="wvDoek" width="800" height="300" style="width:100%;height:300px;display:block;background:#000;image-rendering:pixelated"></canvas>
+      <canvas id="wvLaag" width="1000" height="300" style="position:absolute;left:0;top:26px;width:100%;height:300px;pointer-events:none"></canvas>
+    </div>
+    <div id="wvHint" style="margin-top:6px;font-size:14px;color:#9a9a9a">Klik in de waterval = daarheen afstemmen · rode lijn = afgestemd, grijs vlak = filter · venster verslepen aan de kopregel</div>
+  </div>
+</div>
+
+<div class="scherm2" id="scanScherm" role="dialog" aria-modal="true" aria-labelledby="scanTitel">
+  <div class="venster2">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="scanTitel">BANDSCAN</h2><span id="scanBand" style="font-size:18px;color:#7fd17f"></span>
+      <span style="flex:1"></span>
+      <button class="lknop" id="scanStart">START SCAN</button>
+      <button class="lknop" id="scanWis" title="Maakt de lijst leeg van frequenties die de scanner altijd overslaat (dubbelklik op SCANNER STOP)">OVERSLAAN WISSEN</button>
+      <button class="lknop" id="scanScanner" title="Loopt kanaal voor kanaal door de band (met de ingestelde STAP), stopt bij een signaal en zoekt verder als het signaal wegvalt">SCANNER</button>
+      <button class="lknop" id="scanGevoelig" title="GEVOELIG AAN: SCAN en SCANNER vinden ook zwakke zenders (scan duurt wat langer, af en toe een stoorpiekje in de lijst)">GEVOELIG: UIT</button>
+      <button class="lknop" id="scanSorteer">SORTEER: FREQUENTIE</button>
+      <button class="lknop" id="scanSluit">SLUITEN</button>
+    </div>
+    <div id="scanUitleg" style="font-size:14px;color:#9a9a9a;margin:6px 0 8px">Zoekt draaggolven in de huidige band. Klik op een regel om te luisteren · <b>+MEM</b> zet het station in je geheugens · S/N≈ is een schatting voor AM met 6 kHz filter (in WFM: zenders van ~150 kHz breed) · MG: "raster" = afwijking van het 9 kHz-raster (handig bij LPAM)</div>
+    <div id="scanVoortgang" style="height:6px;background:#1d1e1f;border-radius:3px;margin-bottom:8px"><div id="scanBalk" style="height:6px;width:0;background:#4fb3ff;border-radius:3px"></div></div>
+    <div id="scanTekst" style="font-size:16px;margin-bottom:6px">Nog geen scan gedaan.</div>
+    <div style="max-height:56vh;overflow:auto"><table class="tabel"><thead><tr><th>Frequentie</th><th>Sterkte</th><th>S/N≈</th><th id="scanRasterKop">Raster</th><th></th></tr></thead><tbody id="scanLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div class="scherm2" id="dongleScherm" role="dialog" aria-modal="true" aria-labelledby="dongleTitel">
+  <div class="venster2" style="width:min(820px,94vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="dongleTitel">DONGLE</h2><span style="flex:1"></span>
+      <button class="lknop" id="dongleSluit">SLUITEN</button>
+    </div>
+    <div id="dongleNaam" style="font-size:17px;margin:12px 0 4px;color:#9fd8ff">–</div>
+    <div id="dongleLijstBlok" style="display:none;margin:10px 0">
+      <div style="color:#bdbdbd;font-size:14px;margin-bottom:6px">Er zijn meer dongles aangesloten. Kies welke de ontvanger gebruikt (wordt onthouden):</div>
+      <table class="tabel"><tbody id="dongleLijst"></tbody></table>
+    </div>
+    <h3 style="margin:16px 0 6px;font-size:18px;font-weight:600">Frequentiecorrectie: <span id="donglePpm" style="color:#7fd17f">0 ppm</span></h3>
+    <div style="color:#bdbdbd;font-size:14px;line-height:1.45">Goedkope stickjes hebben een minder nauwkeurig kristal en zitten er een paar kHz naast. Stem af op de <b>juiste frequentie</b> van een sterke zender (bijv. een FM-zender op 107,7 of een AM-zender op 1008 kHz) – <b>niet</b> eerst op de afstemindicator klikken – en klik dan op KALIBREREN. De afwijking wordt per dongle onthouden. Laat een stickje eerst een kwartiertje warm worden. Bij de V4 is dit meestal niet nodig.</div>
+    <div style="display:flex;gap:10px;margin:10px 0 4px">
+      <button class="lknop" id="dongleKal">KALIBREREN OP DEZE ZENDER</button>
+      <button class="lknop" id="dongleKalWis">CORRECTIE WISSEN</button>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap" id="dongleEigenBlok">
+      <button class="lknop" id="dongleEigen">EIGEN LUISTERPOST…</button>
+      <span style="color:#bdbdbd;font-size:14px">Naam op het paneel en je woonplaats (voor afstand en richting naar de zenders)</span>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span id="dongleTaal" style="display:inline-flex;gap:4px"><button class="lknop taalKnop" data-taal="nl" lang="nl">NL</button><button class="lknop taalKnop" data-taal="en" lang="en">EN</button></span>
+      <span style="color:#bdbdbd;font-size:14px">TAAL / LANGUAGE</span>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button class="lknop" id="dongleRotor">ROTORBESTURING…</button>
+      <span style="color:#bdbdbd;font-size:14px">Antennerotor via de pc (PstRotator, Hamlib rotctld) – alleen nodig als je rotor een computeraansluiting heeft</span>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button class="lknop" id="dongleIq">IQ-OPNAME 20 s</button>
+      <span id="dongleIqTxt" style="color:#bdbdbd;font-size:14px">Neemt 20 seconden het ruwe signaal van de zender op (alleen WFM, ± 30 MB), om RDS op zwakke zenders te verbeteren. Niet verstemmen tijdens de opname.</span>
+    </div>
+    <div id="dongleHfBlok" style="display:none;margin-top:16px">
+      <label style="font-size:17px;cursor:pointer"><input type="checkbox" id="dongleHf" style="transform:scale(1.3);margin-right:8px">Deze dongle heeft twee antenne-aansluitingen</label>
+      <div style="color:#bdbdbd;font-size:14px;margin-top:4px">Alleen aanvinken als je dongle een <b>tweede aansluiting voor middengolf en kortegolf</b> heeft (meestal "100 kHz – 30 MHz" of "HF" erbij). Een gewoon stickje met één aansluiting: vinkje <b>uit</b> laten.</div>
+    </div>
+  </div>
+</div>
+
+<div class="scherm2" id="eigenScherm" role="dialog" aria-modal="true" aria-labelledby="eigenTitel">
+  <div class="venster2" style="width:min(720px,94vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="eigenTitel">EIGEN LUISTERPOST</h2><span style="flex:1"></span><span id="eigenTaal" style="display:inline-flex;gap:4px"><button class="lknop taalKnop" data-taal="nl" lang="nl">NL</button><button class="lknop taalKnop" data-taal="en" lang="en">EN</button></span>
+      <button class="lknop" id="eigenSluit">LATER</button>
+    </div>
+    <p id="eigenWelkom" style="font-size:16px;color:#cfe8ff;margin:8px 0 4px;display:none">Welkom bij EasyDX! Vul eenmalig je naam en woonplaats in. Wijzigen kan later via de BRON-regel (venster DONGLE) → EIGEN LUISTERPOST.</p>
+    <label for="eigenNaam" style="display:block;font-size:17px;margin:12px 0 4px">Naam op het paneel</label>
+    <input class="invoer" id="eigenNaam" maxlength="28" style="width:100%;box-sizing:border-box;text-transform:uppercase" placeholder="DX LUISTERPOST …">
+    <div style="color:#bdbdbd;font-size:14px;margin-top:3px">Bijvoorbeeld DX LUISTERPOST en je woonplaats. Hooguit 28 tekens.</div>
+    <label for="eigenPlaats" style="display:block;font-size:17px;margin:14px 0 4px">Woonplaats</label>
+    <div style="display:flex;gap:8px">
+      <input class="invoer" id="eigenPlaats" style="flex:1" placeholder="plaatsnaam, of coördinaten zoals 52.37, 4.90">
+      <button class="lknop" id="eigenZoek">ZOEK</button>
+    </div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:3px">Alleen de plaats wordt gebruikt (afgerond op ± 1 km), nooit je adres. Opzoeken gaat via OpenStreetMap; alleen de plaatsnaam gaat het internet op.</div>
+    <div id="eigenKeuze" role="listbox" aria-label="Gevonden plaatsen" style="margin:8px 0;display:flex;flex-direction:column;gap:4px"></div>
+    <div id="eigenMelding" role="status" aria-live="polite" style="min-height:22px;font-size:15px;color:#ffb347;margin:6px 0"></div>
+    <div style="display:flex;gap:12px;margin-top:6px"><button class="lknop" id="eigenOpslaan">OPSLAAN</button></div>
+  </div>
+</div>
+<div class="scherm2" id="tropoScherm" role="dialog" aria-modal="true" aria-labelledby="tropoTitel">
+  <div class="venster2" style="width:min(900px,94vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="tropoTitel">TROPO</h2><span id="tropoNu" style="font-size:18px"></span><span style="flex:1"></span>
+      <button class="lknop" id="tropoTerug" title="Weggeklikte tropo-meldingen in de lichtkrant weer tonen">LICHTKRANT WEER TONEN</button>
+      <button class="lknop" id="tropoSluit">SLUITEN</button>
+    </div>
+    <div style="font-size:15px;color:#bdbdbd;margin:6px 0 10px">Verwachting voor de komende 48 uur, per uur (experiment). Hoe hoger en feller het blokje, hoe groter de kans op tropo op FM en 3,5m.</div>
+    <div id="tropoBalk" style="display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #555;padding-bottom:2px"></div>
+    <div id="tropoAs" style="display:flex;gap:2px;font-size:12px;color:#9a9a9a;margin-top:3px"></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:#bdbdbd">
+      <span><b style="color:#5a5a5a">■</b> geen</span><span><b style="color:#ffd84a">■</b> mogelijk</span><span><b style="color:#ff9f3a">■</b> waarschijnlijk</span><span><b style="color:#ff6a2a">■</b> grote kans (ducting)</span><span><b style="color:#ff5a4f">■</b> TROPO! = nu een verre zender ontvangen</span>
+    </div>
+    <div id="tropoMelding" style="font-size:14px;margin-top:8px;color:#ffb347"></div>
+    <h3 style="margin:16px 0 6px;font-size:18px;font-weight:600">Lichtkrant</h3>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:16px">
+      <label><input type="checkbox" id="tropoLkVerw" checked> bij verwachting "waarschijnlijk" of hoger</label>
+      <label><input type="checkbox" id="tropoLkVer" checked> bij een verre zender op FM/3,5m vanaf</label>
+      <input id="tropoKm" inputmode="numeric" style="width:60px;font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:3px 6px"> km
+    </div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:10px;line-height:1.45">Hoe het werkt: EasyDX haalt elk uur gratis weergegevens op (Open-Meteo): temperatuur en vochtigheid tot ± 1,5 km hoogte. Daaruit rekent hij uit of er een inversielaag is waarlangs FM-signalen ver kunnen komen. Naar Open-Meteo gaat alleen je locatie, afgerond op ± 10 km. Het is een schatting met grove gegevens; vergelijk het met wat je echt hoort. Een verre zender wordt herkend aan RDS (PI-code) en de zendmastlijst.</div>
+  </div>
+</div>
+
+<div class="scherm2" id="rotorScherm" role="dialog" aria-modal="true" aria-labelledby="rotorTitel">
+  <div class="venster2" style="width:min(860px,94vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="rotorTitel">ROTOR</h2><span id="rotorStand" style="font-size:18px;color:#7fd17f"></span><span style="flex:1"></span>
+      <button class="lknop" id="rotorSluit">SLUITEN</button>
+    </div>
+    <div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;align-items:flex-start">
+      <svg id="rotorKompas" viewBox="-110 -110 220 220" width="210" height="210" style="flex:none">
+        <circle r="96" fill="#0b0b0b" stroke="#8e9194" stroke-width="3"/>
+        <g id="rotorSchaal" font-size="13" fill="#bdbdbd" text-anchor="middle"></g>
+        <path id="rotorVerloop" fill="rgba(127,209,127,.25)" stroke="#7fd17f" stroke-width="1.5"></path>
+        <line id="rotorDoelLijn" x1="0" y1="0" x2="0" y2="-80" stroke="#ffd27f" stroke-width="3" stroke-dasharray="6 5" style="display:none"/>
+        <line id="rotorWijzer" x1="0" y1="0" x2="0" y2="-84" stroke="#ff5a4f" stroke-width="4" stroke-linecap="round"/>
+        <circle r="6" fill="#ff5a4f"/>
+      </svg>
+      <div style="flex:1;min-width:300px">
+        <div id="rotorMelding" style="font-size:16px;margin-bottom:10px;color:#bdbdbd">–</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="lknop" id="rotorNaarZender" title="Draai naar de richting die op de ZENDER-regel staat (uit je DX-logboek of de zendmastlijst)">DRAAI NAAR ZENDER</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <span style="font-size:16px">Richting</span>
+          <input id="rotorAz" inputmode="numeric" maxlength="5" style="width:70px;font-size:18px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px 6px" placeholder="°">
+          <button class="lknop" id="rotorDraai">DRAAI</button>
+          <button class="lknop" id="rotorStop" style="background:#5a1a17">STOP</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="lknop" id="rotorZoekSn" title="De antenne gaat in stappen één keer rond en meet onderweg de S/N; daarna draait hij naar de richting met de hoogste S/N">ZOEK BESTE RICHTING</button>
+          <button class="lknop" id="rotorZoekNul" title="Stem af op de stoorzender: de antenne gaat één keer rond en draait daarna naar de richting met het zwakste signaal (nulpunt)">ZOEK NULPUNT</button>
+        </div>
+        <div id="rotorUitslag" style="font-size:15px;margin-top:10px;color:#9fd8ff;line-height:1.45"></div>
+      </div>
+    </div>
+    <h3 style="margin:18px 0 6px;font-size:18px;font-weight:600">Noord ijken: <span id="rotorOffset" style="color:#7fd17f">correctie 0°</span></h3>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <select id="rotorAnt" style="font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px">
+        <option value="loop">Loop (nulpunt dwars op de zender)</option>
+        <option value="richt">Richtantenne (maximum naar de zender)</option>
+      </select>
+      <button class="lknop" id="rotorIjk">NOORD IJKEN OP DEZE ZENDER</button>
+      <span style="margin-left:8px">zelf</span><input id="rotorOffsetIn" style="width:60px;font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px 6px" placeholder="°">
+      <button class="lknop" id="rotorOffsetZet">ZET</button>
+      <button class="lknop" id="rotorOffsetWis">WISSEN</button>
+    </div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:6px;line-height:1.45">Staat je rotor niet precies op het noorden? Stem af op een <b>sterke zender waarvan de richting bekend is</b> (staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond; bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).</div>
+    <h3 style="margin:18px 0 6px;font-size:18px;font-weight:600">Verbinding</h3>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <select id="rotorSoort" style="font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px">
+        <option value="uit">Geen rotorbesturing</option>
+        <option value="pst">PstRotator (UDP)</option>
+        <option value="rotctld">Hamlib rotctld (TCP)</option>
+        <option value="gs232">Rechtstreeks via COM-poort (GS-232, bijv. ERC)</option>
+        <option value="demo">Demo-rotor (proberen zonder rotor)</option>
+      </select>
+      <span id="rotorAdresLab">adres</span><input id="rotorAdres" list="rotorComLijst" style="width:130px;font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px 6px"><datalist id="rotorComLijst"></datalist>
+      <span id="rotorPoortLab">poort</span><input id="rotorPoort" inputmode="numeric" style="width:70px;font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px 6px">
+      <button class="lknop" id="rotorVerbind">VERBINDEN</button>
+    </div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:8px;line-height:1.45"><b>PstRotator:</b> zet in PstRotator <b>Setup → UDP Control</b> aan; adres 127.0.0.1 (zelfde pc), poort 12000. PstRotator blijft je rotor gewoon besturen, EasyDX geeft alleen de richting door.<br><b>Hamlib rotctld:</b> standaardpoort 4533 (ook PstRotator kan zo'n server zijn).<br><b>COM-poort (GS-232):</b> rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.<br>Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (+ wat stappen); niet afstemmen tijdens het zoeken.</div>
+  </div>
+</div>
+
+<div class="scherm2" id="dxScherm" role="dialog" aria-modal="true" aria-labelledby="dxTitel">
+  <div class="venster2" style="width:min(1100px,96vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="dxTitel">DX-LOGBOEK</h2><span id="dxBand" style="font-size:18px;color:#7fd17f"></span><span style="flex:1"></span>
+      <button class="lknop" id="dxOpslaan">OPSLAAN</button>
+      <button class="lknop" id="dxAnnuleer" style="display:none">ANNULEREN</button>
+      <button class="lknop" id="dxKopieer" title="Kopieert de regel zo dat je hem direct in je eigen Excel-lijst kunt plakken (Ctrl+V)">KOPIEER VOOR EXCEL</button>
+      <button class="lknop" id="dxExcel" title="Eenmalig: plaatsen met richting en afstand uit je eigen Excel-lijst (.xlsx) inlezen. Je Excel-bestand zelf verandert niet.">PLAATSEN UIT EXCEL</button>
+      <input type="file" id="dxExcelBestand" accept=".xlsx" style="display:none">
+      <button class="lknop" id="dxSluit">SLUITEN</button>
+    </div>
+    <div style="color:#bdbdbd;font-size:14px;margin:8px 0 10px">Alles is al ingevuld met wat de ontvanger nu hoort; pas aan wat nodig is. Ken je de locatie van een piraat, typ dan de plaats: richting en afstand komen vanzelf mee (bekende plaats uit je logboek of Excel-lijst, anders opgezocht op de kaart). dBµV is een schatting uit de S-meter van de dongle.</div>
+    <div id="dxVelden" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 10px"></div>
+    <datalist id="dxPlaatsen"></datalist>
+    <datalist id="dxStations"></datalist>
+    <div id="dxMelding" style="min-height:22px;margin:10px 0;color:#7fd17f"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><span id="dxLijstTitel" style="color:#bdbdbd;font-size:14px"></span><span style="flex:1"></span><button class="lknop" id="dxNieuw" title="Alle regels van deze band die nog niet naar je Excel-lijst zijn gekopieerd in één keer op het klembord zetten (oudste eerst). Daarna in Excel op de eerste lege rij: Ctrl+V.">KOPIEER NIEUWE REGELS</button><button class="lknop" id="dxFilter">ALLE BANDEN</button></div>
+    <div style="max-height:34vh;overflow:auto"><table class="tabel"><thead><tr><th>Datum</th><th>Tijd</th><th>Freq</th><th>dBµV</th><th>Station</th><th>Locatie</th><th>Richting</th><th>km</th><th>SINPO</th><th>Operator</th><th></th></tr></thead><tbody id="dxLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div id="gestoptScherm" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,20,20,.88);align-items:center;justify-content:center">
+  <div style="background:#111;color:#e8e8e8;border:2px solid #555;border-radius:10px;padding:28px 34px;max-width:560px;font-size:18px;line-height:1.5;text-align:center">
+    <div style="font-size:24px;font-weight:600;margin-bottom:10px">De ontvanger is gestopt</div>
+    Je kunt dit tabblad sluiten.<br>Start je <b>start.bat</b> opnieuw, dan gaat dit paneel vanzelf weer verder.
+  </div>
+</div>
+
+<div class="scherm2" id="memScherm" role="dialog" aria-modal="true" aria-labelledby="memTitel">
+  <div class="venster2" style="width:min(900px,94vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="memTitel">GEHEUGENS</h2><span id="memBand" style="font-size:18px;color:#7fd17f"></span><span style="flex:1"></span>
+      <button class="lknop" id="memFilter">ALLE BANDEN</button>
+      <button class="lknop" id="memSluit">SLUITEN</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap">
+      <label for="memNaam" style="color:#bdbdbd">Huidige zender opslaan als:</label>
+      <input class="invoer" id="memNaam" placeholder="naam, bijv. Radio Seagull" maxlength="40" style="flex:1;min-width:220px">
+      <button class="lknop" id="memOpslaan">OPSLAAN</button>
+    </div>
+    <div style="max-height:60vh;overflow:auto"><table class="tabel"><thead><tr><th>Naam</th><th>Frequentie</th><th>Band</th><th>Mode</th><th>Filter</th><th></th></tr></thead><tbody id="memLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div class="scherm2" id="dabScherm" role="dialog" aria-modal="true" aria-labelledby="dabTitel">
+  <div class="venster2" style="width:min(900px,94vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="dabTitel">DAB-ZENDERS</h2><span id="dabEns" style="font-size:18px;color:#7fd17f"></span><span style="flex:1"></span>
+      <button class="lknop" id="dabSluit">SLUITEN</button>
+    </div>
+    <div id="dabInfo" style="font-size:15px;color:#bdbdbd;margin:8px 0 10px"></div>
+    <div style="max-height:60vh;overflow:auto"><table class="tabel"><thead><tr><th>Zender</th><th>Soort</th><th>Bitrate</th><th>SId</th><th></th></tr></thead><tbody id="dabLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div class="scherm2" id="dabLogScherm" role="dialog" aria-modal="true" aria-labelledby="dabLogTitel">
+  <div class="venster2">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="dabLogTitel">DAB-DX-LOGBOEK</h2><span style="flex:1"></span>
+      <button class="lknop" id="dabLogVorige" aria-label="Vorige dag">◀</button>
+      <span id="dabLogDag" style="font-size:18px;font-weight:600;min-width:120px;text-align:center">–</span>
+      <button class="lknop" id="dabLogVolgende" aria-label="Volgende dag">▶</button>
+      <button class="lknop" id="dabLogSluit">SLUITEN</button>
+    </div>
+    <div style="font-size:14px;color:#9a9a9a;margin:6px 0 8px">Elk ontvangen ensemble, met tijd, SNR en TII (main/sub = welke zendmast). Opgeslagen in de map <b>dablog</b> (te openen in Excel).</div>
+    <div style="max-height:62vh;overflow:auto"><table class="tabel"><thead><tr><th>Tijd</th><th>Kanaal</th><th>Ensemble</th><th>EId</th><th>SNR</th><th>FIC</th><th>TII</th><th>Zenders</th></tr></thead><tbody id="dabLogLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div id="logScherm" role="dialog" aria-modal="true" aria-labelledby="logTitel">
+  <div id="logVenster">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="logTitel">STORINGSLOGBOEK</h2>
+      <span style="flex:1"></span>
+      <button class="lknop" id="logVorige" aria-label="Vorige dag">◀</button>
+      <span id="logDag" style="font-size:18px;font-weight:600;min-width:120px;text-align:center">–</span>
+      <button class="lknop" id="logVolgende" aria-label="Volgende dag">▶</button>
+      <button class="lknop" id="logVernieuw">VERNIEUW</button>
+      <button class="lknop" id="logSluit">SLUITEN</button>
+    </div>
+    <div style="font-size:14px;color:#9a9a9a;margin:6px 0 8px">Storingsniveau naast het kanaal, omgerekend naar 1 kHz bandbreedte · <span style="color:#7fd17f">lager = beter</span> · rode vlakken = tijdelijke storingsblokken · elke 10 seconden een meting</div>
+    <div style="position:relative">
+      <canvas id="logGrafiek" width="1140" height="320" style="width:100%;height:auto;display:block;background:#0b0b0b;border-radius:3px"></canvas>
+      <div id="logTip" style="position:absolute;display:none;pointer-events:none;background:#1d1e1f;border:1px solid #8a8a8a;border-radius:3px;padding:3px 7px;font-size:14px;white-space:nowrap"></div>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:12px">
+      <div class="lkol"><h3>RUSTIGSTE UREN</h3><div id="logRustig">–</div></div>
+      <div class="lkol"><h3>STORINGSBLOKKEN (TIJDELIJK)</h3><div id="logBlokken">–</div></div>
+      <div class="lkol"><h3>SAMENVATTING</h3><div id="logSamen">–</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let ws, st = {}, tuneHoek = 0;
+
+  // RDS-regel: zendernaam + programmatype vast, radiotekst loopt (zoals op de TEF) als hij niet past
+  let rdsLoop = {tekst: '', pos: 0, wacht: 0};
+  function rdsToon(ps, pty, rt){
+    const d = $('dStoring');
+    if (!$('rRt')){
+      d.innerHTML = '<b id="rPs" style="color:#f2f2f2"></b><span id="rPty" style="color:#7a7a7a"></span>' +
+        '<span id="rRtV" style="display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;margin-left:.35em">' +
+        '<span id="rRt" style="display:inline-block;white-space:nowrap;color:#7fd17f"></span></span>';
+      rdsLoop = {tekst: '', pos: 0, wacht: 0};
+    }
+    if ($('rPs').textContent !== ps) $('rPs').textContent = ps;
+    const p = pty ? ' · ' + pty : '';
+    if ($('rPty').textContent !== p) $('rPty').textContent = p;
+    const vrij = d.clientWidth - $('rPs').offsetWidth - $('rPty').offsetWidth - 10;
+    $('rRtV').style.width = Math.max(0, vrij) + 'px';
+    const t = rt ? '· ' + rt : '';
+    if (t !== rdsLoop.tekst){
+      rdsLoop = {tekst: t, pos: 0, wacht: 60};      // nieuwe tekst: eerst ±2 s stil
+      $('rRt').textContent = t;
+      $('rRt').style.transform = 'translateX(0)';
+      $('rRt').dataset.dubbel = '';
+    }
+  }
+  setInterval(() => {
+    const e = $('rRt'), v = $('rRtV');
+    if (!e || !v || !rdsLoop.tekst) return;
+    if (!e.dataset.dubbel){
+      if (e.scrollWidth <= v.clientWidth + 1){ e.style.transform = 'translateX(0)'; return; }   // past: stil
+      const enkel = e.scrollWidth;
+      e.textContent = rdsLoop.tekst + '\u2003\u2003\u2003' + rdsLoop.tekst;                 // rond laten lopen
+      e.dataset.dubbel = '1';
+      e.dataset.stuk = e.scrollWidth - enkel;          // breedte van tekst + tussenruimte
+    }
+    if (rdsLoop.wacht > 0){ rdsLoop.wacht--; return; }
+    const stuk = parseFloat(e.dataset.stuk) || 1;
+    rdsLoop.pos += 1.5;
+    if (rdsLoop.pos >= stuk){ rdsLoop.pos = 0; rdsLoop.wacht = 45; }
+    e.style.transform = `translateX(${-rdsLoop.pos}px)`;
+  }, 33);
+
+  // ---------- schaal paneel naar venster
+  function pas(){ const s = Math.min(innerWidth/1300, innerHeight/650);
+    $('schaal').style.transform = `translate(-50%,-50%) scale(${s})`; }
+  addEventListener('resize', pas); pas();
+
+  // ---------- segmenten bouwen
+  function maakSegs(id, n, w, hFn){ const el=$(id); el.innerHTML='';
+    for(let i=0;i<n;i++){ const s=document.createElement('span'); s.style.width=w; s.style.height=hFn(i)+'px'; el.appendChild(s);} return [...el.children]; }
+  const sSegs = maakSegs('sSegs', 34, '4px', i => 6 + i*0.3);
+  const snSegs = maakSegs('snSegs', 24, '6px', () => 12);
+  const nzSegs = maakSegs('nzSegs', 30, '', () => 12); nzSegs.forEach(s => s.style.flex = '1');
+  const nzSegs2 = maakSegs('nzSegs2', 30, '', () => 5); nzSegs2.forEach(s => s.style.flex = '1');
+  const nzHoogte = h => nzSegs.forEach(x => x.style.height = h + 'px');
+  function vul(segs, n, kleurFn){ segs.forEach((s,i) => s.style.background = i < n ? kleurFn(i) : '#262626'); }
+
+  // ---------- verbinding
+  // Zwart venster dicht = programma gestopt: na 3 s zonder verbinding sluit dit tabblad zichzelf
+  // (lukt alleen als de browser het toestaat; anders een melding). Komt het programma terug,
+  // dan laadt het paneel vers en gaat verder (er wordt dan geen tweede tabblad geopend).
+  let wsOoitOpen = false, wsWegTimer = null, wsGestopt = false;
+  function verbind(){
+    ws = new WebSocket(`ws://${location.host}/ws`);
+    ws.onopen = () => {
+      clearTimeout(wsWegTimer); wsWegTimer = null;
+      if (wsGestopt){ location.reload(); return; }
+      wsOoitOpen = true;
+    };
+    ws.onmessage = e => { const d = JSON.parse(e.data); if (d.rf === undefined) return; st = d; toon(); srBijwerken(); if (st.eerste_start && !eigenAlGevraagd){ eigenAlGevraagd = true; openEigen(true); } };   // vlak na de start is de status nog niet compleet
+    ws.onclose = () => {
+      $('dBron').textContent = 'Geen verbinding met het programma – draait ontvanger.py nog?'; $('dBron').style.color='#ffb347';
+      if (wsOoitOpen && !wsWegTimer && !wsGestopt) wsWegTimer = setTimeout(() => {
+        wsGestopt = true;
+        try { window.close(); } catch (e) {}
+        setTimeout(() => { $('gestoptScherm').style.display = 'flex'; }, 400);   // nog open? dan melding
+      }, 3000);
+      setTimeout(verbind, 1500);
+    };
+  }
+  const stuur = (cmd, extra={}) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({cmd, ...extra})); };
+  verbind();
+
+  // ---------- weergave
+  const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
+        BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,9000,10000,12500,25000,50000,100000];
+  const stapTxt = s => s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
+  const OMROEP = ['MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MARIFOON','PMR446'];
+  const rot = (id, deg) => $(id).style.transform = `rotate(${deg}deg)`;
+  // signaalsterkte in dBm, dBµV of S-punten; keuze bewaard in de browser
+  const EENHEDEN = ['dbm', 'dbuv', 's'];
+  let sEenheid = (() => { try { return localStorage.getItem('sEenheid') || 'dbm'; } catch(e){ return 'dbm'; } })();
+  if (!EENHEDEN.includes(sEenheid)) sEenheid = 'dbm';
+  function sterkteTekst(dbm, f){
+    if (sEenheid === 'dbuv') return [(dbm + 107).toFixed(1), ' dBµV'];
+    if (sEenheid === 's'){
+      const s9 = f < 30e6 ? -73 : -93;                // IARU: S9 = -73 dBm (KG/MG), -93 dBm (VHF/UHF)
+      if (dbm >= s9 + 0.5) return ['S9+' + Math.round(dbm - s9), ' dB'];
+      return ['S' + Math.max(0, Math.min(9, Math.round(9 + (dbm - s9) / 6))), ''];
+    }
+    return [dbm.toFixed(1), ' dBm≈'];
+  }
+  // onderste displayregel in AM/SAM: storingsmeter of modulatiemeter (klik = wisselen)
+  let amMeter = (() => { try { return localStorage.getItem('amMeter') || 'storing'; } catch(e){ return 'storing'; } })();
+  // welke gelogde zender nu op de ZENDER-regel staat (wisselt om de 3 s als er meer op deze frequentie zijn)
+  function logToon(){
+    const a = (st.logtx && st.logtx.alle) || [];
+    return a.length > 1 ? a[Math.floor(Date.now() / 3000) % a.length] : st.logtx;
+  }
+  // ---------- schermlezer (NVDA): verborgen lijst met alle gegevens + korte meldingen
+  const srGetal = (x, dec) => (+x.toFixed(dec)).toLocaleString('nl-NL', {maximumFractionDigits: dec, useGrouping: false});
+  const srFreq = f => f < 2e6 ? srGetal(f / 1000, 2) + ' kilohertz' : srGetal(f / 1e6, 3) + ' megahertz';
+  function srSignaal(){
+    if (!st) return '';
+    const [w, eh] = sterkteTekst(st.dbm, st.f);
+    return `Signaal ${String(w).replace('.', ',')}${eh.replace('≈', '')}, S/N ${srGetal(st.sn, 0)} dB`;
+  }
+  function srRds(){
+    const r = st && st.rds; if (!r || !(r.ps || r.pi || r.rt)) return '';
+    return [r.ps ? 'Zender ' + r.ps.trim() : '', r.pi ? 'PI ' + r.pi : '', r.pty ? 'Soort ' + r.pty : '', r.rt ? 'Radiotekst: ' + r.rt.trim() : ''].filter(Boolean).join('. ');
+  }
+  function srRegels(){
+    if (!st) return [];
+    if (!st.aan) return [['Ontvanger', 'uit']];
+    const R = [['Frequentie', srFreq(st.f)], ['Band', st.band], ['Mode', st.mode + (st.auto_mode && st.mode !== 'DAB' ? ' automatisch' : '')]];
+    const D = st.mode === 'DAB' ? (st.dab || {}) : null;
+    if (!D){
+      R.push(['Filter', st.bw_auto ? 'automatisch ' + Math.round(st.bw_nu / 1000) + ' kilohertz' : (st.bw < 1000 ? st.bw + ' hertz' : srGetal(st.bw / 1000, 1) + ' kilohertz')]);
+      R.push(['Stap', stapTxt(st.stap)]);
+    }
+    R.push(['Signaal', srSignaal().replace(/^Signaal /, '')]);
+    if (st.stereo) R.push(['Stereo', st.stereo === 'STEREO' ? 'stereo' : st.stereo === 'ST ZWAK' ? 'stereo zwak' : 'mono']);
+    if (st.rds){
+      const r = st.rds;
+      R.push(['RDS zender', r.ps ? r.ps.trim() : (r.sync ? 'ontvangen' : 'geen RDS')]);
+      if (r.pi) R.push(['PI-code', r.pi]);
+      if (r.pty) R.push(['Programmasoort', r.pty]);
+      if (r.rt) R.push(['Radiotekst', r.rt.trim()]);
+    }
+    if (D){
+      if (D.ensemble) R.push(['DAB ensemble', D.ensemble]);
+      if (D.zender) R.push(['DAB zender', D.zender]);
+      if (D.pty) R.push(['Programmasoort', D.pty]);
+      if (D.dls) R.push(['Tekst', D.dls]);
+    }
+    if (st.cw && st.cw.tekst && st.cw.tekst.trim()) R.push(['Morse', st.cw.tekst.trim().slice(-80)]);
+    if (st.tx){ const t = st.tx; R.push(['Zendmast', [t.zender, t.plaats + (t.land ? ' ' + t.land : ''), t.km != null ? t.km + ' kilometer' : '', t.richting != null ? 'richting ' + t.richting + ' graden' : ''].filter(Boolean).join(', ')]); }
+    else if (st.logtx){
+      const L = (st.logtx.alle && st.logtx.alle.length) ? st.logtx.alle : [st.logtx];
+      if (L.length > 1) R.push(['Uit logboek', L.length + ' zenders op deze frequentie, welke nu uitzendt is onbekend']);
+      L.forEach(t => R.push([L.length > 1 ? 'Misschien' : 'Uit logboek', [t.station, t.locatie, t.km ? t.km + ' kilometer' : '', t.richting].filter(Boolean).join(', ')]));
+    }
+    R.push(['Volume', String(st.vol / 2).replace('.', ',')]);
+    if (st.scanner) R.push(['Scanner', st.scanner === 'stop' ? 'gestopt op een signaal' : 'zoekt']);
+    if (st.rec) R.push(['Opname', 'loopt']);
+    return R;
+  }
+  // muis op een knop = naam (en stand) voorlezen; alleen hoorbaar met een schermlezer
+  let srMuisKnop = null, srMuisTimer = null;
+  const srBinnen = (el, e) => { if (!el || el.style.visibility === 'hidden') return false; const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  addEventListener('pointermove', e => {   // logo en versie vangen geen muis (gravure), dus op plek controleren
+    const b = e.target.closest('button') || (srBinnen($('eigenLogo'), e) ? $('eigenLogo') : srBinnen($('versie'), e) ? $('versie') : null);
+    if (!b){ if (srMuisKnop){ srMuisKnop = null; clearTimeout(srMuisTimer); } return; }
+    if (b === srMuisKnop || e.buttons) return;
+    srMuisKnop = b; clearTimeout(srMuisTimer);
+    srMuisTimer = setTimeout(() => {
+      if (srMuisKnop !== b) return;
+      let t = b.id === 'eigenLogo' || b.id === 'versie' ? 'EasyDX software, versie ' + (st.versie || '') : (b.getAttribute('aria-label') || b.textContent.trim() || b.title); if (!t) return;
+      const p = b.getAttribute('aria-pressed'); if (p) t += p === 'true' ? ', aan' : ', uit';
+      srZeg(t);
+    }, 350);
+  });
+  const srAlles = () => srRegels().map(([a, b]) => a + ': ' + b).join('. ');
+  let srMeldTijd = 0;
+  function srZeg(t){ const m = $('srMeld'); m.textContent = ''; setTimeout(() => { m.textContent = t; }, 60); srMeldTijd = Date.now(); }
+  // lijst rustig bijwerken (1x per seconde, alleen regels die echt veranderen), anders springt de leescursor
+  let srLaatst = 0, srF = null, srFTimer = null, srPs = '', srPsTimer = null, srAan = null, srKeuze = '', srFilt = '';
+  function srBijwerken(){
+    if (!st) return;
+    // korte meldingen: frequentie als het afstemmen stil staat, zendernaam als die er (anders) is
+    if (srAan !== null && srAan !== st.aan) srZeg(st.aan ? 'Ontvanger aan' : 'Ontvanger uit');
+    srAan = st.aan;
+    if (st.aan){
+      const keuze = [st.band, st.mode, st.bw_auto ? 'auto' : st.bw, st.stap].join('|');
+      if (srF !== null && st.f !== srF){ clearTimeout(srFTimer); srFTimer = setTimeout(() => srZeg(srFreq(st.f)), 700); }
+      else if (srKeuze && keuze !== srKeuze){
+        const [b, m, w, p] = srKeuze.split('|'), D = st.mode === 'DAB';
+        srZeg(st.band !== b ? 'Band ' + st.band : st.mode !== m ? 'Mode ' + st.mode : !D && String(st.bw_auto ? 'auto' : st.bw) !== w ? 'Filter ' + (srRegels().find(r => r[0] === 'Filter') || ['', ''])[1] : 'Stap ' + stapTxt(st.stap));
+      }
+      srKeuze = keuze; srF = st.f;
+      const filt = [st.nb ? 1 : 0, st.nr ? 1 : 0, st.notch ? 1 : 0].join('');
+      if (srFilt && filt !== srFilt){ const n = ['NB', 'NR', 'NOTCH'], i = [0, 1, 2].find(j => filt[j] !== srFilt[j]); srZeg(n[i] + (filt[i] === '1' ? ' aan' : ' uit')); }
+      srFilt = filt;
+      const ps = st.rds && st.rds.ps ? st.rds.ps.trim() : '';
+      if (ps && ps !== srPs){ clearTimeout(srPsTimer); srPsTimer = setTimeout(() => { if (st.rds && st.rds.ps && st.rds.ps.trim() === ps && Date.now() - srMeldTijd > 1500) srZeg('Zender ' + ps); }, 2500); }
+      srPs = ps;
+    }
+    const nu = Date.now(); if (nu - srLaatst < 1000) return; srLaatst = nu;
+    const regels = srRegels(), waarde = k => (regels.find(r => r[0] === k) || ['', ''])[1];
+    // knoppen zeggen hun huidige stand (NVDA leest dat bij Tab of muis erop)
+    const labels = {band: 'Band: ' + waarde('Band') + '. Kieslijst: Enter of B', mode: 'Mode: ' + waarde('Mode') + '. Kieslijst: Enter of M',
+      bw: 'Filter: ' + (waarde('Filter') || 'DAB-zender') + '. Kieslijst: Enter of F', stap: 'Stap: ' + (waarde('Stap') || '-') + '. Kieslijst: Enter of S',
+      vol: 'Volume ' + waarde('Volume') + '. Pijl omhoog of omlaag'};
+    for (const [c, t] of Object.entries(labels)){ const k = document.querySelector(`.knob[data-cmd="${c}"]`); if (k && k.getAttribute('aria-label') !== t) k.setAttribute('aria-label', t); }
+    const ul = $('srLijst');
+    while (ul.children.length < regels.length) ul.appendChild(document.createElement('li'));
+    while (ul.children.length > regels.length) ul.lastChild.remove();
+    regels.forEach(([a, b], i) => { const t = a + ': ' + b; if (ul.children[i].textContent !== t) ul.children[i].textContent = t; });
+  }
+  function toon(){
+    const aan = st.aan;
+    $('schermAan').style.display = aan ? 'flex' : 'none';
+    $('schermUit').style.display = aan ? 'none' : 'flex';
+    $('pwr').setAttribute('stroke', aan ? '#4fb3ff' : '#8a8d90');
+    $('pwr').style.filter = aan ? 'drop-shadow(0 0 4px #4fb3ff)' : 'none';
+    const f = st.f;
+    if (f < 2000000){ const k=f/1000; $('fMain').textContent=Math.floor(k); $('fSub').textContent='.'+String(Math.round((k%1)*100)).padStart(2,'0'); $('fUnit').textContent='kHz'; }
+    else { const m=(f/1e6).toFixed(5), hoofd=m.slice(0,-2);
+      $('fMain').textContent=hoofd;
+      // op VHF/UHF met grove stap de 10 Hz-cijfers weglaten, anders past het niet
+      $('fSub').textContent = (f >= 30e6 && st.stap >= 1000) ? '' : m.slice(-2);
+      $('fUnit').textContent='MHz'; }
+    $('fMain').style.fontSize = ($('fMain').textContent.length <= 6 ? 76 : $('fMain').textContent.length === 7 ? 64 : 56) + 'px';
+    const D = st.mode === 'DAB' ? (st.dab || {}) : null;
+    $('dMode').textContent = st.mode + (st.auto_mode && st.mode !== 'DAB' ? ' A' : '');
+    $('dMode').title = st.mode === 'DAB' ? '' : (st.auto_mode
+      ? 'AUTO-mode aan: de ontvanger herkent zelf AM / FM / USB / LSB en schakelt om' + (st.mode === 'WFM' || st.mode === 'CW' ? ' (niet in ' + st.mode + ')' : '') + (st.mode_herk ? `\nHerkend: ${st.mode_herk}` : '') + '\nKlik = AUTO uit'
+      : 'Klik = AUTO-mode aan (zelf AM / FM / USB / LSB herkennen)');
+    if (D){
+      const au = D.audio || {};
+      $('dBw').textContent = au.codec ? (au.codec === 'MP2' ? 'MP2' : au.codec) + (au.kbps ? ' · ' + au.kbps + ' kbit/s' : '') : 'DAB';
+      $('dStap').textContent = 'KANAAL ' + (st.kanaal || '');
+      $('fSub').textContent = '';
+    } else {
+    if (st.bw_auto) $('dBw').textContent = 'BW AUTO ' + Math.round(st.bw_nu/1000) + ' kHz';
+    else $('dBw').textContent = 'BW ' + (st.bw >= 20000 ? (st.bw/1000).toFixed(0) : (st.bw/1000).toFixed(1)) + ' kHz';
+    $('dStap').textContent = (st.band === 'CB' && st.stap === 10000) ? 'STAP KANAAL' : 'STAP ' + stapTxt(st.stap);
+    }
+    $('dOvl').className = 'dchip' + (st.ovl ? '' : ' uit');
+    $('dOvl').style.cssText = st.ovl ? 'background:#ff5a4f;color:#050505;border-color:#ff5a4f' : '';
+    $('dRf').textContent = 'RF ' + st.rf.toFixed(1) + ' dB' + (st.rf_auto ? ' A' : '');
+    $('dVol').textContent = 'VOL ' + (st.vol/2).toFixed(1).replace('.0','').replace('.',',');
+    $('dBand').textContent = st.band;
+    $('dRec').className = 'dchip' + (st.rec ? '' : ' uit');
+    $('dRec').style.cssText = st.rec ? 'background:#ff5a4f;color:#050505;border-color:#ff5a4f' : '';
+    $('recLed').style.cssText = st.rec ? 'background:#ff5a4f;box-shadow:0 0 6px #ff5a4f' : '';
+    $('recKnop').setAttribute('aria-pressed', st.rec ? 'true' : 'false');
+    zetSchakel('nb', st.nb); zetSchakel('nr', st.nr); zetSchakel('notch', st.notch);
+    const delen = [];
+    if (st.nb) delen.push(`NB knipt ${String(st.nb_pct).replace('.', ',')}%`);
+    if (st.nr) delen.push('NR aan');
+    if (st.notch) delen.push('NOTCH aan');
+    if (D){
+      // DAB: ensemble, zender, soort programma en lopende tekst (DLS). Klik = zenderlijst
+      $('dFiltLab').textContent = 'DAB:';
+      if (D.ensemble || D.zender){
+        // alleen vervangen als de tekst echt verandert: anders verdwijnt het aangeklikte stukje
+        // tussen indrukken en loslaten en komt de klik (zenderlijst openen) nooit aan
+        const html = `<span style="color:#9a9a9a">${esc(D.ensemble || '…')}</span> · <b style="color:#f2f2f2">${esc(D.zender || '…')}</b>` +
+          (D.pty ? ` <span style="color:#7a7a7a">· ${esc(D.pty)}</span>` : '') + (D.dls ? ` <span style="color:#7fd17f">· ${esc(D.dls)}</span>` : '');
+        if ($('dStoring').dataset.dab !== html){ $('dStoring').innerHTML = html; $('dStoring').dataset.dab = html; }
+        $('dStoring').style.color = '';
+      } else {
+        $('dStoring').dataset.dab = '';
+        $('dStoring').textContent = D.sync === false && st.sn < 3 ? 'geen DAB-signaal op dit kanaal' : 'zoeken…';
+        $('dStoring').style.color = '#7a7a7a';
+      }
+      $('dStoring').title = 'Klik voor de zenderlijst' + (D.dls ? '\n' + D.dls : '');
+      $('dStoring').style.cursor = 'pointer';
+    } else if (st.cw){
+      $('dStoring').dataset.dab = '';
+      // CW: gedecodeerde morse als tekst. Klik = wissen
+      const c = st.cw;
+      $('dFiltLab').textContent = 'CW:';
+      $('dStoring').style.cursor = 'pointer';
+      if (c.tekst.trim()){
+        const tail = c.tekst.length > 46 ? '…' + c.tekst.slice(-45) : c.tekst;
+        $('dStoring').textContent = tail;
+        $('dStoring').style.color = c.sync ? '#7fd17f' : '#bdbdbd';
+      } else {
+        $('dStoring').textContent = c.sync ? 'morse ontvangen…' : 'geen morse (stem af op de toon)';
+        $('dStoring').style.color = '#7a7a7a';
+      }
+      $('dStoring').title = `Morse naar tekst · ${c.sync ? `toon ${c.toon} Hz · ±${c.wpm} woorden/min` : 'geen toon gevonden'}\nKlik = tekst wissen\n${c.tekst}`;
+    } else if (st.rds){
+      $('dStoring').dataset.dab = '';
+      $('dStoring').style.cursor = '';
+      // WFM: in deze regel de RDS-gegevens (zendernaam, programmatype, radiotekst)
+      const r = st.rds;
+      $('dFiltLab').textContent = 'RDS:';
+      if (r.ps || r.rt){
+        rdsToon(r.ps || '…', r.pty, r.rt);
+        $('dStoring').style.color = '#f2f2f2';
+      } else {
+        $('dStoring').textContent = r.sync ? 'ontvangen…' : 'geen RDS';
+        $('dStoring').style.color = '#7a7a7a';
+      }
+      $('dStoring').title = r.pi ? `PI ${r.pi}${r.pty ? ' · ' + r.pty : ''}${r.rt ? '\n' + r.rt : ''}` : '';
+    } else {
+      $('dStoring').dataset.dab = '';
+      $('dStoring').style.cursor = '';
+      $('dFiltLab').textContent = 'FILTERS:';
+      $('dStoring').textContent = delen.length ? delen.join(' · ') : 'geen ruisfilters aan';
+      $('dStoring').style.color = delen.length ? '#7fd17f' : '#7a7a7a';
+      $('dStoring').title = '';
+    }
+    // stereo-indicator (alleen WFM). Klik = mono/stereo
+    if (D && D.audio && D.audio.codec){ $('dSt').style.display = ''; $('dSt').textContent = D.audio.stereo ? 'STEREO' : 'MONO';
+      $('dSt').style.cssText = 'cursor:default;' + (D.audio.stereo ? 'background:#ff5a4f;color:#050505;border-color:#ff5a4f' : 'color:#8a8a8a;border-color:#4a4a4a'); }
+    else if (!st.stereo){ $('dSt').style.display = 'none'; }
+    else { $('dSt').style.display = ''; $('dSt').textContent = st.stereo;
+      $('dSt').style.cssText = 'cursor:pointer;' + (st.stereo === 'STEREO' ? 'background:#ff5a4f;color:#050505;border-color:#ff5a4f'
+        : st.stereo === 'ST ZWAK' ? 'color:#ff5a4f;border-color:#ff5a4f' : 'color:#8a8a8a;border-color:#4a4a4a'); }
+    $('dNb').title = st.nb ? `Noise blanker: ${st.nb_pct}% van het signaal weggeknipt` : 'Noise blanker uit';
+    $('scanLed').style.cssText = st.scanner ? 'background:#7fd17f;box-shadow:0 0 6px #7fd17f'
+      : st.scan ? 'background:#4fb3ff;box-shadow:0 0 6px #4fb3ff' : '';
+    $('scanBalkje').style.display = st.scanner ? 'flex' : 'none';
+    // logo en versie wijken zolang de scannerknoppen op die plek staan
+    for (const id of ['eigenLogo', 'versie']) { const el = $(id); if (el) el.style.visibility = st.scanner ? 'hidden' : ''; }
+    ['scVerder', 'scSkip1', 'scSkipVast'].forEach(id => $(id).disabled = st.scanner !== 'stop');
+    if (!st.scanner){ $('dScan').style.display = 'none'; }
+    else {
+      $('dScan').style.display = '';
+      const stil = st.scanner === 'stop';
+      $('dScan').textContent = stil ? 'SCAN STOP' : 'SCAN ▶';
+      $('dScan').style.cssText = (stil ? 'background:#7fd17f;color:#050505;border-color:#7fd17f' : 'color:#7fd17f;border-color:#7fd17f');
+      $('dScan').title = (stil ? 'Gestopt op een signaal – knoppen onder het display: VERDER / OVERSLAAN / ALTIJD OVERSLAAN\n' : 'Scanner zoekt…\n')
+        + 'Afstemknop draaien = verder zoeken, die kant op'
+        + `\nOvergeslagen: ${st.scanner_skip || 0} deze sessie, ${st.scanner_vast || 0} altijd`;
+    }
+    $('dSn').textContent = st.sn.toFixed(1);
+    // afstemindicator zoals op de TEF: links rood = te laag, rechts rood = te hoog, beide + groen = goed
+    const af = st.afwijking, ROOD='#ff5a4f', GROEN='#7fd17f', UIT='#262626';
+    let L=UIT, R=UIT, B=UIT, txt='';
+    if (af !== null && af !== undefined){
+      if (Math.abs(af) <= (st.af_tol || 30)){ L=ROOD; R=ROOD; B=GROEN; }
+      else if (af > 0) L=ROOD; else R=ROOD;
+      txt = Math.abs(af) >= 1000 ? (af > 0 ? '+' : '') + (af/1000).toFixed(1).replace('.',',') + ' kHz' : (af > 0 ? '+' : '') + af + ' Hz';
+    }
+    $('pijlL').setAttribute('fill', L); $('pijlR').setAttribute('fill', R);
+    $('bol').style.background = B; $('bol').style.boxShadow = B===GROEN ? '0 0 6px '+GROEN : 'none';
+    $('afstemHz').textContent = txt;
+    $('dDbm').textContent = sterkteTekst(st.dbm, st.f)[0];
+    $('dDbmEh').textContent = sterkteTekst(st.dbm, st.f)[1];
+    // tijdens een video-opname blijft deze regel gewoon de zender/bron tonen (komt mooi in beeld);
+    // dat er opgenomen wordt zie je aan de VID-knop (rode LED + tijd)
+    if (vidMelding && Date.now() < vidMeldingTot){ $('dBron').textContent = vidMelding; $('dBron').style.color='#7fd17f'; }
+    else if (st.melding){ $('dBron').textContent = st.melding; $('dBron').title = st.melding; $('dBron').style.color='#ffb347'; }
+    else if (D){
+      const tii = (D.tii || []).map(t => `${t.main}/${t.sub}`).join(' ');
+      $('dBron').textContent = `FIC ${D.fic ?? 0}%` + (D.eid ? ` · EId ${D.eid}` : '') + (tii ? ` · TII ${tii}` : '') + ' · ' + (st.bron || '');
+      $('dBron').style.color = st.hapert ? '#ffb347' : '#f2f2f2';
+    }
+    else if (st.tx){
+      // FM: zendmast uit de database (PI-code + frequentie), met richting voor de rotor
+      const t = st.tx, erp = t.erp >= 1 ? (+t.erp.toFixed(1)).toString().replace('.',',') + ' kW' : (t.erp > 0 ? Math.round(t.erp*1000) + ' W' : '? kW');
+      $('dBron').textContent = `${t.plaats}${t.land ? ' (' + t.land + ')' : ''} · ${erp}${t.pol ? ' ' + t.pol : ''} · ${t.km} km · ${t.richting}° ${t.windroos}`;
+      $('dBron').title = `${t.zender} – zendmast ${t.plaats} (bron: maps.fmdx.org)` + (t.kandidaten > 1 ? ` · ${t.kandidaten} mogelijke masten, de waarschijnlijkste getoond` : '') + '\n' + (st.bron || '');
+      $('dBron').style.color = st.hapert ? '#ffb347' : '#9fd8ff';
+    }
+    else if (st.logtx){
+      // eerder gelogd op deze frequentie: naam, locatie, afstand en richting uit je eigen DX-logboek
+      // meer zenders op deze frequentie gelogd: om de 3 s de volgende, met '?' (het programma weet niet wie er nu uitzendt)
+      const t = logToon(), meer = (st.logtx.alle || []).length > 1;
+      // richting kort (hele graden, voor de rotor) en vóór de plaats: past een lange plaatsnaam niet, dan valt alleen die weg
+      const m = String(t.richting || '').match(/([\d.,]+)\s*°\s*\(?\s*([A-Z]{1,3})?/);
+      const rk = m ? Math.round(parseFloat(m[1].replace(',', '.'))) + '°' + (m[2] ? ' ' + m[2] : '') : (t.richting || '');
+      // "radio" voor of achter de naam laten we op het display weg (het gaat altijd om radio); in het logboek blijft het staan
+      const kort = String(t.station || '').replace(/^radio\s+|\s+radio$/i, '').trim();
+      const naam = /[a-z]{2}/i.test(kort) ? kort : t.station;
+      $('dBron').textContent = [naam + (meer ? '?' : ''), rk, t.km ? t.km + ' km' : '', t.locatie].filter(Boolean).join(' · ');
+      $('dBron').title = meer
+        ? `Op deze frequentie heb je ${st.logtx.alle.length} verschillende zenders gelogd – het display wisselt ertussen (?: welke er nu uitzendt weet het programma niet):\n` + st.logtx.alle.map(a => '• ' + [a.station, a.locatie, a.km ? a.km + ' km' : '', a.richting, 'gelogd ' + a.datum].filter(Boolean).join(' · ')).join('\n') + '\n' + (st.bron || '')
+        : [t.station, t.locatie, t.km ? t.km + ' km' : '', t.richting].filter(Boolean).join(' · ') + '\n' + `Uit je DX-logboek: gelogd op ${t.datum} ${t.tijd}` + '\n' + (st.bron || '');
+      $('dBron').style.color = st.hapert ? '#ffb347' : '#ffd27f';
+    }
+    else { $('dBron').textContent = st.bron || '–'; $('dBron').title = ''; $('dBron').style.color = st.hapert ? '#ffb347' : '#f2f2f2'; }
+    $('dBronLab').textContent = ((st.tx || (st.logtx && !D)) && !vid && !(vidMelding && Date.now() < vidMeldingTot) && !st.melding && !D) ? 'ZENDER:' : 'BRON:';
+    // S-meter: S1=-121 dBm ... S9=-73, +40=-33 ; 34 segmenten over -127..-33
+    const sN = Math.max(0, Math.min(34, Math.round((st.dbm + 127) / 94 * 34)));
+    vul(sSegs, sN, i => i < 23 ? '#7fd17f' : '#ff5a4f');
+    vul(snSegs, Math.max(0, Math.min(24, Math.round(st.sn/30*24))), () => '#7fd17f');
+    if (st.mpx){
+      // WFM: modulatiemeter zoals op de TEF – totale zwaai (75 kHz = 100%), pilot en RDS in kHz
+      const m = st.mpx, k = v => v.toFixed(1).replace('.', ',');
+      $('dNzLab').textContent = 'ZWAAI:';
+      nzHoogte(12); $('nzSegs2').style.display = 'none'; $('scoopKnop').style.display = 'none';
+      vul(nzSegs, Math.max(0, Math.min(30, Math.round(m.zwaai / 100 * 30))), i => i < 22 ? '#7fd17f' : '#ff5a4f');
+      const delen = [k(m.zwaai) + ' kHz'];
+      if (m.pilot !== null) delen.push('P ' + k(m.pilot));
+      if (m.rds !== null) delen.push('RDS ' + k(m.rds));
+      $('dRuis').textContent = delen.join(' · ');
+      $('dRuis').style.color = m.betrouwbaar ? '#bdbdbd' : '#6a6a6a';
+      $('dNzLab').parentElement.title = 'Modulatiemeter (kHz zwaai): totaal (piek, 1 s vastgehouden; 75 kHz = 100%, rood = erboven) · ' +
+        'P = pilottoon (normaal ±6,75 kHz) · RDS = RDS-draaggolf (normaal ±2–4 kHz)' +
+        '\nGemeten op het brede signaal (±140 kHz), los van het FILTER dat je hoort; een sterke buurzender op 100 kHz kan de waarden opdrijven.' +
+        (m.betrouwbaar ? '' : '\nZwak signaal (S/N onder 15 dB): de ruis telt mee, waarden zijn te hoog');
+    } else if (st.ammod && amMeter === 'mod'){
+      // AM: modulatiediepte in % (klik op de regel = terug naar de storingsmeter)
+      const a = st.ammod, balk = v => Math.max(0, Math.min(30, Math.round(v / 140 * 30)));
+      $('dNzLab').textContent = 'MODULATIE:';
+      nzHoogte(5); $('nzSegs2').style.display = 'flex'; $('scoopKnop').style.display = '';
+      const kl = i => !a.bruikbaar ? '#4a4a4a' : i < 21 ? '#7fd17f' : '#ff5a4f';   // te zwak: grijs
+      vul(nzSegs, balk(a.neg), kl);     // boven: negatief (schaal 0-140%)
+      vul(nzSegs2, balk(a.pos), kl);    // onder: positief
+      $('dRuis').textContent = a.bruikbaar ? 'neg ' + a.neg + '% · pos ' + a.pos + '%' : 'te zwak (S/N < 10 dB)';
+      if (scoopOpen) tekenScoop(a);
+      $('dRuis').style.color = a.betrouwbaar ? '#bdbdbd' : '#6a6a6a';
+      $('dNzLab').parentElement.title = 'AM-modulatiediepte (klik = storingsmeter)\n' +
+        'Bovenste balk + neg = negatieve piek: hoe ver de draaggolf naar nul zakt (100% = volledig gemoduleerd, meer kan niet).\n' +
+        'Onderste balk + pos = positieve piek boven de draaggolf (boven 100% kan, maar vervormt in veel ontvangers). Schaal 0-140%, rood boven 100%. SCOOP = modulatie als beeld.\nPiek 1 seconde vastgehouden.' +
+        (a.betrouwbaar ? '' : '\nZwak signaal (S/N onder 25 dB): de ruis telt mee, waarden zijn te hoog');
+    } else {
+      nzHoogte(12); $('nzSegs2').style.display = 'none'; $('scoopKnop').style.display = 'none';
+      $('dNzLab').textContent = 'STORINGSMETER:';
+      $('dNzLab').parentElement.title = st.ammod ? 'Storingsmeter (klik = AM-modulatiemeter in %)' : '';
+      $('dRuis').style.color = '#bdbdbd';
+      const nz = Math.max(0, Math.min(30, Math.round((st.ruis + 150) / 60 * 30)));
+      vul(nzSegs, nz, i => i < 12 ? '#e8e8e8' : '#ffb347');
+      $('dRuis').textContent = st.ruis.toFixed(0) + ' dB';
+    }
+    const bi = (st.band_i === null || st.band_i === undefined) ? 0 : st.band_i;
+    rot('kBand', -135 + bi * (270 / Math.max(1, (st.band_n || 2) - 1)));
+    $('dBand').style.borderColor = $('dBand').style.color = st.band.endsWith('HAM') ? '#4fb3ff' : (st.band === 'CB' ? '#ffb347' :
+      (NUTS.includes(st.band) || st.band === 'VHF' || st.band === 'UHF') ? '#c58cff' : '#7fd17f');
+    if (st.band === 'CB') $('dBand').textContent = st.cb ? 'CB KANAAL ' + st.cb : 'CB';
+    if (D) $('dBand').textContent = 'DAB ' + (st.kanaal || '');
+    // squelch (alleen FM)
+    if (st.sql_uit){ $('dSql').style.display = ''; $('dSql').textContent = 'SQL UIT';
+      $('dSql').style.cssText = 'cursor:pointer;color:#8a8a8a;border-color:#4a4a4a'; }
+    else if (st.squelch === null || st.squelch === undefined){ $('dSql').style.display = 'none'; }
+    else { $('dSql').style.display = ''; $('dSql').textContent = st.squelch ? 'SQL DICHT' : 'SQL OPEN';
+      $('dSql').style.cssText = (st.mode === 'WFM' ? 'cursor:pointer;' : '') + (st.squelch ? 'color:#8a8a8a;border-color:#4a4a4a' : 'background:#7fd17f;color:#050505;border-color:#7fd17f'); }
+    rot('kMode', D ? 135 : -135 + MODES.indexOf(st.mode) * (270/(MODES.length-1)));
+    rot('kStap', -135 + STAPPEN.indexOf(st.stap) * (270/(STAPPEN.length-1)));
+    if (D){
+      const z = D.zenders || [], i = z.findIndex(x => x.sid === D.sid);
+      rot('kBw', -135 + Math.max(0, i) * (270 / Math.max(1, z.length - 1)));
+      if ($('dabScherm').style.display === 'flex') toonDab();
+    } else {
+    const bl = st.mode === 'WFM' ? BWS_WFM : BWS;
+    rot('kBw', -135 + bl.indexOf(st.bw) * (270/(bl.length-1)));
+    }
+    rot('kVol', -135 + st.vol * 13.5);
+    if (st.dongle && st.dongle.kop && $('kop').textContent !== st.dongle.kop) $('kop').textContent = st.dongle.kop;
+    if ($('dongleScherm').style.display === 'flex') toonDongle();
+    toonRotor();
+    toonTropo();
+    { const g = !!st.scan_gevoelig, t = 'GEVOELIG: ' + (g ? 'AAN' : 'UIT');
+      if ($('scanGevoelig').textContent !== t){ $('scanGevoelig').textContent = t; $('scanGevoelig').style.background = g ? '#2b6cb0' : ''; $('scanGevoelig').style.borderColor = g ? '#9cc3f0' : ''; } }
+    if (st.iq){
+      const t = st.iq.bezig > 0 ? `Opname loopt… nog ${st.iq.bezig} s – niet verstemmen` : (st.iq.melding || '');
+      if (t && $('dongleIqTxt').textContent !== t){ $('dongleIqTxt').textContent = t; $('dongleIqTxt').style.color = st.iq.klaar ? '#7fd17f' : '#ffcc66'; }
+    }
+    if (st.versie && $('versie').textContent !== 'v' + st.versie){ $('versie').textContent = 'v' + st.versie; $('srKop').textContent = 'EasyDX ontvangst, versie ' + st.versie; }
+    if (st.paneel_naam && $('gravure').textContent !== st.paneel_naam){
+      $('gravure').textContent = st.paneel_naam;
+      const g = $('gravure'); g.style.fontSize = '26px';            // lange naam: kleiner graveren zodat hij past
+      for (let fs = 26; fs > 16 && g.scrollWidth > g.clientWidth; fs--) g.style.fontSize = fs + 'px';
+      document.title = 'EasyDX · ' + st.paneel_naam;
+    }
+    pasRegel();
+  }
+  // tweede displayregel te vol (bijv. SQL + SCAN STOP + CB KANAAL 23)? Dan de grijze
+  // blokjes die uit staan (REC, NOTCH, NR, NB) weglaten, zodat de band leesbaar blijft
+  function pasRegel(){
+    const rij = $('dBand').parentElement;
+    const weg = ['dRec', 'dNotch', 'dNr', 'dNb'];
+    weg.forEach(id => $(id).style.display = '');
+    for (const id of weg){
+      if (rij.scrollWidth <= rij.clientWidth + 1) break;
+      if ($(id).classList.contains('uit')) $(id).style.display = 'none';
+    }
+  }
+
+  // ---------- muiswiel: veel muizen (vrij draaiend wiel, 'vloeiend scrollen') sturen per klik
+  // meerdere kleine gebeurtenissen, soms met een terugvering de andere kant op.
+  // Daarom optellen tot één echte klik (±100), en bij omkeren van richting opnieuw beginnen.
+  function wielStap(e, el, pauze){
+    const f = e.deltaMode === 1 ? 33 : (e.deltaMode === 2 ? 800 : 1);
+    const dy = e.deltaY * f;
+    if (!dy) return 0;
+    const nu = performance.now(), w = el._wiel || (el._wiel = {acc: 0, t: 0, rust: 0});
+    if (nu - w.t > 300 || Math.sign(dy) !== Math.sign(w.acc)) w.acc = 0;   // nieuwe draai
+    w.t = nu;
+    if (nu < w.rust) return 0;                                              // nog in rustpauze
+    w.acc += dy;
+    if (Math.abs(w.acc) < 90) return 0;
+    const d = w.acc < 0 ? 1 : -1;
+    w.acc = 0;
+    w.rust = nu + pauze;
+    return d;
+  }
+
+  // ---------- knoppen
+  document.querySelectorAll('.knob[data-cmd]').forEach(k => {
+    const cmd = k.dataset.cmd;
+    k.addEventListener('click', e => {
+      if (cmd === 'vol'){ const r=k.getBoundingClientRect(); stuur('vol', {dir: e.clientX < r.left + r.width/2 ? -1 : 1}); }
+      else if (cmd === 'band' || cmd === 'mode' || cmd === 'bw' || cmd === 'stap') openKies(cmd, k);   // kiesvenster met drukknoppen
+      else stuur(cmd, {dir: 1});
+    });
+    // BAND/MODE/STAP/FILTER: één klik van het wiel = één stap, met korte rustpauze
+    k.addEventListener('wheel', e => { e.preventDefault(); const d = wielStap(e, k, cmd === 'vol' ? 0 : 150); if (d) stuur(cmd, {dir: d}); }, {passive:false});
+    k.addEventListener('contextmenu', e => { e.preventDefault(); stuur(cmd, {dir: -1}); });
+  });
+  function tune(dir){ stuur('tune', {dir}); tuneHoek += dir * 12; $('kTune').style.transform = `rotate(${tuneHoek}deg)`; }
+  // ---------- kiesvenster BAND / MODE: alle keuzes als drukknoppen, één klik = kiezen
+  let kiesLijst = null;
+  const kies = document.createElement('div');
+  kies.id = 'kiesPop'; kies.setAttribute('role', 'dialog');
+  kies.style.cssText = 'position:fixed;z-index:60;display:none;background:#121314;border:1.5px solid #8a8a8a;border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#d8d8d8;font:600 14px Bahnschrift,"Segoe UI",sans-serif;max-width:560px';
+  document.body.appendChild(kies);
+  let kiesTerug = null;   // knop die het kiesvenster opende: daar gaat de focus weer heen (schermlezer)
+  const kiesDicht = () => { const was = kies.style.display !== 'none'; kies.style.display = 'none'; kies.dataset.cmd = '';
+    if (was && kiesTerug && document.activeElement && kies.contains(document.activeElement)) kiesTerug.focus(); };
+  async function openKies(cmd, knop){
+    if (kies.style.display !== 'none' && kies.dataset.cmd === cmd){ kiesDicht(); return; }
+    if (!kiesLijst){ try { kiesLijst = await (await fetch('/banden')).json(); } catch (e) { stuur(cmd, {dir: 1}); return; } }
+    if (cmd === 'stap'){
+      const naam = v => (st.band === 'CB' && v === 10000) ? 'KANAAL' : stapTxt(v);
+      kies.innerHTML = `<div style="margin-bottom:8px;color:#9a9a9a">STAP kiezen</div><div style="display:flex;flex-direction:column;gap:4px;min-width:120px">` +
+        kiesLijst.stappen.map(v => `<button class="lknop kiesKnop" data-naar="${v}" style="font-size:13px;padding:3px 10px${v === st.stap ? ';background:#2b6cb0;border-color:#9cc3f0' : ''}">${naam(v)}</button>`).join('') + '</div>';
+    }
+    else if (cmd === 'bw'){
+      if (st.mode === 'DAB'){ kies.innerHTML = '<div style="padding:4px">In DAB kiest de FILTER-knop de vorige of volgende zender. Draai eraan, of klik op de DAB-regel voor de zenderlijst.</div>'; }
+      else {
+        const lijst = st.mode === 'WFM' ? kiesLijst.breedtes_wfm : kiesLijst.breedtes;
+        const naam = b => b === 0 ? 'AUTO' : b < 1000 ? b + ' Hz' : (b / 1000).toLocaleString('nl-NL') + ' kHz';
+        const nu = st.mode === 'WFM' && st.bw_auto ? 0 : st.bw;
+        kies.innerHTML = `<div style="margin-bottom:8px;color:#9a9a9a">FILTER kiezen (${st.mode})</div><div style="display:flex;flex-direction:column;gap:4px;min-width:120px">` +
+          lijst.map(b => `<button class="lknop kiesKnop" data-naar="${b}" style="font-size:13px;padding:3px 10px${b === nu ? ';background:#2b6cb0;border-color:#9cc3f0' : ''}">${naam(b)}</button>`).join('') + '</div>';
+      }
+    }
+    else if (st.mode === 'DAB' && cmd === 'mode'){ kies.innerHTML = '<div style="padding:4px">In de DAB-band is de mode altijd DAB. Kies met BAND een andere band.</div>'; }
+    else if (cmd === 'mode'){
+      const knoppen = kiesLijst.modes.map(m => {
+        const uit = m === 'WFM' && st.f < 64e6;
+        return `<button class="lknop kiesKnop" data-naar="${m}" ${uit ? 'disabled title="WFM alleen boven 64 MHz (FM, 3,5m)" style="opacity:.35;cursor:default"' : ''}${m === st.mode ? ' style="background:#2b6cb0;border-color:#9cc3f0"' : ''}>${m}</button>`; }).join('');
+      kies.innerHTML = `<div style="margin-bottom:8px;color:#9a9a9a">MODE kiezen</div><div style="display:flex;flex-wrap:wrap;gap:6px">${knoppen}</div>`;
+    } else {
+      const groepen = [['Omroep MG / KG', b => b.tot <= 30e6 && !b.naam.includes('HAM') && b.naam !== 'CB'],
+                       ['Amateur', b => b.naam.includes('HAM')],
+                       ['CB, VHF en UHF', b => (b.tot > 30e6 || b.naam === 'CB') && !b.naam.includes('HAM')]];
+      kies.innerHTML = '<div style="margin-bottom:6px;color:#9a9a9a">BAND kiezen</div>' + groepen.map(([titel, f]) =>
+        `<div style="margin:8px 0 4px;font-size:12px;color:#9a9a9a">${titel}</div><div style="display:flex;flex-wrap:wrap;gap:6px">` +
+        kiesLijst.banden.map((b, i) => f(b) ? `<button class="lknop kiesKnop" data-naar="${i}" style="font-size:13px;padding:3px 9px${b.naam === st.band ? ';background:#2b6cb0;border-color:#9cc3f0' : ''}">${b.naam}</button>` : '').join('') + '</div>').join('');
+    }
+    kies.dataset.cmd = cmd;
+    kies.setAttribute('aria-label', {band:'Band kiezen', mode:'Mode kiezen', bw:'Filter kiezen', stap:'Stap kiezen'}[cmd]);
+    kies.querySelectorAll('.kiesKnop').forEach(b => { if (b.style.background) b.setAttribute('aria-current', 'true'); });
+    kies.style.display = 'block';
+    kiesTerug = knop;
+    const nuKnop = kies.querySelector('.kiesKnop[aria-current]') || kies.querySelector('.kiesKnop:not([disabled])');
+    if (nuKnop) nuKnop.focus();
+    const r = knop.getBoundingClientRect(), w = kies.offsetWidth, h = kies.offsetHeight;
+    let x = r.left - w - 16; if (x < 8) x = Math.min(r.right + 16, innerWidth - w - 8);
+    let y = r.top + r.height / 2 - h / 2; y = Math.max(8, Math.min(y, innerHeight - h - 8));
+    kies.style.left = x + 'px'; kies.style.top = y + 'px';
+  }
+  kies.addEventListener('click', e => {
+    const b = e.target.closest('.kiesKnop'); if (!b || b.disabled) return;
+    const cmd = kies.dataset.cmd, v = b.dataset.naar;
+    stuur(cmd, {naar: cmd === 'mode' ? v : Number(v)});
+    kiesDicht();
+  });
+  addEventListener('pointerdown', e => { if (kies.style.display !== 'none' && !kies.contains(e.target) && !e.target.closest('.knob[data-cmd="band"], .knob[data-cmd="mode"], .knob[data-cmd="bw"], .knob[data-cmd="stap"]')) kiesDicht(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && kies.style.display !== 'none') kiesDicht(); });
+  kies.addEventListener('keydown', e => {
+    const k = [...kies.querySelectorAll('.kiesKnop:not([disabled])')], i = k.indexOf(document.activeElement);
+    const d = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[e.key];
+    if (d && k.length){ e.preventDefault(); e.stopPropagation(); k[(i + d + k.length) % k.length].focus(); }
+    else if (e.key === 'Home' && k.length){ e.preventDefault(); k[0].focus(); }
+    else if (e.key === 'End' && k.length){ e.preventDefault(); k[k.length - 1].focus(); }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && typeof scoopOpen !== 'undefined' && scoopOpen) scoopZet(false); });
+
+  // ---------- drukknoppen ◀ ▶ onder TUNE: ingedrukt houden = doorlopen
+  function houdVast(knop, dir){
+    let tijd = null, t0 = 0;
+    const stop = () => { clearTimeout(tijd); tijd = null; };
+    // Niet sneller dan de ontvanger kan volgen (in WFM met stap 100 kHz liep hij
+    // vast): pas een volgende stap als de vorige is aangekomen (frequentie in de status veranderd) of
+    // na 0,6 s. Grote stappen (vanaf 25 kHz, elke stap een andere zender) rustig: 3 per seconde.
+    let fVerstuurd = null, tVerstuurd = 0;
+    const stapNu = () => { tune(dir); fVerstuurd = st ? st.f : null; tVerstuurd = Date.now(); };
+    const herhaal = () => {
+      const groot = st && st.stap >= 25000, duur = Date.now() - t0;
+      const wacht = groot ? 330 : (duur > 2500 && st && st.stap <= 1000 ? 40 : 90);
+      const aangekomen = !st || st.f !== fVerstuurd || Date.now() - tVerstuurd > 600;
+      if (aangekomen && Date.now() - tVerstuurd >= wacht) stapNu();
+      tijd = setTimeout(herhaal, 30);
+    };
+    knop.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); knop.setPointerCapture(e.pointerId); stop(); t0 = Date.now(); stapNu(); tijd = setTimeout(herhaal, 400); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => knop.addEventListener(n, stop));
+    knop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tune(dir); } });
+  }
+  houdVast($('tuneLaag'), -1);
+  houdVast($('tuneHoog'), 1);
+  $('tuneOmlaag').onclick = () => tune(-1);
+  $('tuneOmhoog').onclick = () => tune(1);
+  $('tune').addEventListener('wheel', e => { e.preventDefault(); const d = wielStap(e, $('tune'), 0); if (d) tune(d); }, {passive:false});
+  // Muiswiel ergens op het paneel (niet op een andere knop of in een venster) = afstemmen.
+  // Zo werkt een losse "afstemknop" (bijv. zelfgebouwd van een muiswiel) zonder dat de muis op TUNE hoeft te staan.
+  // Wieltje indrukken (middelste muisknop) = volgende STAP.
+  const inVenster = t => t.closest('.scherm2 .venster2, .scherm2[aria-modal="true"], input, select, textarea');
+  addEventListener('wheel', e => {
+    if (e.defaultPrevented || inVenster(e.target)) return;
+    e.preventDefault(); const d = wielStap(e, $('tune'), 0); if (d) tune(d);
+  }, {passive:false});
+  addEventListener('mousedown', e => { if (e.button === 1 && !inVenster(e.target)) e.preventDefault(); });   // geen autoscroll-pijltje
+  addEventListener('auxclick', e => { if (e.button === 1 && !inVenster(e.target)){ e.preventDefault(); stuur('stap', {dir: 1, rond: true}); } });
+  // slepen: rondjes draaien met de muis
+  let sleep = null;
+  $('tune').addEventListener('pointerdown', e => { const r=$('tune').getBoundingClientRect(); sleep = {cx:r.left+r.width/2, cy:r.top+r.height/2, a:null, acc:0, moved:false}; });
+  addEventListener('pointermove', e => { if(!sleep || !(e.buttons&1)) return;
+    const a = Math.atan2(e.clientY-sleep.cy, e.clientX-sleep.cx)*180/Math.PI;
+    if (sleep.a !== null){ let d=a-sleep.a; if(d>180)d-=360; if(d<-180)d+=360; sleep.acc+=d;
+      while(sleep.acc>=12){ tune(1); sleep.acc-=12; sleep.moved=true; } while(sleep.acc<=-12){ tune(-1); sleep.acc+=12; sleep.moved=true; } }
+    sleep.a = a; });
+  addEventListener('pointerup', () => { if (sleep && sleep.moved){ const blok = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', blok, {capture:true, once:true}); setTimeout(()=>removeEventListener('click', blok, {capture:true}), 50);} sleep = null; });
+
+  // VOL-schaal 0..10 rond de knop (stand 0..20 -> -135..+135 graden)
+  (function(){ const g=$('volSchaal'), c=$('volCijfers'), ns='http://www.w3.org/2000/svg';
+    for(let i=0;i<=20;i++){ const a=(-135+i*13.5-90)*Math.PI/180, r1=i%2?45:42, r2=48;
+      const l=document.createElementNS(ns,'line'); l.setAttribute('x1',r1*Math.cos(a)); l.setAttribute('y1',r1*Math.sin(a));
+      l.setAttribute('x2',r2*Math.cos(a)); l.setAttribute('y2',r2*Math.sin(a)); if(i%2) l.setAttribute('stroke-width','1'); g.appendChild(l);
+      if(i%4===0){ const t=document.createElementNS(ns,'text'); t.setAttribute('x',55*Math.cos(a)); t.setAttribute('y',55*Math.sin(a)+3); t.textContent=i/2; c.appendChild(t);} }
+  })();
+  // VOL slepen: omhoog = harder
+  let vs=null;
+  $('volKnop').addEventListener('pointerdown', e => { vs={y:e.clientY, acc:0, moved:false}; });
+  addEventListener('pointermove', e => { if(!vs || !(e.buttons&1)) return; const d=vs.y-e.clientY; vs.y=e.clientY; vs.acc+=d;
+    while(vs.acc>=10){ stuur('vol',{dir:1}); vs.acc-=10; vs.moved=true; } while(vs.acc<=-10){ stuur('vol',{dir:-1}); vs.acc+=10; vs.moved=true; } });
+  addEventListener('pointerup', () => { if (vs && vs.moved){ const blok = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', blok, {capture:true, once:true}); setTimeout(()=>removeEventListener('click', blok, {capture:true}), 50);} vs=null; });
+
+
+  // ---------- DX-logboek (zelfde kolommen als de eigen Excel-lijst)
+  const DX_VELDEN = [['Datum','Datum'],['Tijd','Tijd'],['Freq','Freq'],['dBµV','dBµV'],['Station','Station'],
+    ['Locatie','Locatie'],['Coördinaten van uit luisterpost','Richting'],['Afstand in km','Afstand km'],['SINPO','SINPO'],['Operator','Operator'],['Opmerking','Opmerking']];
+  let dxRegel = {}, dxPlaatsen = {}, dxZoekt = null, dxLaatsteLoc = '', dxLijstRegels = [], dxAlle = false, dxBewerkRegel = null;
+  function dxVeld(k){ return document.querySelector(`#dxVelden [data-k="${k}"]`); }
+  async function openDx(){
+    open('dxScherm'); $('dxMelding').textContent = '';
+    dxBewerkRegel = null; $('dxOpslaan').textContent = 'OPSLAAN'; $('dxAnnuleer').style.display = 'none';
+    const r = await fetch('/dxlog/voorstel'); dxRegel = await r.json();
+    dxPlaatsen = dxRegel._plaatsen || {};
+    $('dxBand').textContent = dxRegel.Band || '';
+    $('dxVelden').innerHTML = DX_VELDEN.map(([k, lab]) => `<label style="display:flex;flex-direction:column;gap:3px;color:#bdbdbd;font-size:13px${k === 'Opmerking' || k === 'Coördinaten van uit luisterpost' ? ';grid-column:span 2' : ''}">${esc(lab)}
+      <input class="invoer" data-k="${esc(k)}" value="${esc(dxRegel[k] || '')}" ${k === 'Locatie' ? 'list="dxPlaatsen"' : (k === 'Station' ? 'list="dxStations"' : '')} maxlength="60"${k === 'SINPO' ? ` title="Gemeten over de laatste 30 seconden: ${esc(dxRegel['SINPO-meting'] || '')}. Je mag het cijfer aanpassen."` : ''}></label>`).join('')
+      + `<div style="grid-column:1/-1;color:#9a9a9a;font-size:12px">SINPO gemeten: ${esc(dxRegel['SINPO-meting'] || '–')}</div>`;
+    $('dxPlaatsen').innerHTML = Object.keys(dxPlaatsen).map(p => `<option value="${esc(p.replace(/(^|\s)\S/g, c => c.toUpperCase()))}">`).join('');
+    $('dxStations').innerHTML = (dxRegel._stations || []).map(n => `<option value="${esc(n)}">`).join('');
+    dxLaatsteLoc = dxVeld('Locatie').value.trim();
+    dxVeld('Locatie').addEventListener('change', e => { if (e.target.value.trim() === dxLaatsteLoc) return; dxLaatsteLoc = e.target.value.trim(); dxZoekt = dxZoekPlaats(e); });
+    async function dxZoekPlaats(e){
+      const naam = e.target.value.trim(), b = dxPlaatsen[naam.toLowerCase()], m = $('dxMelding');
+      if (b){ dxVeld('Coördinaten van uit luisterpost').value = b.richting; dxVeld('Afstand in km').value = b.km; return; }
+      if (naam.length < 2 || naam.includes('?')) return;
+      m.style.color = '#bdbdbd'; m.textContent = `"${naam}" opzoeken op de kaart (OpenStreetMap) …`;
+      try {
+        const d = await (await fetch('/dxlog/plaats?naam=' + encodeURIComponent(naam))).json();
+        if (dxVeld('Locatie').value.trim() !== naam) return;          // intussen iets anders getypt
+        if (d.fout){ m.style.color = '#ffb347'; m.textContent = d.fout; return; }
+        dxVeld('Coördinaten van uit luisterpost').value = d.richting; dxVeld('Afstand in km').value = d.km;
+        m.style.color = d.twijfel ? '#ffb347' : '#7fd17f';
+        m.textContent = `Gevonden: ${d.gevonden} · ${d.richting} · ${d.km} km` +
+          (d.twijfel ? ' – er zijn meer plaatsen met deze naam; klopt dit niet, typ er de provincie achter (bijv. "Noordwolde Friesland").' : '');
+      } catch (err) { m.style.color = '#ffb347'; m.textContent = 'Opzoeken lukte niet. Vul richting en afstand zelf in.'; }
+    }
+    (dxVeld('Station').value ? dxVeld('Locatie') : dxVeld('Station')).focus();
+    laadDxLijst();
+  }
+  function dxVerzamel(){ const r = {...dxRegel}; delete r._plaatsen; delete r._stations; DX_VELDEN.forEach(([k]) => r[k] = dxVeld(k).value.trim()); return r; }
+  // zelfde als dxlog.excel_tekst: Datum … Afstand · SINPO · Opmerkingen (Operator + Opmerking)
+  const dxExcelTekst = r => {
+    const op = (r.Operator || '').trim(), om = (r.Opmerking || '').trim();
+    const opm = [op ? 'Operator ' + op : '', om].filter(Boolean).join(' · ');
+    return [...DX_VELDEN.slice(0, 8).map(([k]) => r[k] || ''), r.SINPO || '', opm].map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t');
+  };
+  // leesbare regel voor WhatsApp/Facebook: met eenheden, zonder tabs
+  const dxPraatTekst = r => {
+    const v = parseFloat(String(r.Freq || '').replace(',', '.'));
+    const freq = r.Freq ? r.Freq + (v >= 500 ? ' kHz' : ' MHz') : '';
+    const km = r['Afstand in km'] ? String(r['Afstand in km']).replace(/\s*km$/i, '') + ' km' : '';
+    const op = (r.Operator || '').trim(), om = (r.Opmerking || '').trim();
+    return [[r.Datum, r.Tijd].filter(Boolean).join(' '), freq, r['dBµV'] ? r['dBµV'] + ' dBµV' : '', r.Station, r.Locatie,
+            r['Coördinaten van uit luisterpost'], km, r.SINPO ? 'SINPO ' + r.SINPO : '', op ? 'operator ' + op : '', om]
+      .map(x => String(x || '').trim()).filter(Boolean).join(' · ');
+  };
+  async function laadDxLijst(){
+    const band = dxRegel.Band || '', alle = dxAlle || !band;
+    $('dxFilter').textContent = alle ? (band ? 'ALLEEN ' + band : 'ALLE BANDEN') : 'ALLE BANDEN';
+    $('dxFilter').style.display = band ? '' : 'none';
+    $('dxLijstTitel').textContent = alle ? 'Laatste regels uit alle banden' : 'Laatste regels uit ' + band;
+    const d = await (await fetch('/dxlog/laatste' + (alle ? '' : '?band=' + encodeURIComponent(band)))).json();
+    dxLijstRegels = d.regels;
+    fetch('/dxlog/nieuw' + (band ? '?band=' + encodeURIComponent(band) : '')).then(r => r.json()).then(n => {
+      $('dxNieuw').textContent = 'KOPIEER NIEUWE REGELS' + (band ? ' ' + band : '') + ` (${n.aantal})`;
+      $('dxNieuw').disabled = !n.aantal; $('dxNieuw').style.opacity = n.aantal ? '' : '.5';
+    }).catch(() => {});
+    $('dxLijst').innerHTML = d.regels.length ? d.regels.map((r, i) => `<tr data-i="${i}" class="dxRij" title="Klik = afstemmen op deze zender" style="cursor:pointer"><td>${esc(r.Datum||'')}</td><td>${esc(r.Tijd||'')}</td><td>${esc(r.Freq||'')}</td><td>${esc(r['dBµV']||'')}</td><td><b>${esc(r.Station||'')}</b></td><td>${esc(r.Locatie||'')}</td><td>${esc(r['Coördinaten van uit luisterpost']||'')}</td><td style="white-space:nowrap">${esc(r['Afstand in km'] ? String(r['Afstand in km']).replace(/\s*km$/i, '') + ' km' : '')}</td><td>${esc(r.SINPO||'')}</td><td>${esc(r.Operator||'')}</td><td style="white-space:nowrap"><button class="dxKopRegel" data-i="${i}" title="Deze regel kopiëren voor Excel (daarna Ctrl+V)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">⧉</button><button class="dxKopWa" data-i="${i}" title="Deze regel kopiëren als tekst voor WhatsApp of Facebook (met km, MHz/kHz en dBµV)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">💬</button><button class="dxBewerk" data-i="${i}" title="Deze regel aanpassen" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">✎</button><button class="dxWeg" data-i="${i}" title="Deze regel verwijderen (twee keer klikken)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px">✕</button></td></tr>`).join('')
+      : `<tr><td colspan="11" style="color:#9a9a9a">${alle ? 'Nog niets gelogd.' : 'Nog niets gelogd in ' + esc(band) + '.'}</td></tr>`;
+  }
+  async function kopieer(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
+  $('dxKnop').onclick = openDx;
+  $('dxSluit').onclick = () => dicht('dxScherm');
+  $('dxOpslaan').onclick = async () => {
+    dxVeld('Locatie').dispatchEvent(new Event('change'));          // nieuwe plaats nog niet opgezocht? dan nu
+    if (dxZoekt) { const z = dxZoekt; dxZoekt = null; await z; }   // eerst plaats opzoeken, dan opslaan
+    if (dxBewerkRegel){
+      const nieuw = {}; DX_VELDEN.forEach(([k]) => nieuw[k] = dxVeld(k).value.trim());
+      const d = await (await fetch('/dxlog/wijzig', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({oud: dxBewerkRegel, nieuw})})).json();
+      if (d.fout){ $('dxMelding').style.color = '#ffb347'; $('dxMelding').textContent = d.fout; return; }
+      const ok = await kopieer(d._excel);
+      await openDx();
+      $('dxMelding').style.color = '#7fd17f';
+      $('dxMelding').textContent = `Wijziging opgeslagen: ${d.Datum} ${d.Tijd} ${d.Station || ''}` + (ok ? ' · aangepaste regel gekopieerd (in Excel over de oude regel plakken met Ctrl+V)' : '') + '. De oude versie staat in dxlog\\verwijderd.csv.';
+      return;
+    }
+    const r = await fetch('/dxlog', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(dxVerzamel())});
+    const d = await r.json();
+    if (d.fout){ $('dxMelding').style.color = '#ffb347'; $('dxMelding').textContent = d.fout; return; }
+    const ok = await kopieer(d._excel);
+    $('dxMelding').style.color = '#7fd17f';
+    $('dxMelding').textContent = `Opgeslagen in dxlog\\${d._bestand}` + (ok ? ' · gekopieerd: nu in Excel plakken met Ctrl+V, of later alles tegelijk met KOPIEER NIEUWE REGELS' : '');
+    laadDxLijst();
+  };
+  $('dxKopieer').onclick = async () => {
+    const ok = await kopieer(dxExcelTekst(dxVerzamel()));
+    $('dxMelding').style.color = ok ? '#7fd17f' : '#ffb347';
+    $('dxMelding').textContent = ok ? 'Gekopieerd. Klik in Excel op de eerste lege cel onder "Datum" en druk Ctrl+V.' : 'Kopiëren lukte niet in deze browser.';
+  };
+  $('dxVelden').addEventListener('keydown', e => { if (e.key === 'Enter') $('dxOpslaan').click(); });
+  // regel verwijderen: eerste klik = "ZEKER?" (rood), tweede klik binnen 4 s = weg
+  $('dxAnnuleer').onclick = () => openDx();
+  // klik op een regel (niet op een knopje) = afstemmen op die zender, met de mode van toen
+  $('dxLijst').addEventListener('click', async e => {
+    const kb = e.target.closest('button.dxKopRegel');
+    if (kb){                                                     // ⧉ = deze regel naar het klembord
+      const r = dxLijstRegels[+kb.dataset.i]; if (!r) return;
+      const ok = await kopieer(dxExcelTekst(r));
+      $('dxMelding').style.color = ok ? '#7fd17f' : '#ffb347';
+      $('dxMelding').textContent = ok ? `Gekopieerd: ${r.Datum || ''} ${r.Tijd || ''} ${r.Station || ''} – in Excel op de eerste lege rij plakken met Ctrl+V.` : 'Kopiëren lukte niet in deze browser.';
+      kb.textContent = ok ? '✓' : '⧉'; setTimeout(() => { kb.textContent = '⧉'; }, 1500);
+      return;
+    }
+    const wa = e.target.closest('button.dxKopWa');
+    if (wa){                                                     // 💬 = leesbare regel voor WhatsApp/Facebook
+      const r = dxLijstRegels[+wa.dataset.i]; if (!r) return;
+      const ok = await kopieer(dxPraatTekst(r));
+      $('dxMelding').style.color = ok ? '#7fd17f' : '#ffb347';
+      $('dxMelding').textContent = ok ? `Gekopieerd als tekst: ${r.Station || ''} – plakken in WhatsApp of Facebook.` : 'Kopiëren lukte niet in deze browser.';
+      wa.textContent = ok ? '✓' : '💬'; setTimeout(() => { wa.textContent = '💬'; }, 1500);
+      return;
+    }
+    if (e.target.closest('button')) return;
+    const tr = e.target.closest('tr.dxRij'); if (!tr) return;
+    const r = dxLijstRegels[+tr.dataset.i]; if (!r) return;
+    const v = parseFloat(String(r.Freq || '').replace(',', '.')); if (!(v > 0)) return;
+    const f = Math.round(v >= 500 ? v * 1e3 : v * 1e6);
+    const c = {f};
+    if (r.Mode) c.mode = r.Mode;
+    stuur('recall', c);
+    $('dxSluit').click();
+  });
+  $('dxLijst').addEventListener('click', e => {
+    const b = e.target.closest('.dxBewerk'); if (!b) return;
+    const r = dxLijstRegels[+b.dataset.i]; dxBewerkRegel = r;
+    DX_VELDEN.forEach(([k]) => { dxVeld(k).value = r[k] || ''; });
+    dxLaatsteLoc = (r.Locatie || '').trim();                       // richting/afstand van de regel zelf houden
+    $('dxOpslaan').textContent = 'WIJZIGING OPSLAAN'; $('dxAnnuleer').style.display = '';
+    document.querySelectorAll('#dxLijst tr').forEach(t => t.style.background = '');
+    b.closest('tr').style.background = '#2a3a2a';
+    const m = $('dxMelding'); m.style.color = '#ffd27f';
+    m.textContent = `Je past de regel aan van ${r.Datum} ${r.Tijd} ${r.Station || ''}. Verander wat nodig is en klik op WIJZIGING OPSLAAN (of ANNULEREN).`;
+    if ((r.Locatie || '').trim() && !(r['Coördinaten van uit luisterpost'] || '').trim()){
+      dxLaatsteLoc = ''; dxVeld('Locatie').dispatchEvent(new Event('change'));   // richting ontbreekt: plaats nu opzoeken
+    }
+    dxVeld('Station').focus();
+  });
+  $('dxLijst').addEventListener('click', async e => {
+    const k = e.target.closest('.dxWeg'); if (!k) return;
+    const m = $('dxMelding');
+    if (!k.dataset.zeker){
+      k.dataset.zeker = '1'; k.textContent = 'ZEKER?'; k.style.color = '#fff'; k.style.background = '#b3261e'; k.style.borderColor = '#b3261e';
+      setTimeout(() => { if (k.isConnected){ delete k.dataset.zeker; k.textContent = '✕'; k.style.background = 'none'; k.style.color = '#bdbdbd'; k.style.borderColor = '#555'; } }, 4000);
+      return;
+    }
+    const r = dxLijstRegels[+k.dataset.i];
+    const d = await (await fetch('/dxlog/verwijder', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(r)})).json();
+    m.style.color = d.fout ? '#ffb347' : '#7fd17f';
+    m.textContent = d.fout || `Verwijderd: ${r.Datum} ${r.Tijd} ${r.Station || ''} (staat nog in dxlog\\verwijderd.csv, voor het geval dat).`;
+    laadDxLijst();
+  });
+  $('dxFilter').onclick = () => { dxAlle = !dxAlle; laadDxLijst(); };
+  $('dxNieuw').onclick = async () => {
+    const band = dxRegel.Band || '', m = $('dxMelding');
+    const n = await (await fetch('/dxlog/nieuw' + (band ? '?band=' + encodeURIComponent(band) : ''))).json();
+    if (!n.aantal){ m.style.color = '#bdbdbd'; m.textContent = 'Geen nieuwe regels: alles van deze band staat al in je Excel-lijst.'; return; }
+    if (!(await kopieer(n.tekst))){ m.style.color = '#ffb347'; m.textContent = 'Kopiëren naar het klembord lukte niet.'; return; }
+    await fetch('/dxlog/nieuw/klaar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({sleutels: n.sleutels})});
+    m.style.color = '#7fd17f';
+    m.textContent = `${n.aantal} ${n.aantal === 1 ? 'regel' : 'regels'} gekopieerd` + (band ? ` (${band})` : '') + ': ga in je Excel-lijst naar het tabblad van deze band, klik op de eerste lege rij en druk op Ctrl+V.';
+    laadDxLijst();
+  };
+  $('dxExcel').onclick = () => { $('dxExcelBestand').value = ''; $('dxExcelBestand').click(); };
+  $('dxExcelBestand').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const m = $('dxMelding'); m.style.color = '#bdbdbd'; m.textContent = 'Bezig met inlezen van ' + f.name + ' …';
+    try {
+      const d = await (await fetch('/dxlog/importeer', {method:'POST', body: f})).json();
+      if (d.fout){ m.style.color = '#ffb347'; m.textContent = d.fout; return; }
+      m.style.color = '#7fd17f';
+      m.textContent = `${d.plaatsen} plaatsen ingelezen uit ${d.tabbladen.join(', ')}. ` +
+        (d.zonder ? `${d.zonder} regels zonder richting of afstand overgeslagen. ` : '') +
+        (d.twijfel.length ? `Verschillende waarden bij: ${d.twijfel.join(', ')} (de meest gebruikte is genomen). ` : '') +
+        'Typ een plaats bij Locatie: richting en afstand komen vanzelf.';
+      const v = await (await fetch('/dxlog/voorstel')).json();
+      dxPlaatsen = v._plaatsen || {};
+      $('dxPlaatsen').innerHTML = Object.keys(dxPlaatsen).map(p => `<option value="${esc(p.replace(/(^|\s)\S/g, c => c.toUpperCase()))}">`).join('');
+    } catch (err) { m.style.color = '#ffb347'; m.textContent = 'Inlezen lukte niet.'; }
+  };
+
+  // ---------- storingslogboek
+  let logData = null, logPunten = [];
+  async function laadLog(dag){
+    try {
+      const r = await fetch('/logboek' + (dag ? '?dag=' + encodeURIComponent(dag) : ''));
+      logData = await r.json(); tekenLog();
+    } catch(e){ $('logSamen').textContent = 'Kon het logboek niet laden.'; }
+  }
+  const tijdTxt = t => String(Math.floor(t/3600)).padStart(2,'0') + ':' + String(Math.floor(t%3600/60)).padStart(2,'0');
+  function tekenLog(){
+    const d = logData, c = $('logGrafiek'), g = c.getContext('2d'), W = c.width, H = c.height;
+    const L = 56, R = 14, T = 14, B = 34;
+    g.clearRect(0,0,W,H);
+    $('logDag').textContent = d.dag.split('-').reverse().join('-');
+    const i = d.dagen.indexOf(d.dag);
+    $('logVorige').disabled = i < 0 || i >= d.dagen.length - 1;
+    $('logVolgende').disabled = i <= 0;
+    g.font = '13px Bahnschrift, Segoe UI, sans-serif';
+    if (!d.punten.length){
+      g.fillStyle = '#9a9a9a'; g.fillText('Nog geen metingen voor deze dag. Laat de ontvanger draaien; elke 10 seconden komt er een punt bij.', L, H/2);
+      $('logRustig').textContent = '–'; $('logBlokken').textContent = '–'; $('logSamen').textContent = '0 metingen'; logPunten = []; return;
+    }
+    let t0 = Math.floor(d.punten[0].t / 3600) * 3600, t1 = Math.ceil((d.punten[d.punten.length-1].t + 1) / 3600) * 3600;
+    if (t1 - t0 < 2*3600) t1 = t0 + 2*3600;
+    let lo = Math.min(...d.punten.map(p=>p.ruis)), hi = Math.max(...d.punten.map(p=>p.ruis));
+    lo = Math.floor((lo-2)/5)*5; hi = Math.ceil((hi+2)/5)*5;
+    const x = t => L + (t - t0) / (t1 - t0) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    // raster
+    g.strokeStyle = '#262626'; g.fillStyle = '#9a9a9a'; g.lineWidth = 1;
+    for (let v = lo; v <= hi; v += 5){ g.beginPath(); g.moveTo(L, y(v)); g.lineTo(W-R, y(v)); g.stroke(); g.fillText(v + ' dB', 4, y(v)+4); }
+    const stapU = (t1-t0) > 12*3600 ? 2 : 1;
+    for (let t = t0; t <= t1; t += 3600*stapU){ g.beginPath(); g.moveTo(x(t), T); g.lineTo(x(t), H-B); g.stroke(); g.fillText(tijdTxt(t), x(t)-16, H-12); }
+    // storingsblokken
+    g.fillStyle = 'rgba(255,90,79,.22)';
+    for (const b of d.blokken){ const [h1,m1]=b.van.split(':').map(Number), [h2,m2]=b.tot.split(':').map(Number);
+      const a = h1*3600+m1*60, e = h2*3600+m2*60+60; g.fillRect(x(a), T, Math.max(2, x(e)-x(a)), H-T-B); }
+    // lijn, onderbroken bij frequentiewissel of pauze, met frequentielabel
+    g.strokeStyle = '#ffb347'; g.lineWidth = 1.6; g.beginPath();
+    let vorige = null;
+    for (const p of d.punten){
+      const nieuw = !vorige || p.f !== vorige.f || p.t - vorige.t > 60;
+      if (nieuw){ g.stroke(); g.beginPath(); g.moveTo(x(p.t), y(p.ruis));
+        if (!vorige || p.f !== vorige.f){ g.save(); g.fillStyle = '#7fd17f'; g.fillText(p.f + ' kHz', x(p.t)+3, T+12); g.restore(); } }
+      else g.lineTo(x(p.t), y(p.ruis));
+      vorige = p;
+    }
+    g.stroke();
+    logPunten = d.punten.map(p => ({...p, px: x(p.t), py: y(p.ruis)}));
+    // teksten
+    $('logRustig').innerHTML = d.rustig.length ? d.rustig.map(u => `${String(u.uur).padStart(2,'0')}:00–${String(u.uur+1).padStart(2,'0')}:00 &nbsp;<b style="color:#7fd17f">${u.ruis} dB</b>`).join('<br>') : 'Te weinig metingen (minimaal 2 minuten per uur).';
+    const laatste = d.blokken.slice(-12).reverse();
+    $('logBlokken').innerHTML = d.blokken.length ? `${d.blokken.length} gevonden` + (d.blokken.length > 12 ? ', de laatste 12:' : ':') + '<br>' +
+      laatste.map(b => `${b.van}–${b.tot} &nbsp;(${b.minuten} min, <b style="color:#ffb347">+${b.extra_db} dB</b>)`).join('<br>') : 'Geen tijdelijke storingsblokken gevonden.';
+    const uren = ((d.punten[d.punten.length-1].t - d.punten[0].t) / 3600).toFixed(1);
+    $('logSamen').innerHTML = `${d.metingen} metingen (${uren} uur)<br>Gemiddeld: <b>${d.gemiddeld} dB</b><br>Laagst: <span style="color:#7fd17f">${d.laagst} dB</span> · Hoogst: <span style="color:#ff5a4f">${d.hoogst} dB</span>`;
+  }
+  $('logGrafiek').addEventListener('mousemove', e => {
+    if (!logPunten.length) return;
+    const c = $('logGrafiek'), r = c.getBoundingClientRect(), sx = c.width / r.width;
+    const mx = (e.clientX - r.left) * sx;
+    let best = null, bd = 1e9; for (const p of logPunten){ const dd = Math.abs(p.px - mx); if (dd < bd){ bd = dd; best = p; } }
+    if (!best || bd > 12){ $('logTip').style.display='none'; return; }
+    const tip = $('logTip'); tip.style.display = 'block';
+    tip.innerHTML = `${best.tijd} · ${best.f} kHz<br>storing <b style="color:#ffb347">${best.ruis} dB</b> · S/N ${best.sn} dB`;
+    tip.style.left = Math.min(best.px / sx + 10, r.width - 200) + 'px'; tip.style.top = Math.max(best.py / sx - 40, 0) + 'px';
+  });
+  $('logGrafiek').addEventListener('mouseleave', () => $('logTip').style.display='none');
+  $('logKnop').onclick = () => {
+    if (st.mode === 'DAB'){ open('dabLogScherm'); laadDabLog(''); return; }
+    $('logScherm').style.display = 'flex'; laadLog(''); };
+  $('logSluit').onclick = () => { $('logScherm').style.display = 'none'; };
+  $('logScherm').addEventListener('click', e => { if (e.target === $('logScherm')) $('logScherm').style.display = 'none'; });
+  $('logVernieuw').onclick = () => laadLog(logData ? logData.dag : '');
+  $('logVorige').onclick = () => { const i = logData.dagen.indexOf(logData.dag); if (i < logData.dagen.length-1) laadLog(logData.dagen[i+1]); };
+  $('logVolgende').onclick = () => { const i = logData.dagen.indexOf(logData.dag); if (i > 0) laadLog(logData.dagen[i-1]); };
+
+  // ---------- video-opname van het paneel (met geluid van de ontvanger)
+  let vid = null, vidMelding = '', vidMeldingTot = 0;
+  function meld(txt, sec){ vidMelding = txt; vidMeldingTot = Date.now() + sec*1000; }
+  async function vidStart(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){ meld('Deze browser kan geen schermopname maken', 8); return; }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false,
+        preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude' });
+    } catch(e){ meld('Video-opname geannuleerd', 5); return; }
+    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const mime = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : {});
+    const delen = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) delen.push(e.data); };
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      zetVid(false); meld('Video wordt opgeslagen…', 120);
+      try {
+        const r = await fetch('/video/stop', { method: 'POST', body: new Blob(delen, { type: 'video/webm' }) });
+        const j = await r.json();
+        meld(j.ok ? 'Video opgeslagen: video\\' + j.bestand : 'Video: ' + j.melding, 15);
+      } catch(e){ meld('Video kon niet worden opgeslagen', 10); }
+      vid = null;
+    };
+    stream.getVideoTracks()[0].addEventListener('ended', () => { if (rec.state !== 'inactive') rec.stop(); });
+    try {
+      const r = await fetch('/video/start', { method: 'POST' });
+      if (!r.ok) throw new Error('server');
+    } catch(e){ stream.getTracks().forEach(t => t.stop()); meld('Video-opname kon niet starten', 8); return; }
+    rec.start(1000);
+    vid = { rec, start: Date.now() };
+    zetVid(true);
+  }
+  function zetVid(aan){
+    $('vidLed').style.cssText = aan ? 'background:#ff5a4f;box-shadow:0 0 6px #ff5a4f' : '';
+    $('vidKnop').setAttribute('aria-pressed', aan ? 'true' : 'false');
+    if (!aan) $('vidTxt').textContent = 'VID';
+  }
+  setInterval(() => {
+    if (vid){ const s = Math.floor((Date.now() - vid.start) / 1000); $('vidTxt').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+  }, 500);
+  $('vidKnop').onclick = () => { if (vid) vid.rec.stop(); else vidStart(); };
+
+  // ---------- NB / NR / NOTCH
+  document.querySelectorAll('.pbtn.schakel').forEach(b => b.onclick = () => stuur(b.dataset.cmd));
+  function zetSchakel(cmd, aan){
+    const b = document.querySelector(`.pbtn.schakel[data-cmd="${cmd}"]`);
+    b.setAttribute('aria-pressed', aan ? 'true' : 'false');
+    b.querySelector('.led').style.cssText = aan ? 'background:#7fd17f;box-shadow:0 0 6px #7fd17f' : '';
+    const chip = $({nb:'dNb', nr:'dNr', notch:'dNotch'}[cmd]);
+    chip.className = 'dchip' + (aan ? ' inv' : ' uit');
+  }
+
+  // ---------- overlays algemeen
+  const open = id => { $(id).style.display = 'flex'; };
+  const dicht = id => { $(id).style.display = 'none'; };
+  ['scanScherm','memScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) dicht(id); }));
+  const fTxt = f => f < 2000000 ? (f/1000).toFixed(2) + ' kHz' : (f/1e6).toFixed(f < 30e6 ? 5 : 4) + ' MHz';
+
+  // ---------- SCAN
+  let scanData = null, scanSort = 'f', scanTimer = null;
+  async function scanStatus(){
+    const r = await fetch('/scan/status'); scanData = await r.json(); toonScan();
+    if (scanData.bezig){ scanTimer = setTimeout(scanStatus, 400); } else { scanTimer = null; }
+  }
+  function toonScan(){
+    const d = scanData; if (!d) return;
+    $('scanBand').textContent = d.band ? d.band + (d.lo ? ` · ${fTxt(d.lo)} – ${fTxt(d.hi)}` : '') : '';
+    $('scanBalk').style.width = (d.voortgang || 0) + '%';
+    $('scanStart').disabled = d.bezig;
+    $('scanTekst').textContent = d.bezig ? `Bezig met scannen… ${d.voortgang}%` : (d.fout ? 'Fout: ' + d.fout : (d.tijd ? `${d.lijst.length} stations gevonden (scan van ${d.tijd})` : 'Nog geen scan gedaan.'));
+    const lijst = [...(d.lijst || [])];
+    if (scanSort === 'db') lijst.sort((a,b) => b.db - a.db);
+    const mx = Math.max(10, ...lijst.map(r => r.db));
+    const metRaster = lijst.some(r => r.raster !== undefined);
+    $('scanRasterKop').textContent = metRaster ? 'Raster' : (lijst.some(r => r.cb) ? 'CB' : (lijst.some(r => r.dab) ? 'EId · TII' : ''));
+    const isDab = (d.band || '').startsWith('DAB');
+    $('scanUitleg').textContent = isDab ? 'Zoekt op alle DAB-kanalen 5A–13F naar ensembles (duurt ongeveer een minuut). Klik op een regel om te luisteren · TII = welke zendmast (main/sub)'
+      : 'Zoekt draaggolven in de huidige band. Klik op een regel om te luisteren · +MEM zet het station in je geheugens · S/N≈ is een schatting voor AM met 6 kHz filter (in WFM: zenders van ~150 kHz breed) · MG: "raster" = afwijking van het 9 kHz-raster (handig bij LPAM)';
+    if (lijst.some(r => r.dab)){
+      $('scanLijst').innerHTML = lijst.map(r => `<tr class="rij" data-f="${r.f}" data-dab="1"><td><b>${esc(r.kanaal)}</b> <span style="color:#9a9a9a">${(r.f/1e6).toFixed(3)}</span></td>
+        <td><span class="balk" style="width:${Math.round(Math.max(2, r.snr)/30*160)}px"></span> <b>${esc(r.ensemble)}</b> <span style="color:#9a9a9a">(${r.zenders} zenders)</span></td>
+        <td>${r.snr.toFixed(0)} dB</td><td>${esc(r.eid)}${r.tii ? ' · ' + esc(r.tii) : ''}</td><td></td></tr>`).join('');
+      return;
+    }
+    $('scanLijst').innerHTML = lijst.map((r,i) => {
+      const extra = r.raster !== undefined ? (r.raster === 0 ? '<span style="color:#7a7a7a">op raster</span>' : `<b style="color:#ffb347">${r.raster > 0 ? '+' : ''}${r.raster} Hz</b>`) : (r.cb ? 'kanaal ' + r.cb : '');
+      const sn = r.sn > 0 ? r.sn.toFixed(0) + ' dB' : '<span style="color:#7a7a7a">&lt;0</span>';
+      return `<tr class="rij" data-f="${r.f}"><td><b>${fTxt(r.f)}</b></td><td><span class="balk" style="width:${Math.round(r.db/mx*160)}px"></span> ${r.db.toFixed(0)} dB</td><td>${sn}</td><td>${extra}</td><td><button class="minik" data-mem="${r.f}">+MEM</button></td></tr>`;
+    }).join('');
+  }
+  $('scanLijst').addEventListener('click', async e => {
+    const m = e.target.closest('[data-mem]');
+    if (m){ e.stopPropagation();
+      // +MEM: eerst een naam laten typen (Enter = opslaan, leeg = frequentie als naam, Esc = annuleren)
+      const f = +m.dataset.mem, td = m.parentElement;
+      td.innerHTML = `<input class="invoer" maxlength="40" placeholder="naam + Enter" style="width:150px">`;
+      const inp = td.querySelector('input'); inp.focus();
+      inp.addEventListener('click', ev => ev.stopPropagation());
+      inp.addEventListener('keydown', async ev => {
+        ev.stopPropagation();
+        if (ev.key === 'Escape'){ td.innerHTML = `<button class="minik" data-mem="${f}">+MEM</button>`; return; }
+        if (ev.key !== 'Enter') return;
+        const naam = inp.value.trim() || fTxt(f);
+        await fetch('/mem', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({actie:'toevoegen', f, naam})});
+        td.innerHTML = `<span style="color:#7fd17f">✓ ${esc(naam)}</span>`;
+      });
+      return; }
+    const tr = e.target.closest('tr.rij'); if (!tr) return;
+    if (tr.dataset.dab) stuur('recall', {f: +tr.dataset.f, mode: 'DAB'}); else
+    stuur('zet_f', {f: +tr.dataset.f});
+    $('scanLijst').querySelectorAll('tr').forEach(x => x.style.outline = ''); tr.style.outline = '1px solid #7fd17f';
+  });
+  $('scanKnop').onclick = () => { if (st && st.scanner){ stuur('scanner'); return; } open('scanScherm'); scanStatus(); };
+  $('scanScanner').onclick = () => { stuur('scanner'); dicht('scanScherm'); };
+  $('scVerder').onclick = () => stuur('scanner_verder');
+  $('scSkip1').onclick = () => stuur('scanner_skip');
+  $('scSkipVast').onclick = () => stuur('scanner_skip', {vast: true});
+  $('scUit').onclick = () => stuur('scanner');
+  $('scanWis').onclick = () => {
+    const n = (st && st.scanner_vast) || 0;
+    if (!n){ $('scanWis').textContent = 'LIJST IS AL LEEG'; setTimeout(() => $('scanWis').textContent = 'OVERSLAAN WISSEN', 1500); return; }
+    stuur('scanner_skip_wis'); $('scanWis').textContent = n + ' GEWIST';
+    setTimeout(() => $('scanWis').textContent = 'OVERSLAAN WISSEN', 1500);
+  };
+  $('scanGevoelig').onclick = () => stuur('scan_gevoelig');
+  $('dNzLab').parentElement.addEventListener('click', () => {
+    if (!st || !st.ammod) return;
+    amMeter = amMeter === 'mod' ? 'storing' : 'mod';
+    try { localStorage.setItem('amMeter', amMeter); } catch(e){}
+    toon();
+  });
+  $('dSterkte').onclick = () => {
+    sEenheid = EENHEDEN[(EENHEDEN.indexOf(sEenheid) + 1) % EENHEDEN.length];
+    try { localStorage.setItem('sEenheid', sEenheid); } catch(e){}
+    if (st) toon();
+  };
+  $('scanStart').onclick = async () => { await fetch('/scan/start', {method:'POST'}); setTimeout(scanStatus, 200); };
+  $('scanSorteer').onclick = () => { scanSort = scanSort === 'f' ? 'db' : 'f'; $('scanSorteer').textContent = 'SORTEER: ' + (scanSort === 'f' ? 'FREQUENTIE' : 'STERKTE'); toonScan(); };
+  $('scanSluit').onclick = () => dicht('scanScherm');
+
+  // ---------- MEM
+  let memData = [];
+  async function laadMem(){ const r = await fetch('/mem'); memData = await r.json(); toonMem(); }
+  async function memActie(body){ const r = await fetch('/mem', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}); memData = await r.json(); toonMem(); }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // geheugens: standaard alleen die van de band waar je nu op zit; ALLE BANDEN toont alles
+  let memAlle = false;
+  function toonMem(){
+    const band = (st && st.band) || '';
+    $('memBand').textContent = memAlle ? 'alle banden' : band;
+    $('memFilter').textContent = memAlle ? 'ALLEEN ' + (band || 'DEZE BAND') : 'ALLE BANDEN';
+    const rijen = memData.map((m,i) => [m,i]).filter(([m]) => memAlle || m.band === band);
+    const elders = memData.length - rijen.length;
+    $('memLijst').innerHTML = rijen.length ? rijen.map(([m,i]) => `<tr class="rij" data-i="${i}">
+      <td><b>${esc(m.naam)}</b></td><td>${fTxt(m.f)}</td><td>${esc(m.band || '')}</td><td>${esc(m.mode)}</td><td>${m.mode === 'DAB' ? 'kanaal ' + esc(m.kanaal || '') : (m.bw === 0 ? 'AUTO' : (m.bw/1000).toFixed(1) + ' kHz')}</td>
+      <td style="white-space:nowrap"><button class="minik" data-hernoem="${i}" aria-label="Naam wijzigen">NAAM</button> <button class="minik" data-weg="${i}" aria-label="Verwijderen">✕</button></td></tr>`).join('')
+      : `<tr><td colspan="6" style="color:#9a9a9a">Nog geen geheugens${memAlle ? '' : ' in ' + esc(band)}. Stem af op een zender, typ een naam en klik OPSLAAN.${elders ? ` (In andere banden: ${elders} – klik ALLE BANDEN.)` : ''}</td></tr>`;
+  }
+  $('memLijst').addEventListener('click', e => {
+    const h = e.target.closest('[data-hernoem]'), w = e.target.closest('[data-weg]');
+    if (w){ e.stopPropagation(); const i = +w.dataset.weg; if (w.dataset.zeker){ memActie({actie:'verwijderen', i}); } else { w.dataset.zeker = '1'; w.textContent = 'ZEKER?'; } return; }
+    if (h){ e.stopPropagation(); const i = +h.dataset.hernoem, td = h.closest('tr').children[0];
+      td.innerHTML = `<input class="invoer" maxlength="40" value="${esc(memData[i].naam)}" style="width:95%">`; const inp = td.querySelector('input'); inp.focus(); inp.select();
+      inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') memActie({actie:'hernoemen', i, naam: inp.value}); if (ev.key === 'Escape') toonMem(); });
+      inp.addEventListener('click', ev => ev.stopPropagation()); return; }
+    const tr = e.target.closest('tr.rij'); if (!tr) return;
+    const m = memData[+tr.dataset.i]; stuur('recall', {f: m.f, mode: m.mode, bw: m.bw, sid: m.sid});
+    $('memLijst').querySelectorAll('tr').forEach(x => x.style.outline = ''); tr.style.outline = '1px solid #7fd17f';
+  });
+  $('memKnop').onclick = () => { memAlle = false; open('memScherm'); laadMem(); };
+  $('memOpslaan').onclick = () => { memActie({actie:'toevoegen', naam: $('memNaam').value}); $('memNaam').value = ''; };
+  $('memNaam').addEventListener('keydown', e => { if (e.key === 'Enter') $('memOpslaan').click(); });
+  $('memSluit').onclick = () => dicht('memScherm');
+  $('memFilter').onclick = () => { memAlle = !memAlle; toonMem(); };
+
+  $('dSt').onclick = () => { if (st.mode !== 'DAB') stuur('mono'); };
+  $('dMode').style.cursor = 'pointer';
+  $('dMode').onclick = () => { if (st.mode !== 'DAB') stuur('auto_mode'); };
+  $('dStoring').addEventListener('click', () => { if (st && st.cw) stuur('cw_wis'); });
+  $('dSql').onclick = () => { if (st.mode === 'WFM') stuur('wfm_sql'); };
+  $('dSql').title = 'In WFM: klik om de squelch aan/uit te zetten';
+
+  // ---------- DAB: zenderlijst
+  function toonDab(){
+    const D = st.dab || {};
+    $('dabEns').textContent = (D.ensemble || '') + (st.kanaal ? ' · kanaal ' + st.kanaal + ' · ' + (st.f/1e6).toFixed(3) + ' MHz' : '');
+    const tii = (D.tii || []).map(t => `${t.main}/${t.sub} (${t.db} dB)`).join(', ');
+    $('dabInfo').innerHTML = `SNR <b>${st.sn} dB</b> · FIC <b>${D.fic ?? 0}%</b>` + (D.eid ? ` · EId <b>${D.eid}</b>` : '') +
+      ` · TII <b>${tii || '–'}</b>` + (D.dls ? `<br><span style="color:#7fd17f">${esc(D.dls)}</span>` : '');
+    const z = D.zenders || [];
+    const lijstHtml = z.length ? z.map(x => `<tr class="rij" data-sid="${x.sid}" style="${x.sid === D.sid ? 'outline:1px solid #7fd17f' : ''}">
+      <td><b>${esc(x.label)}</b>${x.sid === D.sid ? ' <span style="color:#7fd17f">◀ nu</span>' : ''}</td><td>${x.plus ? 'DAB+' : 'DAB (MP2)'}</td>
+      <td>${x.kbps ? x.kbps + ' kbit/s' : '–'}</td><td style="color:#9a9a9a">${x.sid.toString(16).toUpperCase()}</td>
+      <td><button class="minik" data-dmem="${x.sid}">+MEM</button></td></tr>`).join('')
+      : '<tr><td colspan="5" style="color:#9a9a9a">Nog geen zenders gevonden op dit kanaal.</td></tr>';
+    // alleen vervangen bij een echte wijziging: anders gaan klikken op een zender of +MEM verloren
+    if ($('dabLijst').dataset.html !== lijstHtml){ $('dabLijst').innerHTML = lijstHtml; $('dabLijst').dataset.html = lijstHtml; }
+  }
+  $('dabLijst').addEventListener('click', async e => {
+    const m = e.target.closest('[data-dmem]');
+    if (m){ e.stopPropagation(); const z = (st.dab.zenders || []).find(x => x.sid === +m.dataset.dmem);
+      await fetch('/mem', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({actie:'toevoegen', f: st.f, mode:'DAB', bw:1536000, sid: +m.dataset.dmem, label: z ? z.label : ''})});
+      m.textContent = '✓'; m.disabled = true; return; }
+    const tr = e.target.closest('tr.rij'); if (!tr) return;
+    stuur('dab_kies', {sid: +tr.dataset.sid});
+  });
+  $('dStoring').addEventListener('click', () => { if (st.mode === 'DAB'){ open('dabScherm'); toonDab(); } });
+  $('dabSluit').onclick = () => dicht('dabScherm');
+  $('dabScherm').addEventListener('click', e => { if (e.target === $('dabScherm')) dicht('dabScherm'); });
+
+  // ---------- DAB-DX-logboek
+  let dabLog = null;
+  async function laadDabLog(dag){
+    const r = await fetch('/dablog' + (dag ? '?dag=' + encodeURIComponent(dag) : '')); dabLog = await r.json();
+    $('dabLogDag').textContent = dabLog.dag.split('-').reverse().join('-');
+    const i = dabLog.dagen.indexOf(dabLog.dag);
+    $('dabLogVorige').disabled = i < 0 || i >= dabLog.dagen.length - 1;
+    $('dabLogVolgende').disabled = i <= 0;
+    $('dabLogLijst').innerHTML = dabLog.rijen.length ? [...dabLog.rijen].reverse().map(r => `<tr><td>${esc(r.tijd)}</td><td><b>${esc(r.kanaal)}</b> <span style="color:#9a9a9a">${esc(r.frequentie_mhz)}</span></td>
+      <td><b>${esc(r.ensemble)}</b></td><td>${esc(r.eid)}</td><td>${esc(r.snr_db)} dB</td><td>${esc(r.fic_pct)}%</td><td>${esc(r.tii) || '–'}</td>
+      <td style="color:#bdbdbd;font-size:14px">${esc(r.zenders)}</td></tr>`).join('')
+      : '<tr><td colspan="8" style="color:#9a9a9a">Nog niets gelogd op deze dag. Elk ontvangen ensemble komt hier vanzelf bij (ook bij een DAB-scan).</td></tr>';
+  }
+  $('dabLogVorige').onclick = () => { const i = dabLog.dagen.indexOf(dabLog.dag); if (i < dabLog.dagen.length - 1) laadDabLog(dabLog.dagen[i+1]); };
+  $('dabLogVolgende').onclick = () => { const i = dabLog.dagen.indexOf(dabLog.dag); if (i > 0) laadDabLog(dabLog.dagen[i-1]); };
+  $('dabLogSluit').onclick = () => dicht('dabLogScherm');
+  $('dabLogScherm').addEventListener('click', e => { if (e.target === $('dabLogScherm')) dicht('dabLogScherm'); });
+  // dongle: kiezen, kalibreren, HF-ingang (klik op de BRON-regel)
+  function toonDongle(){
+    const g = st.dongle;
+    if (!g){ $('dongleNaam').textContent = 'Geen dongle geopend'; return; }
+    $('dongleNaam').textContent = 'In gebruik: ' + g.naam;
+    $('donglePpm').textContent = (g.ppm > 0 ? '+' : '') + g.ppm + ' ppm';
+    $('dongleHfBlok').style.display = g.hf_ingang === null || g.hf_ingang === undefined ? 'none' : 'block';
+    if (document.activeElement !== $('dongleHf')) $('dongleHf').checked = !!g.hf_ingang;
+    const lijst = g.lijst || [];
+    $('dongleLijstBlok').style.display = lijst.length > 1 ? 'block' : 'none';
+    const sig = lijst.map(x => x.sleutel + (x.sleutel === g.sleutel ? '*' : '')).join('|');
+    if ($('dongleLijst').dataset.sig !== sig){
+      $('dongleLijst').dataset.sig = sig;
+      $('dongleLijst').innerHTML = '';
+      lijst.forEach(x => {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td'); td.textContent = x.naam; tr.appendChild(td);
+        const td2 = document.createElement('td'); td2.style.textAlign = 'right';
+        if (x.sleutel === g.sleutel){ td2.textContent = 'in gebruik'; td2.style.color = '#7fd17f'; }
+        else { const b = document.createElement('button'); b.className = 'lknop'; b.textContent = 'GEBRUIKEN';
+               b.onclick = () => stuur('dongle_kies', {sleutel: x.sleutel}); td2.appendChild(b); }
+        tr.appendChild(td2); $('dongleLijst').appendChild(tr);
+      });
+    }
+  }
+  $('dBron').title = 'Klik: dongle (kiezen, kalibreren)';
+  $('dBron').onclick = () => { open('dongleScherm'); toonDongle(); };
+
+  // ---------- TROPO (tropo.py): verwachting + melding bij een verre zender, lichtkrant
+  const tLees = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } };
+  const tBewaar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+  const TROPO_KLEUR = ['#5a5a5a', '#ffd84a', '#ff9f3a', '#ff6a2a'];
+  const TROPO_TEKST = ['geen', 'mogelijk', 'waarschijnlijk', 'grote kans'];
+  let tropoInst = Object.assign({verw: true, ver: true, km: 250}, tLees('tropoInst') || {});
+  let tropoWeg = tLees('tropoWeg') || {};            // weggeklikt: {verw: "datum|niveau", ver: {PI: tijd}}
+  let lkSoort = null;
+  const uurTxt = t => t ? t.slice(11, 16) : '';
+  const lokDatum = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dagTxt = t => t ? (t.slice(0, 10) === lokDatum() ? 'vandaag' : 'morgen') : '';
+  function lichtkrant(soort, tekst, rood){
+    lkSoort = soort;
+    $('lkTekst').textContent = tekst + '      •      ' + tekst;
+    $('lichtkrant').classList.toggle('rood', !!rood);
+    $('lkLog').style.display = soort === 'ver' ? '' : 'none';
+    $('lichtkrant').style.display = 'flex';
+  }
+  function geenLichtkrant(){ $('lichtkrant').style.display = 'none'; lkSoort = null; }
+  function toonTropo(){
+    const t = st.tropo, chip = $('dTropo');
+    const ver = st.mode === 'WFM' && st.tx && st.tx.km != null && st.tx.km >= tropoInst.km;
+    if (ver){
+      chip.className = 'dchip'; chip.style.color = '#ff5a4f'; chip.style.borderColor = '#ff5a4f'; chip.textContent = 'TROPO!';
+      chip.title = `Verre zender: ${st.tx.zender} · ${st.tx.plaats} · ${st.tx.km} km`;
+    } else if (t && t.niveau != null){
+      const n = Math.max(t.niveau, t.max || 0);
+      chip.className = n ? 'dchip' : 'dchip uit'; chip.style.color = n ? TROPO_KLEUR[n] : ''; chip.style.borderColor = n ? TROPO_KLEUR[n] : '';
+      chip.textContent = 'TROPO';
+      chip.title = `Tropo nu: ${TROPO_TEKST[t.niveau]}` + (t.max ? ` · komende 24 uur: ${TROPO_TEKST[t.max]} (${dagTxt(t.van)} ${uurTxt(t.van)}–${uurTxt(t.tot)})` : '') + ' – klik voor details';
+    } else {
+      chip.className = 'dchip uit'; chip.style.color = ''; chip.style.borderColor = ''; chip.textContent = 'TROPO';
+      chip.title = (t && t.fout) || 'Nog geen tropo-verwachting';
+    }
+    // lichtkrant: verre zender gaat voor
+    if (ver && tropoInst.ver){
+      const pi = (st.rds && st.rds.pi) || st.tx.zender, weg = (tropoWeg.ver || {})[pi];
+      if (!weg || Date.now() - weg > 2 * 3600e3){
+        if (lkSoort !== 'ver') lichtkrant('ver', `TROPO! Je ontvangt ${st.tx.zender} uit ${st.tx.plaats} (${st.tx.land}) op ${st.tx.km} km · richting ${st.tx.richting}° ${st.tx.windroos || ''} · ${(st.f / 1e6).toFixed(2).replace('.', ',')} MHz`, true);
+        return;
+      }
+    }
+    if (lkSoort === 'ver') geenLichtkrant();
+    if (t && tropoInst.verw && (t.max || 0) >= 2){
+      const sleutel = lokDatum() + '|' + t.max;
+      if (tropoWeg.verw !== sleutel && !(tropoWeg.verw && tropoWeg.verw.slice(0, 10) === sleutel.slice(0, 10) && +tropoWeg.verw.slice(11) >= t.max)){
+        if (lkSoort !== 'verw') lichtkrant('verw', `Tropo verwacht: ${TROPO_TEKST[t.max]} ${dagTxt(t.van)} van ${uurTxt(t.van)} tot ${uurTxt(t.tot)} uur – kijk op FM en 3,5m!`, false);
+        return;
+      }
+    }
+    if (lkSoort === 'verw') geenLichtkrant();
+  }
+  $('lkWeg').onclick = () => {
+    if (lkSoort === 'ver'){ const pi = (st.rds && st.rds.pi) || (st.tx && st.tx.zender); tropoWeg.ver = tropoWeg.ver || {}; tropoWeg.ver[pi] = Date.now(); }
+    else if (lkSoort === 'verw' && st.tropo) tropoWeg.verw = lokDatum() + '|' + st.tropo.max;
+    tBewaar('tropoWeg', tropoWeg); geenLichtkrant();
+  };
+  $('lkLog').onclick = () => { openDx(); };
+  async function openTropo(){
+    open('tropoScherm');
+    $('tropoLkVerw').checked = tropoInst.verw; $('tropoLkVer').checked = tropoInst.ver; $('tropoKm').value = tropoInst.km;
+    const t = st.tropo;
+    $('tropoNu').textContent = t && t.niveau != null ? 'nu: ' + TROPO_TEKST[t.niveau] : '';
+    $('tropoNu').style.color = t && t.niveau ? TROPO_KLEUR[t.niveau] : '#bdbdbd';
+    $('tropoMelding').textContent = (t && t.fout) || '';
+    let uren = [];
+    try { uren = await (await fetch('/tropo')).json(); } catch(e){}
+    const nu = new Date(); nu.setMinutes(0, 0, 0);
+    const vanaf = uren.findIndex(u => new Date(u.tijd) >= nu);
+    uren = uren.slice(Math.max(0, vanaf), Math.max(0, vanaf) + 48);
+    $('tropoBalk').innerHTML = uren.map(u => {
+      const v = u.grad == null ? 0 : Math.min(1, Math.max(0.06, (-u.grad - 20) / 180));
+      return `<div title="${u.tijd.slice(8, 10)}-${u.tijd.slice(5, 7)} ${uurTxt(u.tijd)} · ${u.niveau == null ? '?' : TROPO_TEKST[u.niveau]} · dN/dh ${u.grad ?? '?'} N/km" style="flex:1;height:${Math.round(v * 100)}%;background:${TROPO_KLEUR[u.niveau || 0]};border-radius:2px 2px 0 0"></div>`;
+    }).join('') || '<div style="color:#9a9a9a">Nog geen gegevens (internet nodig).</div>';
+    $('tropoAs').innerHTML = uren.map((u, i) => `<div style="flex:1;text-align:center">${i % 6 === 0 ? uurTxt(u.tijd) : ''}</div>`).join('');
+  }
+  $('dTropo').onclick = openTropo;
+  $('lkMeer').onclick = openTropo;
+  $('tropoSluit').onclick = () => dicht('tropoScherm');
+  $('tropoTerug').onclick = () => {            // weggeklikte meldingen terughalen
+    tropoWeg = {}; tBewaar('tropoWeg', tropoWeg);
+    dicht('tropoScherm'); if (st) toonTropo();
+  };
+  const tropoBewaar = () => {
+    tropoInst = {verw: $('tropoLkVerw').checked, ver: $('tropoLkVer').checked, km: Math.max(50, parseInt($('tropoKm').value) || 250)};
+    tBewaar('tropoInst', tropoInst); toonTropo();
+  };
+  ['tropoLkVerw','tropoLkVer','tropoKm'].forEach(id => $(id).addEventListener('change', tropoBewaar));
+
+  // ---------- ROTOR (rotor.py): draaien, zoeken, verbinding
+  const rotorPost = async (actie, extra={}) => {
+    try {
+      const r = await fetch('/rotor', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({actie, ...extra})});
+      return await r.json();
+    } catch(e){ return null; }
+  };
+  const rotPunt = (az, r) => { const a = az * Math.PI / 180; return [Math.sin(a) * r, -Math.cos(a) * r]; };
+  (function(){
+    const g = $('rotorSchaal'); let h = '';
+    for (let a = 0; a < 360; a += 30){
+      const [x1, y1] = rotPunt(a, 96), [x2, y2] = rotPunt(a, a % 90 ? 90 : 86), [tx, ty] = rotPunt(a, 72);
+      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8e9194" stroke-width="2"/>`;
+      if (a % 90 === 0) h += `<text x="${tx}" y="${ty + 5}" font-weight="600" fill="#f2f2f2">${['N','O','Z','W'][a/90]}</text>`;
+      else h += `<text x="${tx}" y="${ty + 5}">${a}</text>`;
+    }
+    g.innerHTML = h;
+  })();
+  // richting op de ZENDER-regel (DX-logboek of zendmastlijst) in graden, of null
+  function zenderRichting(){
+    if (st.tx && st.tx.richting != null) return Math.round(+st.tx.richting);
+    if (st.logtx){ const m = String(logToon().richting || '').match(/([\d.,]+)\s*°/); if (m) return Math.round(parseFloat(m[1].replace(',', '.'))); }
+    return null;
+  }
+  let rotorVeldenGezet = false, rotorAntGezet = false;
+  function toonRotor(){
+    const r = st.rotor; if (!r) return;
+    const z = $('rotorScherm').style.display === 'flex';
+    // blokje op het display
+    const chip = $('dRot');
+    if (r.soort === 'uit'){ chip.style.display = 'none'; }
+    else {
+      chip.style.display = '';
+      chip.textContent = r.az == null ? 'ROT ?' : (r.zoek ? `ROT ZOEKT ${Math.round(r.az)}°` : (r.doel != null ? `ROT ${Math.round(r.az)}→${r.doel}°` : `ROT ${Math.round(r.az)}°`));
+      chip.style.color = r.az == null ? '#ffb347' : '';
+      chip.title = (r.fout ? r.fout + '\n' : '') + 'Rotor (' + (r.naam || r.soort) + ') – klik voor het venster ROTOR';
+    }
+    if (!z) return;
+    if (!rotorVeldenGezet){ $('rotorSoort').value = r.soort; $('rotorAdres').value = r.adres; $('rotorPoort').value = r.poort || ''; rotorVeldenGezet = true; rotorLabels(false); }
+    $('rotorStand').textContent = r.az == null ? '' : Math.round(r.az) + '°';
+    const [wx, wy] = rotPunt(r.az || 0, 84); $('rotorWijzer').setAttribute('x2', wx); $('rotorWijzer').setAttribute('y2', wy);
+    $('rotorWijzer').style.display = r.az == null ? 'none' : '';
+    const doel = r.zoek ? r.zoek.doel : r.doel;
+    if (doel != null){ const [dx, dy] = rotPunt(doel, 80); $('rotorDoelLijn').setAttribute('x2', dx); $('rotorDoelLijn').setAttribute('y2', dy); $('rotorDoelLijn').style.display = ''; }
+    else $('rotorDoelLijn').style.display = 'none';
+    let m;
+    if (r.soort === 'uit') m = 'Geen rotorbesturing ingesteld – kies hieronder een verbinding.';
+    else if (r.fout) m = '⚠ ' + r.fout;
+    else if (r.az == null) m = 'Verbinden met ' + (r.naam || r.soort) + '…';
+    else if (r.zoek && r.zoek.ijk) m = `Noord ijken… stap ${Math.min(r.zoek.stap + 1, r.zoek.van)} van ${r.zoek.van} (naar ${r.zoek.doel}°) · ${r.zoek.punten} metingen – niet afstemmen`;
+    else if (r.zoek) m = `Zoeken… stap ${Math.min(r.zoek.stap + 1, r.zoek.van)} van ${r.zoek.van} (naar ${r.zoek.doel}°) · ${r.zoek.punten} metingen – niet afstemmen`;
+    else if (r.doel != null) m = `Draait naar ${r.doel}°…`;
+    else m = `Verbonden (${r.naam}) · stand ${Math.round(r.az)}°`;
+    $('rotorMelding').textContent = m;
+    $('rotorMelding').style.color = r.fout ? '#ffb347' : '#bdbdbd';
+    const zr = zenderRichting();
+    $('rotorNaarZender').textContent = zr == null ? 'DRAAI NAAR ZENDER' : `DRAAI NAAR ZENDER (${zr}°)`;
+    $('rotorNaarZender').disabled = zr == null || r.az == null;
+    ['rotorDraai','rotorZoekSn','rotorZoekNul'].forEach(id => $(id).disabled = r.az == null || !!r.zoek);
+    $('rotorIjk').textContent = zr == null ? 'NOORD IJKEN OP DEZE ZENDER' : `NOORD IJKEN OP DEZE ZENDER (${zr}°)`;
+    $('rotorIjk').disabled = zr == null || r.az == null || !!r.zoek;
+    $('rotorIjk').title = zr == null ? 'Stem eerst af op een zender waarvan de richting op de ZENDER-regel staat' : '';
+    const offTxt = (r.offset > 0 ? '+' : '') + String(r.offset).replace('.', ',') + '°';
+    $('rotorOffset').textContent = 'correctie ' + offTxt;
+    if (!rotorAntGezet){ $('rotorAnt').value = r.antenne || 'loop'; rotorAntGezet = true; }
+    // uitslag van het zoeken + verloop in het kompas
+    const u = r.uitslag;
+    if (u && u.fout){ $('rotorUitslag').textContent = u.fout; $('rotorVerloop').setAttribute('d', ''); }
+    else if (u){
+      const een = u.wat === 'dbm' ? ' dBm' : ' dB';
+      $('rotorUitslag').innerHTML = u.wat === 'dbm'
+        ? `Nulpunt (zwakste signaal): <b>${Math.round(u.beste)}°</b> (${u.beste_w}${een}) · sterkst: ${Math.round(u.slechtste)}° (${u.slechtste_w}${een}) · verschil ${(u.slechtste_w - u.beste_w).toFixed(1)} dB`
+        : `Beste richting: <b>${Math.round(u.beste)}°</b> (S/N ${u.beste_w}${een}) · slechtste: ${Math.round(u.slechtste)}° (S/N ${u.slechtste_w}${een}) · verschil ${(u.beste_w - u.slechtste_w).toFixed(1)} dB`;
+      if (u.ijk){
+        const v = (u.ijk.verschil > 0 ? '+' : '') + String(u.ijk.verschil).replace('.', ',');
+        $('rotorUitslag').innerHTML = `Noord geijkt op een zender op ${u.ijk.richting}°: ${u.ijk.antenne === 'loop' ? 'nulpunt' : 'maximum'} gevonden. ` +
+          `Correctie <b>${String(u.ijk.nieuw).replace('.', ',')}°</b> (was ${String(u.ijk.oud).replace('.', ',')}°, verschil ${v}°). ` + $('rotorUitslag').innerHTML;
+      }
+      const w = u.verloop.filter(x => x != null), lo = Math.min(...w), hi = Math.max(...w), sp = Math.max(hi - lo, 1);
+      let d = '';
+      u.verloop.forEach((x, i) => {
+        if (x == null) return;
+        const rr = 20 + 70 * (u.wat === 'dbm' ? (hi - x) / sp : (x - lo) / sp);
+        const [px, py] = rotPunt(i * 5 + 2.5, rr); d += (d ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+      });
+      $('rotorVerloop').setAttribute('d', d ? d + 'Z' : '');
+    }
+    else { $('rotorUitslag').textContent = ''; $('rotorVerloop').setAttribute('d', ''); }
+  }
+  $('dRot').onclick = () => { rotorVeldenGezet = false; rotorAntGezet = false; open('rotorScherm'); toonRotor(); };
+  $('dongleRotor').onclick = () => { dicht('dongleScherm'); rotorVeldenGezet = false; rotorAntGezet = false; open('rotorScherm'); toonRotor(); };
+  $('rotorSluit').onclick = () => dicht('rotorScherm');
+
+  // ---------- EIGEN LUISTERPOST (naam op het paneel + woonplaats); eerste start: vanzelf open
+  let eigenGekozen = null, eigenAlGevraagd = false;
+  const eigenMeld = (t, goed) => { $('eigenMelding').textContent = t; $('eigenMelding').style.color = goed ? '#7fd17f' : '#ffb347'; };
+  async function openEigen(welkom){
+    const d = await (await fetch('/eigen')).json();
+    if (d.tester){ alert('In een testversie liggen de naam en de plaats vast.'); return; }
+    $('eigenWelkom').style.display = welkom ? 'block' : 'none'; $('eigenSluit').textContent = welkom ? 'LATER' : 'SLUITEN';
+    $('eigenNaam').value = welkom ? (window.EASYDX_TAAL === 'en' ? 'DX LISTENING POST ' : 'DX LUISTERPOST ') : d.naam;
+    $('eigenPlaats').value = d.plaats || ''; eigenGekozen = null; $('eigenKeuze').innerHTML = ''; eigenMeld('');
+    open('eigenScherm'); $('eigenNaam').focus();
+  }
+  function eigenKies(p, knop){
+    eigenGekozen = p;
+    $('eigenKeuze').querySelectorAll('button').forEach(b => { b.style.background = ''; b.setAttribute('aria-selected', 'false'); });
+    if (knop){ knop.style.background = '#2a6fb0'; knop.setAttribute('aria-selected', 'true'); }
+    eigenMeld('Gekozen: ' + (p.plaats ? p.plaats + (p.provincie ? ' (' + p.provincie + ')' : '') : 'coördinaten ' + p.lat.toFixed(2) + ', ' + p.lon.toFixed(2)) + '. Klik op OPSLAAN.', true);
+  }
+  async function eigenZoek(){
+    const q = $('eigenPlaats').value.trim(); $('eigenKeuze').innerHTML = ''; eigenGekozen = null;
+    const m = q.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/);
+    if (m && q.includes('.')){ eigenKies({plaats: '', lat: +m[1].replace(',', '.'), lon: +m[2].replace(',', '.')}); return; }
+    if (q.length < 2){ eigenMeld('Typ je woonplaats.'); return; }
+    eigenMeld('Zoeken…', true);
+    const r = await (await fetch('/eigen/zoek?q=' + encodeURIComponent(q))).json();
+    if (r.fout){ eigenMeld(r.fout); return; }
+    r.lijst.forEach((p, i) => {
+      const b = document.createElement('button'); b.className = 'lknop'; b.setAttribute('role', 'option');
+      b.style.textAlign = 'left'; b.textContent = [p.plaats, p.provincie, p.land].filter(Boolean).join(', ');
+      b.onclick = () => eigenKies(p, b); $('eigenKeuze').appendChild(b);
+      if (i === 0) eigenKies(p, b);
+    });
+    if (r.lijst.length > 1) eigenMeld(r.lijst.length + ' plaatsen gevonden. De eerste is gekozen; klik een andere aan als die niet klopt.', true);
+  }
+  $('eigenZoek').onclick = eigenZoek;
+  $('eigenPlaats').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); eigenZoek(); } });
+  $('eigenPlaats').addEventListener('input', () => { eigenGekozen = null; });
+  $('eigenOpslaan').onclick = async () => {
+    const naam = $('eigenNaam').value.trim();
+    if (!naam || naam.toUpperCase() === 'DX LUISTERPOST'){ eigenMeld('Vul een naam in, bijvoorbeeld DX LUISTERPOST en je woonplaats.'); $('eigenNaam').focus(); return; }
+    if (!eigenGekozen && $('eigenPlaats').value.trim() && $('eigenWelkom').style.display !== 'none'){ eigenMeld('Klik eerst op ZOEK en kies je plaats.'); return; }
+    const body = {naam};
+    if (eigenGekozen) Object.assign(body, {plaats: eigenGekozen.plaats, lat: eigenGekozen.lat, lon: eigenGekozen.lon});
+    const r = await (await fetch('/eigen', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
+    if (r.fout){ eigenMeld(r.fout); return; }
+    eigenMeld('Opgeslagen.', true); setTimeout(() => dicht('eigenScherm'), 600);
+  };
+  $('eigenSluit').onclick = () => dicht('eigenScherm');
+  $('dongleEigen').onclick = () => { dicht('dongleScherm'); openEigen(false); };
+  fetch('/eigen').then(r => r.json()).then(d => { if (d.tester) $('dongleEigenBlok').style.display = 'none'; }).catch(() => {});
+  document.querySelectorAll('.taalKnop').forEach(k => {
+    if (k.dataset.taal === window.EASYDX_TAAL){ k.style.background = '#2b6cb0'; k.style.borderColor = '#2b6cb0'; k.setAttribute('aria-pressed', 'true'); }
+    k.onclick = () => { if (k.dataset.taal !== window.EASYDX_TAAL && window.zetTaal) window.zetTaal(k.dataset.taal); };
+  });
+  async function rotorLabels(nieuw){
+    const com = $('rotorSoort').value === 'gs232';
+    $('rotorAdresLab').textContent = com ? 'COM-poort' : 'adres';
+    $('rotorPoortLab').textContent = com ? 'baud' : 'poort';
+    if (nieuw){
+      $('rotorPoort').value = {pst:12000, rotctld:4533, gs232:9600}[$('rotorSoort').value] || '';
+      $('rotorAdres').value = com ? 'COM3' : '127.0.0.1';
+    }
+    if (com){
+      const lijst = await rotorPost('poorten') || [];
+      $('rotorComLijst').innerHTML = lijst.map(p => `<option value="${p.poort}">${p.naam.replace(/[<>"]/g, '')}</option>`).join('');
+      if (nieuw && lijst.length) $('rotorAdres').value = lijst[0].poort;
+    }
+  }
+  $('rotorSoort').onchange = () => rotorLabels(true);
+  $('rotorVerbind').onclick = async () => {
+    await rotorPost('instellen', {soort: $('rotorSoort').value, adres: $('rotorAdres').value, poort: parseInt($('rotorPoort').value) || null});
+    $('rotorMelding').textContent = 'Verbinden…';
+  };
+  const draaiNaar = az => { if (isFinite(az)) rotorPost('draai', {az}); };
+  $('rotorDraai').onclick = () => draaiNaar(parseFloat($('rotorAz').value.replace(',', '.')));
+  $('rotorAz').addEventListener('keydown', e => { if (e.key === 'Enter') $('rotorDraai').click(); });
+  $('rotorStop').onclick = () => rotorPost('stop');
+  $('rotorNaarZender').onclick = () => draaiNaar(zenderRichting());
+  $('rotorZoekSn').onclick = () => rotorPost('zoek', {wat:'sn'});
+  $('rotorZoekNul').onclick = () => rotorPost('zoek', {wat:'dbm'});
+  $('rotorIjk').onclick = () => { const zr = zenderRichting(); if (zr != null) rotorPost('ijk', {richting: zr, antenne: $('rotorAnt').value}); };
+  $('rotorOffsetZet').onclick = () => { const v = parseFloat($('rotorOffsetIn').value.replace(',', '.')); if (isFinite(v)) rotorPost('offset', {waarde: v}); };
+  $('rotorOffsetWis').onclick = () => rotorPost('offset', {waarde: 0});
+  $('dongleSluit').onclick = () => dicht('dongleScherm');
+  $('dongleKal').onclick = () => stuur('kalibreer');
+  $('dongleIq').onclick = () => stuur('iq_opname');
+  $('dongleKalWis').onclick = () => stuur('kalibreer_wis');
+  $('dongleHf').onchange = () => { if (st.dongle) stuur('hf_ingang', {sleutel: st.dongle.sleutel, aan: $('dongleHf').checked}); };
+  $('afstem').onclick = () => { if (st.afwijking !== null && st.afwijking !== undefined) stuur('fijn', {hz: st.afwijking}); };
+  $('aanuit').onclick = () => stuur('aan');
+  $('recKnop').onclick = () => stuur('rec');
+
+  // ---------- WATERVAL (rekent alleen zolang dit venster open is)
+  const wv = {open:false, na:0, f:0, span:0, timer:null, vloer:null};
+  const wvKleur = (() => {             // zwart → blauw → cyaan → geel → rood → wit
+    const p = [[0,0,0,0],[0.25,0,0,140],[0.45,0,150,220],[0.65,240,230,0],[0.85,230,40,0],[1,255,255,255]];
+    const t = new Uint8ClampedArray(256*3);
+    for (let i=0;i<256;i++){ const x=i/255; let k=0; while (k<p.length-2 && x>p[k+1][0]) k++;
+      const a=p[k], b=p[k+1], u=(x-a[0])/(b[0]-a[0]);
+      for (let c=0;c<3;c++) t[i*3+c] = a[c+1] + (b[c+1]-a[c+1])*u; }
+    return t; })();
+  const wvFtxt = (f, stap) => { const kHz = wv.f < 2e6, d = Math.max(0, Math.ceil(-Math.log10(stap / (kHz ? 1000 : 1e6)) - 1e-9));
+    return kHz ? (f/1000).toFixed(d) : (f/1e6).toFixed(d); };
+  function wvAs(){
+    const c = $('wvAs'), g = c.getContext('2d'), W = c.width, H = c.height;
+    g.clearRect(0,0,W,H); if (!wv.span) return;
+    const f0 = wv.f - wv.span/2;
+    const ruw = wv.span/8, e = Math.pow(10, Math.floor(Math.log10(ruw))), m = ruw/e;
+    const stap = (m < 1.5 ? 1 : m < 3.5 ? 2 : 5) * e;
+    g.font = '13px Bahnschrift, Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#bdbdbd'; g.strokeStyle = '#777';
+    for (let f = Math.ceil(f0/stap)*stap; f <= f0 + wv.span; f += stap){
+      const x = (f - f0) / wv.span * W;
+      g.beginPath(); g.moveTo(x, H-6); g.lineTo(x, H); g.stroke();
+      if (x > 24 && x < W - 24) g.fillText(wvFtxt(f, stap), x, H-9);
+    }
+    if (wv.f < 1.8e6 && wv.span <= 200000){        // MG: 9 kHz-raster als gele streepjes (LPAM naast het raster valt dan op)
+      g.strokeStyle = '#c9a400';
+      for (let f = Math.ceil(f0/9000)*9000; f <= f0 + wv.span; f += 9000){
+        const x = (f - f0) / wv.span * W; g.beginPath(); g.moveTo(x, H-3); g.lineTo(x, H); g.stroke(); }
+    }
+  }
+  function wvLaag(){
+    const c = $('wvLaag'), g = c.getContext('2d'), W = c.width, H = c.height;
+    g.clearRect(0,0,W,H); if (!wv.span || !st) return;
+    const f0 = wv.f - wv.span/2, X = f => (f - f0) / wv.span * W;
+    const bw = st.bw_nu || st.bw || 0, m = st.mode;
+    let a = st.f - bw/2, b = st.f + bw/2;
+    if (m === 'USB' || m === 'SAM-U') { a = st.f; b = st.f + (m === 'USB' ? bw : bw/2); }
+    if (m === 'LSB' || m === 'SAM-L') { a = st.f - (m === 'LSB' ? bw : bw/2); b = st.f; }
+    if (bw > 0){ g.fillStyle = 'rgba(200,200,200,0.13)'; g.fillRect(X(a), 0, Math.max(X(b)-X(a), 1), H); }
+    g.strokeStyle = 'rgba(255,60,60,0.85)'; g.setLineDash([5,4]); g.beginPath(); g.moveTo(X(st.f), 0); g.lineTo(X(st.f), H); g.stroke(); g.setLineDash([]);
+  }
+  function wvRegels(regels){
+    const c = $('wvDoek'), g = c.getContext('2d'), W = c.width, H = c.height, n = regels.length;
+    if (!n) return;
+    const k = Math.min(n, H);
+    g.drawImage(c, 0, 0, W, H - k, 0, k, W, H - k);          // oude regels naar beneden
+    const img = g.createImageData(W, k);
+    for (let r = 0; r < k; r++){
+      const bin = atob(regels[n - 1 - r][1]);                 // nieuwste bovenaan
+      // ruisvloer = 20%-waarde van de regel (op FM staat de band vol zenders, de mediaan ligt dan te hoog), rustig bijhouden; 50 dB bereik
+      const v = new Array(bin.length); for (let i=0;i<bin.length;i++) v[i] = bin.charCodeAt(i);
+      const p20 = v.slice().sort((p,q)=>p-q)[Math.floor(v.length * 0.2)];
+      wv.vloer = wv.vloer === null ? p20 : wv.vloer + 0.05*(p20 - wv.vloer);
+      const lo = wv.vloer - 4, bereik = 67;                   // 67 stappen van 0,75 dB = 50 dB
+      for (let x = 0; x < W; x++){
+        const t = Math.max(0, Math.min(255, Math.round((v[Math.floor(x * v.length / W)] - lo) / bereik * 255)));
+        const o = (r * W + x) * 4;
+        img.data[o] = wvKleur[t*3]; img.data[o+1] = wvKleur[t*3+1]; img.data[o+2] = wvKleur[t*3+2]; img.data[o+3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  async function wvHaal(zoom){
+    if (!wv.open) return;
+    clearTimeout(wv.timer);
+    try {
+      const r = await fetch('/waterval?na=' + wv.na + (zoom ? '&zoom=' + zoom : ''));
+      const d = await r.json();
+      if (d.span !== wv.span || !wv.f){                  // andere breedte: opnieuw beginnen
+        wv.f = d.f; wv.span = d.span; wv.vloer = null;
+        const c = $('wvDoek'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
+        wvAs();
+      } else if (d.f !== wv.f){                          // beeld schuift mee (afgestemd tot bij de rand): oude regels opzij
+        const c = $('wvDoek'), g = c.getContext('2d'), W = c.width, H = c.height;
+        const dx = Math.round((wv.f - d.f) / wv.span * W);
+        if (Math.abs(dx) >= W) g.clearRect(0, 0, W, H);
+        else { g.drawImage(c, 0, 0, W, H, dx, 0, W, H); if (dx > 0) g.clearRect(0, 0, dx, H); else g.clearRect(W + dx, 0, -dx, H); }
+        wv.f = d.f; wvAs();
+      }
+      if (d.regels.length){ wv.na = d.regels[d.regels.length-1][0]; wvRegels(d.regels); }
+      $('wvInfo').textContent = wv.span ? `${fTxt(wv.f - wv.span/2)} – ${fTxt(wv.f + wv.span/2)} · ${wv.span >= 1e6 ? (wv.span/1e6)+' MHz' : (wv.span/1000)+' kHz'} breed${d.auto ? ' (auto)' : ''}` : (st && st.mode === 'DAB' ? 'niet in DAB' : 'wachten…');
+      wvLaag();
+    } catch(e){}
+    if (wv.open) wv.timer = setTimeout(() => wvHaal(), 120);
+  }
+  // ---------- MODULATIESCOOP
+  let scoopOpen = false;
+  function scoopZet(aan){
+    scoopOpen = aan; $('scoopScherm').style.display = aan ? 'flex' : 'none';
+    stuur('scoop', {aan});
+    if (aan && !(st && st.ammod)) $('scoopInfo').textContent = 'alleen in AM en SAM';
+  }
+  $('scoopKnop').addEventListener('click', e => { e.stopPropagation(); scoopZet(true); });
+  $('scoopSluit').onclick = () => scoopZet(false);
+  function tekenScoop(a){
+    $('scoopInfo').textContent = !a.bruikbaar ? 'te zwak: S/N onder 10 dB, je ziet vooral ruis'
+      : `neg ${a.neg}% · pos ${a.pos}%` + (a.betrouwbaar ? '' : ' · zwak signaal: ruis telt mee');
+    $('scoopInfo').style.color = a.bruikbaar ? '#7fd17f' : '#ffb347';
+    const groen = 'rgba(127,209,127,.7)', rood = a.bruikbaar ? '#ff5a4f' : '#555', grn = a.bruikbaar ? '#7fd17f' : '#555';
+    // balken 0-140%
+    const kb = $('scoopBalk').getContext('2d'), W = 760;
+    kb.clearRect(0, 0, W, 58); kb.font = '13px Bahnschrift, sans-serif';
+    [['NEG', a.neg, 4], ['POS', a.pos, 32]].forEach(([n, v, y]) => {
+      kb.fillStyle = '#bdbdbd'; kb.fillText(n, 0, y + 15);
+      const x0 = 44, bw = W - 44 - 70, x100 = x0 + bw * 100 / 140;
+      kb.fillStyle = '#262626'; kb.fillRect(x0, y, bw, 20);
+      kb.fillStyle = grn; kb.fillRect(x0, y, Math.min(v, 100) / 140 * bw, 20);
+      if (v > 100){ kb.fillStyle = rood; kb.fillRect(x100, y, (Math.min(v, 140) - 100) / 140 * bw, 20); }
+      kb.fillStyle = '#ddd'; kb.fillRect(x100, y - 2, 2, 24);
+      kb.fillStyle = '#bdbdbd'; kb.fillText(a.bruikbaar ? v + '%' : '–', x0 + bw + 10, y + 15);
+    });
+    const sc = a.scoop; if (!sc) return;
+    // omhullende: ±env rond het midden, schaal: 1 = draaggolf
+    const kt = $('scoopTijd').getContext('2d'), w = 460, h = 260, m = h / 2, s1 = h / 2 / 2.4;
+    kt.clearRect(0, 0, w, h);
+    kt.strokeStyle = groen; kt.setLineDash([4, 4]); kt.lineWidth = 1;
+    [m, m - 2 * s1, m + 2 * s1].forEach(y => { kt.beginPath(); kt.moveTo(0, y); kt.lineTo(w, y); kt.stroke(); });
+    kt.setLineDash([]);
+    kt.fillStyle = a.bruikbaar ? 'rgba(80,170,255,.35)' : 'rgba(120,120,120,.25)'; kt.strokeStyle = a.bruikbaar ? '#9cc3f0' : '#666'; kt.beginPath();
+    const n = sc.env.length;
+    sc.env.forEach((v, i) => { const x = i / (n - 1) * w; i ? kt.lineTo(x, m - v * s1) : kt.moveTo(x, m - v * s1); });
+    for (let i = n - 1; i >= 0; i--) kt.lineTo(i / (n - 1) * w, m + sc.env[i] * s1);
+    kt.closePath(); kt.fill(); kt.stroke();
+    // trapezium: x = signaal met teken (0 = 100% neg, 1 = draaggolf, 2 = 100% pos), y = ±omhullende
+    const kz = $('scoopTrap').getContext('2d'), tw = 300, X = v => 20 + (v + 0.2) / 2.6 * (tw - 40);
+    kz.clearRect(0, 0, tw, h);
+    kz.strokeStyle = groen; kz.setLineDash([4, 4]);
+    [0, 2].forEach(v => { kz.beginPath(); kz.moveTo(X(v), 0); kz.lineTo(X(v), h); kz.stroke(); });
+    kz.beginPath(); kz.moveTo(0, m); kz.lineTo(tw, m); kz.stroke(); kz.setLineDash([]);
+    kz.fillStyle = a.bruikbaar ? '#ffffff' : '#666';
+    for (let i = 0; i < n; i++){
+      const x = X(sc.re[i]), y = sc.env[i] * s1;
+      kz.fillRect(x, m - y, 1.5, 1.5); kz.fillRect(x, m + y, 1.5, 1.5);
+    }
+  }
+
+  function wvOpen(aan){
+    wv.open = aan; $('wvScherm').style.display = aan ? 'flex' : 'none';
+    $('wvKnop').setAttribute('aria-pressed', aan ? 'true' : 'false');
+    $('wvLed').style.cssText = aan ? 'background:#7fd17f;box-shadow:0 0 6px #7fd17f' : '';
+    if (aan){ wv.na = 0; wv.f = 0; wv.span = 0; wvHaal(); } else clearTimeout(wv.timer);
+  }
+  $('wvKnop').onclick = () => wvOpen(!wv.open);
+  $('wvSluit').onclick = () => wvOpen(false);
+  $('wvSmal').onclick = () => wvHaal('-1');
+  $('wvBreed').onclick = () => wvHaal('1');
+  $('wvAuto').onclick = () => wvHaal('auto');
+  $('wvDoek').addEventListener('click', e => {
+    if (!wv.span || !st) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    let f = wv.f - wv.span/2 + (e.clientX - r.left) / r.width * wv.span;
+    if (f < 30e6) f = Math.round(f / 100) * 100;                 // KG/MG: op 100 Hz (daarna eventueel de afstemindicator)
+    else f = Math.round(f / Math.max(st.stap, 1000)) * Math.max(st.stap, 1000);
+    stuur('zet_f', {f: Math.round(f)});
+  });
+
+  // toetsenbord
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    if (kies.style.display !== 'none' && kies.contains(e.target)) return;   // kiesvenster heeft eigen pijltjes
+    const openOverlay = ['logScherm','scanScherm','memScherm','dabScherm','dabLogScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm'].find(id => $(id).style.display === 'flex');
+    if (openOverlay){ if (e.key === 'Escape') $(openOverlay).style.display = 'none'; return; }
+    if (e.key === 'Escape' && wv.open){ wvOpen(false); return; }
+    if (e.key === 'ArrowRight'){ tune(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft'){ tune(-1); e.preventDefault(); }
+    else if (e.key === 'ArrowUp'){ stuur('vol',{dir:1}); e.preventDefault(); }
+    else if (e.key === 'ArrowDown'){ stuur('vol',{dir:-1}); e.preventDefault(); }
+    else if (e.key === 'PageUp'){ stuur('band',{dir:1}); }
+    else if (e.key === 'PageDown'){ stuur('band',{dir:-1}); }
+    else if (/^[0-9]$/.test(e.key)){ e.preventDefault(); invoer(e.key); }
+    else if (!e.ctrlKey && !e.altKey && !e.metaKey){
+      const toets = e.key.toLowerCase(), cmd = {b: 'band', m: 'mode', f: 'bw', s: 'stap'}[toets];
+      if (cmd){ e.preventDefault(); openKies(cmd, document.querySelector(`.knob[data-cmd="${cmd}"]`)); }
+      else if (toets === 'i'){ e.preventDefault(); srZeg(srAlles()); }
+      else if (toets === 'r'){ e.preventDefault(); srZeg(srRds() || 'Geen RDS'); }
+      else if (toets === 'g'){ e.preventDefault(); srZeg(srSignaal()); }
+    }
+  });
+
+  // frequentie intypen: kHz, of MHz als het getal onder de 500 is (86.3 = 86,3 MHz)
+  function invoer(start){
+    if ($('freqInvoer')) return;
+    const i = document.createElement('input');
+    i.id = 'freqInvoer'; i.inputMode = 'decimal'; i.setAttribute('aria-label','Frequentie in kHz of MHz');
+    i.placeholder = 'kHz / MHz'; i.value = start || '';
+    const vak = $('freqVak'); vak.style.display='none'; vak.parentNode.insertBefore(i, vak);
+    i.focus();
+    let gedaan = false;
+    const klaar = ok => { if (gedaan) return; gedaan = true; if (ok){ const k = parseFloat(i.value.replace(',','.')); if (k>0) stuur('zet_f', {f: Math.round(k < 500 ? k*1e6 : k*1000)}); }
+      i.remove(); vak.style.display='flex'; };
+    i.addEventListener('keydown', e => { if (e.key==='Enter') klaar(true); if (e.key==='Escape') klaar(false); });
+    i.addEventListener('blur', () => klaar(false));
+  }
+  $('freqVak').onclick = () => invoer('');
+})();
+
+// ---- vensters verslepen (bijv. DX-venster opzij schuiven om het display te zien) ----
+(() => {
+  const lees = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } };
+  const bewaar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+  // Klok op het display (datum + tijd, ook zichtbaar in VID-opnames); klik = eigen tijd / UTC
+  let klokUtc = !!lees('klokUtc');
+  function klok(){
+    const n = new Date(), t = v => String(v).padStart(2, '0');
+    const [d, m, j, u, mi, se] = klokUtc
+      ? [n.getUTCDate(), n.getUTCMonth()+1, n.getUTCFullYear(), n.getUTCHours(), n.getUTCMinutes(), n.getUTCSeconds()]
+      : [n.getDate(), n.getMonth()+1, n.getFullYear(), n.getHours(), n.getMinutes(), n.getSeconds()];
+    document.getElementById('dKlok').textContent = `${t(d)}-${t(m)}-${j} ${t(u)}:${t(mi)}:${t(se)}${klokUtc ? ' UTC' : ''}`;
+  }
+  document.getElementById('dKlok').addEventListener('click', () => { klokUtc = !klokUtc; bewaar('klokUtc', klokUtc); klok(); });
+  klok(); setInterval(klok, 1000);
+  document.querySelectorAll('.venster2, #logVenster').forEach(v => {
+    const kop = v.firstElementChild;
+    if (!kop) return;
+    const sleutel = 'venster_' + (v.parentElement.id || v.id);
+    let pos = lees(sleutel) || {x:0, y:0};
+    const zet = () => { v.style.transform = (pos.x || pos.y) ? `translate(${pos.x}px,${pos.y}px)` : ''; };
+    zet();
+    kop.style.cursor = 'move';
+    kop.title = kop.title || 'Venster verslepen: hier vasthouden en schuiven · dubbelklik = terug naar het midden';
+    let start = null;
+    kop.addEventListener('mousedown', e => {
+      if (e.button !== 0 || e.target.closest('button,input,select,textarea,a,label')) return;
+      start = {mx: e.clientX, my: e.clientY, x: pos.x, y: pos.y, bewogen: false};
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', e => {
+      if (!start) return;
+      let x = start.x + e.clientX - start.mx, y = start.y + e.clientY - start.my;
+      if (Math.abs(x - start.x) + Math.abs(y - start.y) > 3) start.bewogen = true;
+      // de kop moet altijd in beeld blijven, zodat je hem terug kunt pakken
+      const r = v.getBoundingClientRect(), bx = r.left - pos.x, by = r.top - pos.y;
+      x = Math.min(Math.max(x, -bx - r.width + 120), window.innerWidth - bx - 120);
+      y = Math.min(Math.max(y, -by), window.innerHeight - by - 50);
+      pos = {x: Math.round(x), y: Math.round(y)}; zet();
+    });
+    window.addEventListener('mouseup', () => {
+      if (!start) return;
+      if (start.bewogen){
+        bewaar(sleutel, pos);
+        // loslaten buiten het venster mag het venster niet sluiten
+        const blok = ev => { ev.stopPropagation(); ev.preventDefault(); };
+        window.addEventListener('click', blok, {capture: true, once: true});
+        setTimeout(() => window.removeEventListener('click', blok, {capture: true}), 50);
+      }
+      start = null;
+    });
+    kop.addEventListener('dblclick', e => {
+      if (e.target.closest('button,input,select,textarea,a,label')) return;
+      pos = {x:0, y:0}; zet(); bewaar(sleutel, pos);
+    });
+  });
+})();
+</script>
+</body>
+</html>

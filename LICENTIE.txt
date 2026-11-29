@@ -1,0 +1,24 @@
+EasyDX – licentie en voorwaarden
+================================
+
+EasyDX
+------
+EasyDX is gemaakt door DX Luisterpost, samen met Claude (AI).
+Het programma wordt gratis verspreid. Het is een hobbyproject: zonder enige
+garantie, gebruik op eigen risico.
+
+Open-source-onderdelen
+----------------------
+In het programma zitten onderdelen van anderen, onder hun eigen licentie:
+
+ - rtlsdr.dll (librtlsdr, RTL-SDR Blog-versie) – GNU GPL versie 2.
+   Bron: https://github.com/rtlsdrblog/rtl-sdr-blog
+ - dabkern.dll: bevat de AAC-decoder faad2 – GNU GPL versie 2.
+   De broncode van dabkern staat in de map driver\dabkern_bron.
+ - Tabellen uit de DAB-norm, deels naar het voorbeeld van welle.io – GNU GPL versie 2.
+ - Python-bibliotheken: numpy, scipy (BSD), aiohttp (Apache 2.0),
+   sounddevice (MIT), imageio-ffmpeg (BSD; ffmpeg zelf LGPL/GPL).
+ - Plaatsen opzoeken in het DX-logboek: gegevens © OpenStreetMap-bijdragers (ODbL),
+   via Nominatim (https://nominatim.openstreetmap.org). Alleen de plaatsnaam wordt verstuurd.
+
+De volledige tekst van de GNU GPL versie 2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

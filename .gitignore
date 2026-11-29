@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+EasyDX_Windows.zip
+# eigen gegevens van de gebruiker / user data
+instellingen.json
+geheugens.json
+rotor.json
+tropo_verwachting.json
+eigen_post.json
+zenderdb_qth.txt
+fmdx_db.json*
+taal.txt
+tester_cfg.py
+logboek/
+dablog/
+dxlog/
+opnames/
+video/
+# driver van de dongle: zelf downloaden (zie driver/LEESMIJ.txt)
+driver/rtlsdr.dll
+driver/msvcr100.dll
+driver/pthread*.dll
+driver/libdabkern.so

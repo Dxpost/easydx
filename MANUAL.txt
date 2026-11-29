@@ -1,0 +1,168 @@
+EasyDX – manual
+
+EasyDX is a receiver program for Windows 10 and 11, for an RTL-SDR dongle.
+It looks like a real receiver with a front panel, and is made to be
+simple: tune, listen, log.
+
+Made by DX Luisterpost (a Dutch listening post), together with Claude (AI).
+Free, hobby project, no warranty. See LICENSE.txt.
+
+Language: EasyDX starts in English on an English Windows. You can switch
+between English and Dutch at any time: click the SOURCE line on the display
+(DONGLE window) and choose EN or NL.
+
+
+WHAT DO YOU NEED?
+
+- A PC or laptop with Windows 10 or 11.
+- An RTL-SDR dongle. The RTL-SDR Blog V4 (or V4L) works best:
+  it receives from medium wave up to 1.7 GHz with one connector.
+  Other RTL-SDR sticks also work, but without medium and short wave,
+  unless it is a box with a separate HF input (see ANTENNAS).
+- An antenna that suits the band you listen to.
+- You can also try it without a dongle: see step 3.
+
+
+STEP 1. UNZIP
+
+Right-click EasyDX_Windows.zip and choose Extract All.
+Choose for example C:\ as the destination. You then get the folder C:\EasyDX.
+Keep all files and the _internal folder together.
+
+
+STEP 2. DONGLE DRIVER (once)
+
+Have you used the dongle before with SDR#, SDR++ or SDR Console?
+Then this has usually been done already. Go to step 3.
+
+ - Download Zadig: https://zadig.akeo.ie
+ - Plug the dongle into a USB port and start Zadig.
+ - Menu Options: tick List All Devices.
+ - Choose Bulk-In, Interface (Interface 0) in the list (sometimes RTL2838UHIDIR).
+ - Choose WinUSB on the right and click Replace Driver (or Install Driver).
+ - Wait until it is finished. Unplug the dongle and plug it in again.
+
+NEVER choose your keyboard, mouse or any other device in Zadig.
+
+
+STEP 3. START
+
+With a dongle: double-click EasyDX.exe.
+Without a dongle: double-click Demo_without_dongle.bat. You then get simulated
+stations, for example on 1008 kHz (medium wave) and 100.7 MHz (FM with RDS).
+
+A black window opens. Leave it open: it stays mostly empty and that is
+normal. Then the front panel opens in your browser.
+To quit: close the black window.
+
+The first time, Windows may warn: "Windows protected your PC".
+Click More info and then Run anyway. This is because the program is new
+and not "signed".
+
+
+STEP 4. MY LISTENING POST (at the first start)
+
+At the first start the window MY LISTENING POST opens:
+ - Name on the panel: for example DX LISTENING POST and your town.
+ - Home town: type your town and click SEARCH. Choose the right one from the
+   list and click SAVE.
+Only the town is used (rounded to about 1 km), never your address.
+EasyDX uses it to calculate the distance and bearing to stations.
+No internet? Then type coordinates, for example 51.50, -0.12.
+To change it later: click the SOURCE line on the display (DONGLE window) and
+then MY LISTENING POST.
+
+
+ANTENNAS
+
+- RTL-SDR Blog V4 or V4L: one connector for everything. Below 28.8 MHz the V4
+  uses a built-in upconverter; EasyDX takes care of that itself.
+- Box with two connectors (often "HF" and "UV", or "100 kHz – 30 MHz"):
+  click the SOURCE line (DONGLE window) and tick
+  "This dongle has two antenna connectors". Medium wave and short wave
+  then go through the HF input (direct sampling).
+- Normal stick with one connector: box unticked. Everything from 24 MHz
+  then works (CB, FM, 3.5 m, DAB+, 2 m, 70 cm etc.).
+
+
+OPERATION IN SHORT
+
+- TUNE: tune with the mouse wheel, by dragging or with the buttons ◀ ▶
+  (hold = keep going). The left and right arrow keys also work.
+- Type a frequency: type digits and Enter. Below 500 = MHz (100.7 = 100.7 MHz),
+  above that kHz (1008 = 1008 kHz).
+- BAND, MODE, FILTER and STEP: click the knob for a list of all choices,
+  or turn it with the mouse wheel.
+- VOL: volume (the up and down arrow keys also work).
+- NB, NR, NOTCH: noise filters. Look at the S/N: higher is better.
+- SCAN: finds stations in the band; SCANNER steps channel by channel and stops on
+  a signal. SENSITIVE also finds weak stations.
+- WATERFALL: picture of the band; click in it to tune.
+- MEM: memories. DX: your DX log. LOG: noise log.
+- REC: record audio. VID: video of the panel with audio (for WhatsApp).
+- Click the strength next to S/N: dBm, dBµV or S-units.
+- On FM: RDS (station name, radio text) and the transmitter site with distance
+  and bearing.
+
+Keeping the mouse on a button or line for a moment often gives extra help.
+
+Note: numbers on the panel use a decimal comma (100,7 MHz), as is usual in
+the Netherlands. You may type a point or a comma.
+
+
+FOR BLIND AND VISUALLY IMPAIRED USERS (NVDA)
+
+EasyDX works with the NVDA screen reader. Start NVDA before EasyDX.
+At the top of the page there is a list that NVDA reads with arrow down:
+frequency, band, mode, signal, RDS and transmitter site.
+Shortcuts (NVDA plus space for focus mode): B band, M mode, F filter,
+S step, I read everything, R RDS, G signal. Left and right arrow: tune.
+
+
+FREQUENTLY ASKED QUESTIONS
+
+The display says "Driver missing".
+  Do step 2 (Zadig). Then close the black window and start again.
+
+It says "Dongle busy" or "No access".
+  Close other SDR programs (SDR#, SDR++, SDR Console) and start again.
+
+It says "other USB port".
+  Unplug the dongle, plug it into another USB port, and start EasyDX again.
+
+It says "rtlsdr.dll not found".
+  You are starting EasyDX from a wrong or incomplete folder. Unzip the zip
+  again completely and start EasyDX.exe from that folder.
+
+I hear nothing.
+  Check that VOL is above 0 and that Windows sound is on.
+  On FM: is the mode WFM? On medium wave: AM or SAM.
+
+Medium wave is very weak.
+  With a normal stick medium wave does not work. With a box with an HF input:
+  tick the box in the DONGLE window (see ANTENNAS). A V4 works straight away.
+
+Stations are a few kHz off the correct frequency.
+  The crystal of your dongle is off. Click the SOURCE line, tune to a
+  strong FM station on its correct frequency and click
+  CALIBRATE ON THIS STATION. This is remembered.
+
+Updating to a new version?
+  Close the black window. Unzip the new zip to the SAME place
+  (e.g. C:\) and choose "replace". Your settings, memories and logs
+  are kept.
+
+Does anything go to the internet?
+  Everything runs on your own PC. The internet is only used for:
+  the list of FM transmitter sites around your town (maps.fmdx.org, once a
+  week), looking up place names (OpenStreetMap) and the tropo forecast
+  (Open-Meteo). Only your town, to about 1 km, is sent, never your address.
+
+Something goes wrong.
+  Everything that appears in the black window is also saved in the folder
+  logboek (file zwartvenster_ with the date). Send it along when you ask for
+  help. The version number is shown small on the panel, to the right of the logo.
+
+
+Happy listening!
+73, DX Luisterpost

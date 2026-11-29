@@ -1,0 +1,164 @@
+EasyDX – handleiding
+
+EasyDX is een ontvangstprogramma voor Windows 10 en 11, voor een RTL-SDR-dongle.
+Het ziet eruit als een echte ontvanger met een frontpaneel, en is gemaakt om
+eenvoudig te zijn: draaien, luisteren, loggen.
+
+Gemaakt door DX Luisterpost, samen met Claude (AI).
+Gratis, hobbyproject, zonder garantie. Zie LICENTIE.txt.
+
+Taal: EasyDX start in het Nederlands op een Nederlandse Windows, anders in het
+Engels. Wisselen kan altijd: klik op de regel BRON op het display (venster
+DONGLE) en kies NL of EN. (English manual: see MANUAL.txt)
+
+
+WAT HEB JE NODIG?
+
+- Een pc of laptop met Windows 10 of 11.
+- Een RTL-SDR-dongle. Het best werkt de RTL-SDR Blog V4 (of V4L):
+  die ontvangt van middengolf tot 1,7 GHz met één aansluiting.
+  Een ander RTL-SDR-stickje werkt ook, maar zonder middengolf en kortegolf,
+  tenzij het een kastje met een aparte HF-ingang is (zie ANTENNES).
+- Een antenne die past bij de band waar je naar luistert.
+- Zonder dongle uitproberen kan ook: zie stap 3.
+
+
+STAP 1. UITPAKKEN
+
+Klik met de rechtermuisknop op EasyDX_Windows.zip en kies Alles uitpakken.
+Kies als doel bijvoorbeeld C:\ . Je krijgt dan de map C:\EasyDX.
+Laat alle bestanden en de map _internal bij elkaar staan.
+
+
+STAP 2. DONGLE-DRIVER (eenmalig)
+
+Heb je de dongle al eens gebruikt met SDR#, SDR++ of SDR Console?
+Dan is dit meestal al gedaan. Ga dan naar stap 3.
+
+ - Download Zadig: https://zadig.akeo.ie
+ - Steek de dongle in de USB-poort en start Zadig.
+ - Menu Options: vink List All Devices aan.
+ - Kies in de lijst Bulk-In, Interface (Interface 0) (soms RTL2838UHIDIR).
+ - Kies rechts WinUSB en klik op Replace Driver (of Install Driver).
+ - Wacht tot het klaar is. Haal de dongle eruit en steek hem er weer in.
+
+Kies in Zadig NOOIT je toetsenbord, muis of een ander apparaat.
+
+
+STAP 3. STARTEN
+
+Met dongle: dubbelklik op EasyDX.exe.
+Zonder dongle: dubbelklik op Demo_zonder_dongle.bat. Je krijgt dan nagemaakte
+zenders, bijvoorbeeld op 1008 kHz (middengolf) en 100,7 MHz (FM met RDS).
+
+Er opent een zwart venster. Laat dat open: het blijft grotendeels leeg en dat
+is normaal. Daarna opent het frontpaneel in je browser.
+Afsluiten: sluit het zwarte venster.
+
+Windows kan de eerste keer waarschuwen: "Windows heeft uw pc beschermd".
+Klik dan op Meer informatie en daarna op Toch uitvoeren. Dat komt doordat het
+programma nieuw is en niet "ondertekend".
+
+
+STAP 4. EIGEN LUISTERPOST (bij de eerste start)
+
+Bij de eerste start opent het venster EIGEN LUISTERPOST:
+ - Naam op het paneel: bijvoorbeeld DX LUISTERPOST en je woonplaats.
+ - Woonplaats: typ je plaats en klik op ZOEK. Kies de juiste uit de lijst en
+   klik op OPSLAAN.
+Alleen de plaats wordt gebruikt (afgerond op ongeveer 1 km), nooit je adres.
+EasyDX rekent daarmee de afstand en richting naar zenders uit.
+Geen internet? Typ dan coördinaten, bijvoorbeeld 52.37, 4.90.
+Later wijzigen: klik op de regel BRON op het display (venster DONGLE) en
+dan op EIGEN LUISTERPOST.
+
+
+ANTENNES
+
+- RTL-SDR Blog V4 of V4L: één aansluiting voor alles. Onder 28,8 MHz gebruikt de
+  V4 een ingebouwde ombouw; dat regelt EasyDX zelf.
+- Kastje met twee aansluitingen (vaak "HF" en "UV", of "100 kHz – 30 MHz"):
+  klik op de regel BRON (venster DONGLE) en vink aan
+  "Deze dongle heeft twee antenne-aansluitingen". Middengolf en kortegolf
+  gaan dan via de HF-ingang (direct sampling).
+- Gewoon stickje met één aansluiting: vinkje uit. Dan werkt alles vanaf 24 MHz
+  (CB, FM, 3,5 m, DAB+, 2 m, 70 cm enz.).
+
+
+BEDIENING IN HET KORT
+
+- TUNE: afstemmen met het muiswiel, slepen of de knoppen ◀ ▶
+  (ingedrukt houden = doorlopen). Pijltjestoets links en rechts kan ook.
+- Frequentie intypen: typ cijfers en Enter. Onder 500 = MHz (100.7 = 100,7 MHz),
+  daarboven kHz (1008 = 1008 kHz).
+- BAND, MODE, FILTER en STAP: klik op de knop voor een lijst met alle keuzes,
+  of draai met het muiswiel.
+- VOL: volume (pijltjestoets omhoog en omlaag kan ook).
+- NB, NR, NOTCH: ruisfilters. Kijk naar de S/N: hoger is beter.
+- SCAN: zoekt zenders in de band; SCANNER loopt kanaal voor kanaal en stopt op
+  een signaal. GEVOELIG vindt ook zwakke zenders.
+- WATERVAL: beeld van de band; klik erin om af te stemmen.
+- MEM: geheugens. DX: je DX-logboek. LOG: storingslogboek.
+- REC: geluid opnemen. VID: video van het paneel met geluid (voor WhatsApp).
+- Klik op de sterkte naast S/N: dBm, dBµV of S-punten.
+- Op FM: RDS (zendernaam, radiotekst) en de zendmast met afstand en richting.
+
+Met de muis even op een knop of regel blijven staan geeft vaak extra uitleg.
+
+
+VOOR BLINDEN EN SLECHTZIENDEN (NVDA)
+
+EasyDX werkt met de schermlezer NVDA. Start NVDA vóór EasyDX.
+Bovenaan de pagina staat een lijst die NVDA met pijl omlaag voorleest:
+frequentie, band, mode, signaal, RDS en zendmast.
+Sneltoetsen (NVDA plus spatie voor de focusmodus): B band, M mode, F filter,
+S stap, I alles voorlezen, R RDS, G signaal. Pijl links en rechts: afstemmen.
+
+
+VEELGESTELDE VRAGEN
+
+Op het display staat "Driver ontbreekt".
+  Doe stap 2 (Zadig). Sluit daarna het zwarte venster en start opnieuw.
+
+Er staat "Dongle bezet" of "Geen toegang".
+  Sluit andere SDR-programma's (SDR#, SDR++, SDR Console) en start opnieuw.
+
+Er staat "Andere USB-poort".
+  Dongle eruit, in een andere USB-poort, en EasyDX opnieuw starten.
+
+Er staat "rtlsdr.dll niet gevonden".
+  Je start EasyDX uit een verkeerde of onvolledige map. Pak de zip opnieuw
+  helemaal uit en start EasyDX.exe uit die map.
+
+Ik hoor niets.
+  Kijk of VOL hoger dan 0 staat en of het geluid van Windows aan staat.
+  Op FM: staat de mode op WFM? Op middengolf: AM of SAM.
+
+Middengolf is heel zwak.
+  Met een gewoon stickje werkt middengolf niet. Met een kastje met HF-ingang:
+  vinkje aan in het venster DONGLE (zie ANTENNES). Een V4 werkt direct.
+
+Zenders staan een paar kHz naast de juiste frequentie.
+  Het kristal van je dongle wijkt af. Klik op de regel BRON, stem af op een
+  sterke FM-zender op zijn juiste frequentie en klik op
+  KALIBREREN OP DEZE ZENDER. Dat wordt onthouden.
+
+Bijwerken naar een nieuwe versie?
+  Sluit het zwarte venster. Pak de nieuwe zip uit naar DEZELFDE plek
+  (bijv. C:\) en kies "vervangen". Je instellingen, geheugens en logboeken
+  blijven bewaard.
+
+Gaat er iets naar internet?
+  Alles draait op je eigen pc. Internet wordt alleen gebruikt voor:
+  de lijst met FM-zendmasten rond je plaats (maps.fmdx.org, eens per week),
+  het opzoeken van plaatsnamen (OpenStreetMap) en de tropo-verwachting
+  (Open-Meteo). Daarbij gaat alleen je plaats op ongeveer 1 km mee, nooit je adres.
+
+Er gaat iets mis.
+  Alles wat in het zwarte venster komt, wordt ook bewaard in de map logboek
+  (bestand zwartvenster_ met de datum). Stuur dat mee als je hulp vraagt.
+  Het versienummer staat klein op het paneel, rechts naast het logo.
+
+
+Veel luisterplezier!
+73, DX Luisterpost

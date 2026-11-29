@@ -1,0 +1,515 @@
+"""Rotorbesturing voor EasyDX.
+
+Drie manieren om een rotor aan te sturen (keuze in het venster ROTOR, bewaard in rotor.json):
+  - "pst"     : PstRotator via UDP (in PstRotator: Setup → UDP Control aan). Opdrachten naar poort 12000,
+                antwoorden (stand) komen terug op poort 12001.
+  - "rotctld" : Hamlib rotctld via TCP (standaard poort 4533) – ook PstRotator kan zo'n server zijn
+                ("Rotctrol Hamlib Server"), net als rotctld zelf met vrijwel elke rotorinterface.
+  - "gs232"   : rechtstreeks via een COM-poort met het Yaesu GS-232-protocol (bijv. ERC-M, ERC-DUO, ARS-USB,
+                K3NG-Arduino, Yaesu GS-232A/B). "adres" = COM-poort (COM3), "poort" = baudrate (meestal 9600).
+                Opvragen "C" → "+0235" of "AZ=235", draaien "M235", stoppen "S".
+  - "demo"    : nagebootste rotor (draait 6°/s, aanslag op noord) om zonder rotor te proberen.
+
+Functies: DRAAI naar een richting, STOP, en ZOEKEN: de antenne één keer rond (eerst naar het dichtstbijzijnde
+uiteinde, dan in één keer naar het andere; stopt zodra alle richtingen gemeten zijn), onderweg
+S/N (of signaalsterkte) per richting meten, daarna naar de beste richting (hoogste S/N) of – voor een
+stoorzender – naar de richting met het zwakste signaal (nulpunt).
+
+NOORD IJKEN: staat de rotor niet precies op het noorden uitgericht, dan rekent EasyDX een vaste correctie
+("offset") uit met een zender waarvan de richting bekend is. Bij een loop ligt het (scherpe) nulpunt dwars
+op de zender (±90°), bij een richtantenne wijst het maximum naar de zender. Intern werkt de rotordraad met de
+ruwe stand van de rotor; alleen naar het paneel toe (en bij draaien vanaf het paneel) telt de offset mee.
+"""
+import json
+import os
+import re
+import socket
+import threading
+import time
+
+STANDAARD = {"soort": "uit", "adres": "127.0.0.1", "poort": 12000, "offset": 0.0, "antenne": "loop"}
+POORT_STANDAARD = {"pst": 12000, "rotctld": 4533, "gs232": 9600, "demo": 0, "uit": 0}
+ADRES_STANDAARD = {"pst": "127.0.0.1", "rotctld": "127.0.0.1", "gs232": "COM3"}
+SOORTEN = ("uit", "pst", "rotctld", "gs232", "demo")
+BIN = 5            # graden per meetvakje bij het zoeken
+STAP_ZOEK = 60     # zoeken in stappen van 60° (6 stappen = hele slag)
+
+
+def hoek(a):
+    return a % 360.0
+
+
+def verschil(a, b):
+    """Kortste hoekverschil a-b in graden (-180..180)."""
+    return (a - b + 180.0) % 360.0 - 180.0
+
+
+# ---------------------------------------------------------------- verbindingen
+class DemoRotor:
+    """Nagebootste rotor: 6°/s (zoals een G-400: ±1 minuut per slag), bereik 0–360 met aanslag op noord."""
+    naam = "demo-rotor"
+
+    def __init__(self, cfg):
+        self.az, self.doel, self.t = 180.0, None, time.time()
+
+    def stap(self):
+        nu = time.time(); dt, self.t = nu - self.t, nu
+        if self.doel is not None:
+            d = self.doel - self.az                        # bereik 0..360, dus niet "rond" de aanslag
+            v = 6.0 * dt
+            if abs(d) <= v:
+                self.az, self.doel = self.doel, None
+            else:
+                self.az += v if d > 0 else -v
+
+    def lees(self):
+        self.stap()
+        return self.az
+
+    def draai(self, az):
+        self.stap(); self.doel = max(0.0, min(360.0, az))
+
+    def stop(self):
+        self.stap(); self.doel = None
+
+    def sluit(self):
+        pass
+
+
+class PstUdp:
+    """PstRotator via UDP: <PST><AZIMUTH>235</AZIMUTH></PST>; stand opvragen met <PST>AZ?</PST>,
+    antwoord (bijv. "AZ:235.0") komt terug op poort+1."""
+    naam = "PstRotator (UDP)"
+
+    def __init__(self, cfg):
+        self.doelad = (cfg["adres"], int(cfg["poort"]))
+        self.tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.rx.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            self.rx.bind(("0.0.0.0", int(cfg["poort"]) + 1))
+        except OSError as e:
+            raise RuntimeError(f"Poort {int(cfg['poort']) + 1} is bezet (antwoorden van PstRotator): {e}")
+        self.rx.setblocking(False)
+        self.az, self.t_antw, self.t_vraag = None, time.time(), 0.0
+
+    def _stuur(self, tekst):
+        self.tx.sendto(tekst.encode("ascii"), self.doelad)
+
+    def lees(self):
+        nu = time.time()
+        while True:                                        # alle binnengekomen antwoorden lezen
+            try:
+                data = self.rx.recv(512).decode("ascii", "ignore")
+            except (BlockingIOError, OSError):
+                break
+            m = re.search(r"AZ\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)", data, re.I)
+            if m:
+                self.az, self.t_antw = float(m.group(1).replace(",", ".")), nu
+        if nu - self.t_vraag > 0.4:
+            self.t_vraag = nu
+            self._stuur("<PST>AZ?</PST>")
+        if nu - self.t_antw > 3.0:
+            raise RuntimeError("Geen antwoord van PstRotator – draait hij, en staat Setup → UDP Control aan?")
+        return self.az
+
+    def draai(self, az):
+        self._stuur(f"<PST><AZIMUTH>{az:.0f}</AZIMUTH></PST>")
+
+    def stop(self):
+        self._stuur("<PST><STOP>1</STOP></PST>")
+
+    def sluit(self):
+        for s in (self.tx, self.rx):
+            try:
+                s.close()
+            except OSError:
+                pass
+
+
+class Rotctld:
+    """Hamlib rotctld (TCP): 'p' = stand opvragen (az, el), 'P az el' = draaien, 'S' = stop."""
+    naam = "Hamlib rotctld (TCP)"
+
+    def __init__(self, cfg):
+        try:
+            self.s = socket.create_connection((cfg["adres"], int(cfg["poort"])), timeout=2.0)
+        except OSError as e:
+            raise RuntimeError(f"Geen verbinding met rotctld op {cfg['adres']}:{cfg['poort']} ({e})")
+        self.s.settimeout(2.0)
+        self.buf = b""
+        self.el = 0.0
+
+    def _vraag(self, tekst, regels):
+        self.s.sendall(tekst.encode("ascii"))
+        uit = []
+        while len(uit) < regels:
+            while b"\n" not in self.buf:
+                d = self.s.recv(256)
+                if not d:
+                    raise RuntimeError("rotctld heeft de verbinding verbroken")
+                self.buf += d
+            r, self.buf = self.buf.split(b"\n", 1)
+            uit.append(r.decode("ascii", "ignore").strip())
+            if uit[-1].startswith("RPRT") and uit[-1] != "RPRT 0":
+                raise RuntimeError(f"rotctld meldt fout ({uit[-1]})")
+            if uit[-1].startswith("RPRT"):
+                break
+        return uit
+
+    def lees(self):
+        r = self._vraag("p\n", 2)
+        self.el = float(r[1]) if len(r) > 1 and not r[1].startswith("RPRT") else 0.0
+        return float(r[0])
+
+    def draai(self, az):
+        self._vraag(f"P {az:.1f} {self.el:.1f}\n", 1)
+
+    def stop(self):
+        self._vraag("S\n", 1)
+
+    def sluit(self):
+        try:
+            self.s.close()
+        except OSError:
+            pass
+
+
+class Gs232:
+    """Yaesu GS-232A/B via een COM-poort (ook ERC, ARS-USB, K3NG). C = stand, Mnnn = draai, S = stop."""
+    naam = "GS-232 (COM-poort)"
+
+    def __init__(self, cfg):
+        try:
+            import serial
+        except ImportError:
+            raise RuntimeError("Onderdeel 'pyserial' ontbreekt – start installeer.bat één keer opnieuw")
+        poort = str(cfg["adres"]).strip() or "COM3"
+        if poort.lower().startswith("com"):
+            poort = poort.upper()
+        try:
+            self.s = serial.Serial(poort, int(cfg["poort"] or 9600), timeout=0.6, write_timeout=1.0)
+        except Exception as e:
+            raise RuntimeError(f"{poort} kan niet geopend worden – juiste COM-poort, en geen ander rotorprogramma open? ({e})")
+        self.naam = f"GS-232 op {poort}"
+        time.sleep(0.3)                                # sommige Arduino's herstarten bij het openen
+        self.s.reset_input_buffer()
+
+    def _schrijf(self, tekst):
+        self.s.write((tekst + "\r").encode("ascii"))
+
+    def lees(self):
+        self.s.reset_input_buffer()
+        self._schrijf("C")
+        antw = self.s.read_until(b"\r").decode("ascii", "ignore")
+        m = re.search(r"(?:AZ\s*=\s*|\+)(\d{1,4}(?:\.\d+)?)", antw) or re.search(r"(\d{1,3}(?:\.\d+)?)", antw)
+        if not m:
+            raise RuntimeError("Geen (bruikbaar) antwoord van de rotorinterface – juiste COM-poort en baudrate?")
+        return float(m.group(1))
+
+    def draai(self, az):
+        self._schrijf(f"M{int(round(az)) % 360:03d}")
+
+    def stop(self):
+        self._schrijf("S")
+
+    def sluit(self):
+        try:
+            self.s.close()
+        except Exception:
+            pass
+
+
+def com_poorten():
+    """Lijst met COM-poorten op deze pc (voor de keuzelijst), met omschrijving."""
+    try:
+        from serial.tools import list_ports
+        return [{"poort": p.device, "naam": p.description} for p in sorted(list_ports.comports(), key=lambda p: p.device)]
+    except Exception:
+        return []
+
+
+VERBINDINGEN = {"demo": DemoRotor, "pst": PstUdp, "rotctld": Rotctld, "gs232": Gs232}
+
+
+# ---------------------------------------------------------------- besturing
+class Rotor:
+    def __init__(self, pad, meting):
+        """pad = rotor.json; meting() geeft de laatste ontvangerstatus (dict met f, mode, sn, dbm) of None."""
+        self.pad, self.meting = pad, meting
+        self.cfg = dict(STANDAARD)
+        try:
+            with open(pad, encoding="utf-8") as fh:
+                self.cfg.update({k: v for k, v in json.load(fh).items() if k in STANDAARD})
+        except (OSError, ValueError):
+            pass
+        self.lock = threading.Lock()
+        self.vb = None                  # actieve verbinding
+        self.az = None
+        self.doel = None
+        self.fout = ""
+        self.zoek = None                # lopende zoekactie
+        self.uitslag = None             # laatste zoekuitslag
+        self._opdracht = []             # wachtrij (draai/stop/zoek) voor de rotordraad
+        self._nieuw = True              # verbinding (opnieuw) openen
+        self._t_fout = 0.0
+        threading.Thread(target=self._loop, daemon=True, name="rotor").start()
+
+    # ----- vanuit het paneel
+    def zet_cfg(self, soort, adres=None, poort=None):
+        soort = soort if soort in SOORTEN else "uit"
+        with self.lock:
+            oud = self.cfg["soort"]
+            self.cfg["soort"] = soort
+            if adres is not None:
+                self.cfg["adres"] = str(adres).strip() or ADRES_STANDAARD.get(soort, "127.0.0.1")
+            if poort not in (None, ""):
+                self.cfg["poort"] = int(poort)
+            elif soort != oud:
+                self.cfg["poort"] = POORT_STANDAARD[soort]
+            self._nieuw = True
+        self._bewaar()
+
+    def _bewaar(self):
+        try:
+            with open(self.pad, "w", encoding="utf-8") as fh:
+                json.dump(self.cfg, fh, indent=1)
+        except OSError:
+            pass
+
+    def zet_offset(self, graden):
+        with self.lock:
+            self.cfg["offset"] = round(verschil(float(graden), 0.0), 1)
+        self._bewaar()
+
+    def opdracht(self, actie, **kw):
+        with self.lock:
+            self._opdracht.append((actie, kw))
+
+    def status(self):
+        with self.lock:
+            z, off = self.zoek, float(self.cfg.get("offset") or 0.0)
+            u = self.uitslag
+            if u and u.get("beste") is not None:            # naar ware richting (met de noordcorrectie)
+                n, k = len(u["verloop"]), int(round(off / BIN))
+                u = dict(u, beste=hoek(u["beste"] + off), slechtste=hoek(u["slechtste"] + off),
+                         verloop=[u["verloop"][(i - k) % n] for i in range(n)])
+            return {
+                "soort": self.cfg["soort"], "adres": self.cfg["adres"], "poort": self.cfg["poort"],
+                "offset": off, "antenne": self.cfg.get("antenne", "loop"),
+                "naam": getattr(self.vb, "naam", ""), "verbonden": self.vb is not None and self.az is not None,
+                "az": None if self.az is None else round(hoek(self.az + off), 1),
+                "doel": None if self.doel is None else round(hoek(self.doel + off)),
+                "fout": self.fout,
+                "zoek": None if not z else {"doel": round(hoek(z["doel"] + off)), "stap": z["stap"],
+                                            "van": len(z["stappen"]), "punten": len(z["punten"]),
+                                            "ijk": z.get("ijk") is not None},
+                "uitslag": u,
+            }
+
+    # ----- rotordraad
+    def _loop(self):
+        while True:
+            try:
+                self._ronde()
+            except Exception as e:                         # verbinding mislukt of weggevallen
+                with self.lock:
+                    self.fout, self.az = str(e), None
+                    if self.zoek:
+                        self.zoek = None
+                        self.uitslag = {"fout": "Zoeken afgebroken: " + str(e)}
+                    if self.vb:
+                        self.vb.sluit()
+                    self.vb = None
+                    self._nieuw = True
+                time.sleep(2.0)
+            time.sleep(0.25)
+
+    def _ronde(self):
+        with self.lock:
+            nieuw, cfg = self._nieuw, dict(self.cfg)
+            self._nieuw = False
+            opdr, self._opdracht = self._opdracht, []
+        if nieuw:
+            if self.vb:
+                self.vb.sluit()
+            self.vb, self.az, self.doel, self.zoek, self.fout = None, None, None, None, ""
+            if cfg["soort"] in VERBINDINGEN:
+                self.vb = VERBINDINGEN[cfg["soort"]](cfg)
+        if not self.vb:
+            return
+        az = self.vb.lees()
+        with self.lock:
+            self.az, self.fout = az, ""
+        for actie, kw in opdr:
+            if actie == "draai":                           # ware richting → ruwe stand van de rotor
+                self.zoek = None
+                self._draai(float(kw["az"]) - float(cfg.get("offset") or 0.0))
+            elif actie == "stop":
+                self.zoek, self.doel = None, None
+                self.vb.stop()
+            elif actie == "zoek":
+                self._zoek_start(kw.get("wat", "sn"))
+            elif actie == "ijk":                           # noord ijken op een zender met bekende richting
+                ant = "richt" if kw.get("antenne") == "richt" else "loop"
+                with self.lock:
+                    self.cfg["antenne"] = ant
+                self._bewaar()
+                self._zoek_start("sn" if ant == "richt" else "dbm", ijk=float(kw["richting"]) % 360)
+        if az is None:
+            return
+        if self.doel is not None and abs(verschil(az, self.doel)) <= 2.5:
+            self.doel = None                               # aangekomen
+        if self.zoek:
+            self._zoek_ronde(az)
+
+    def _draai(self, az):
+        self.doel = hoek(az)
+        self.vb.draai(self.doel)
+
+    # ----- zoeken
+    def _zoek_start(self, wat, ijk=None):
+        st = self.meting() or {}
+        if self.az is None:
+            return
+        stappen = zoekplan(self.az)
+        self.zoek = {"wat": "dbm" if wat == "dbm" else "sn", "stappen": stappen, "stap": 0, "punten": [],
+                     "f": st.get("f"), "mode": st.get("mode"), "t_stap": time.time(), "az_vorig": self.az,
+                     "t_beweeg": time.time(), "doel": round(stappen[0]), "extra": 0, "ijk": ijk}
+        self.uitslag = None
+        self._draai(stappen[0])
+
+    def _zoek_ronde(self, az):
+        z = self.zoek
+        st = self.meting() or {}
+        if st.get("f") != z["f"] or st.get("mode") != z["mode"]:
+            self.zoek = None
+            self.uitslag = {"fout": "Zoeken afgebroken: er werd afgestemd of van mode gewisseld."}
+            self.vb.stop()
+            return
+        waarde = st.get(z["wat"])
+        if az is not None and waarde is not None:
+            z["punten"].append((hoek(az), float(waarde)))
+        nu = time.time()
+        if abs(az - z["az_vorig"]) > 0.5:
+            z["az_vorig"], z["t_beweeg"] = az, nu
+        if len(z["punten"]) > 20 and not gaten(z["punten"]) and alles_gemeten(z["punten"]):
+            self._zoek_klaar()                             # hele rondte gemeten: niet verder draaien
+            return
+        aangekomen = abs(verschil(az, z["stappen"][z["stap"]])) <= 2.5
+        vast = nu - z["t_beweeg"] > 6.0 and nu - z["t_stap"] > 6.0        # staat stil (aanslag?) → volgende stap
+        if aangekomen or vast or nu - z["t_stap"] > 150:
+            z["stap"] += 1
+            if z["stap"] >= len(z["stappen"]) and z["extra"] < 2:
+                # stukken die nog niet gemeten zijn (bijv. achter de aanslag van de rotor): daar nog even heen
+                gat = gaten(z["punten"])
+                if gat:
+                    z["extra"] += 1
+                    z["stappen"] += gat
+            if z["stap"] >= len(z["stappen"]):
+                self._zoek_klaar()
+            else:
+                z["t_stap"] = z["t_beweeg"] = nu
+                z["doel"] = round(z["stappen"][z["stap"]])
+                self._draai(z["stappen"][z["stap"]])
+
+    def _zoek_klaar(self):
+        z, self.zoek = self.zoek, None
+        u = uitslag(z["punten"], z["wat"])
+        if z.get("ijk") is not None and u.get("beste") is not None:
+            oud = float(self.cfg.get("offset") or 0.0)
+            nieuw = ijk_offset(z["ijk"], u["beste"], self.cfg.get("antenne", "loop"), oud)
+            u["ijk"] = {"richting": round(z["ijk"]), "oud": round(oud, 1), "nieuw": nieuw,
+                        "verschil": round(verschil(nieuw, oud), 1), "antenne": self.cfg.get("antenne", "loop")}
+            with self.lock:
+                self.cfg["offset"] = nieuw
+            self._bewaar()
+        self.uitslag = u
+        if u.get("beste") is not None:
+            self._draai(u["beste"])                        # ruwe stand: blijft dezelfde fysieke richting
+
+
+def ijk_offset(richting, gevonden_ruw, antenne, oud):
+    """Noordcorrectie uit een zoekuitslag. Richtantenne: maximum (ruw) moet op de zenderrichting liggen.
+    Loop: het nulpunt (ruw) ligt dwars op de zender, dus op richting+90 of richting-90; de loop is voor en
+    achter gelijk, dus kiezen we de mogelijkheid die het dichtst bij de oude correctie ligt."""
+    if antenne == "richt":
+        kandidaten = [richting]
+    else:
+        kandidaten = [richting + 90, richting - 90]
+    opties = [verschil(k - gevonden_ruw, 0.0) for k in kandidaten]
+    beste = min(opties, key=lambda o: abs(verschil(o, oud)))
+    return round(beste, 1)
+
+
+def zoekplan(az):
+    """Route voor één rondje meten met zo weinig mogelijk draaien. De meeste rotors hebben hun aanslag op
+    noord (0/360): eerst naar het dichtstbijzijnde uiteinde, dan in één keer naar het andere uiteinde.
+    Het meten stopt zodra alle richtingen gemeten zijn. Stappen van max. 90°, zodat ook een rotor met de
+    aanslag op zuid (PstRotator) netjes de korte weg neemt."""
+    az = hoek(az)
+    if az < 180:
+        heen = [az - d for d in range(90, int(az), 90)] + [2.0]
+        terug = [90.0, 180.0, 270.0, 358.0]
+    else:
+        heen = [az + d for d in range(90, int(358 - az), 90)] + [358.0]
+        terug = [270.0, 180.0, 90.0, 2.0]
+    return [hoek(x) for x in heen + terug]
+
+
+def alles_gemeten(punten):
+    n = 360 // BIN
+    gemeten = set(int(hoek(a) // BIN) % n for a, _w in punten)
+    return len(gemeten) >= n
+
+
+def gaten(punten):
+    """Richtingen waar nog niet gemeten is: per aaneengesloten ongemeten stuk het begin en het eind."""
+    n = 360 // BIN
+    gemeten = [False] * n
+    for a, _w in punten:
+        gemeten[int(hoek(a) // BIN) % n] = True
+    if all(gemeten) or not any(gemeten):
+        return []
+    uit, i0 = [], gemeten.index(True)
+    stuk = []
+    for k in range(1, n + 1):
+        i = (i0 + k) % n
+        if not gemeten[i]:
+            stuk.append(i)
+        elif stuk:
+            if len(stuk) >= 2:
+                uit += [stuk[0] * BIN + BIN / 2, stuk[-1] * BIN + BIN / 2]
+            stuk = []
+    return uit
+
+
+def uitslag(punten, wat="sn"):
+    """Meetpunten (richting, waarde) → per 5° gemiddeld en licht gladgestreken; beste richting =
+    hoogste S/N (wat="sn") of laagste signaal (wat="dbm", nulpunt van een stoorzender)."""
+    n = 360 // BIN
+    som, aantal = [0.0] * n, [0] * n
+    for a, w in punten:
+        i = int(hoek(a) // BIN) % n
+        som[i] += w; aantal[i] += 1
+    gem = [som[i] / aantal[i] if aantal[i] else None for i in range(n)]
+    if sum(1 for g in gem if g is not None) < 6:
+        return {"fout": "Te weinig metingen – draaide de rotor wel?"}
+    glad = []
+    for i in range(n):                                  # gladstrijken over ±1 vakje (ruis eruit)
+        buren = [gem[(i + d) % n] for d in (-1, 0, 1) if gem[(i + d) % n] is not None]
+        glad.append(sum(buren) / len(buren) if gem[i] is not None and buren else None)
+    geldig = [(i, g) for i, g in enumerate(glad) if g is not None]
+    if wat == "dbm":
+        bi, bw = min(geldig, key=lambda x: x[1]); si, sw = max(geldig, key=lambda x: x[1])
+    else:
+        bi, bw = max(geldig, key=lambda x: x[1]); si, sw = min(geldig, key=lambda x: x[1])
+    def fijn(i):                                        # parabool door 3 vakjes: tussen de vakjes in schatten
+        a, b, c = glad[(i - 1) % n], glad[i], glad[(i + 1) % n]
+        if a is None or c is None or (a - 2 * b + c) == 0:
+            return i * BIN + BIN / 2
+        d = max(-0.5, min(0.5, 0.5 * (a - c) / (a - 2 * b + c)))
+        return hoek(i * BIN + BIN / 2 + d * BIN)
+    return {"wat": wat, "beste": round(fijn(bi), 1), "beste_w": round(bw, 1),
+            "slechtste": si * BIN + BIN / 2, "slechtste_w": round(sw, 1),
+            "verloop": [None if g is None else round(g, 1) for g in glad]}

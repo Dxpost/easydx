@@ -1,0 +1,10 @@
+Broncode van dabkern.dll
+------------------------
+dabkern.c  - Viterbi (DAB-convolutiecode), Reed-Solomon-aanroep en AAC-aanroep.
+Daarnaast gecompileerd mee:
+  - Phil Karn's FEC-bibliotheek (Reed-Solomon), LGPL 2.1
+  - faad2 (AAC/HE-AAC-decoder, met 960-frames voor DAB+), GPL 2
+Beide zoals meegeleverd met welle.io (github.com/AlbrechtL/welle.io, map src/libs).
+
+Gemaakt met: python -m ziglang cc -target x86_64-windows-gnu -O2 -shared
+  dabkern.c fec/*.c faad2/libfaad/*.c  (met -DHAVE_CONFIG_H en de include-mappen)

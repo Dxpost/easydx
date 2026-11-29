@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="474" height="240" viewBox="0 0 474 240"><g fill="none" stroke="#46494c" stroke-width="11" stroke-linecap="round">
+<circle cx="70" cy="120" r="12" fill="#46494c" stroke="none"/>
+<path d="M45 95 A35 35 0 0 0 45 145"/><path d="M95 95 A35 35 0 0 1 95 145"/>
+<path d="M27 75 A62 62 0 0 0 27 165"/><path d="M113 75 A62 62 0 0 1 113 165"/>
+</g><text x="150" y="122" font-family="DejaVu Sans, Arial" font-weight="700" font-size="78" fill="#46494c" letter-spacing="-2">Easy<tspan font-style="italic">DX</tspan></text>
+<text x="154" y="172" font-family="DejaVu Sans, Arial" font-weight="600" font-size="30" fill="#46494c" letter-spacing="8">SOFTWARE</text></svg>
