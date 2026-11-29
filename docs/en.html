@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="alternate" hreflang="nl" href="index.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EasyDX receiver</title>
+<meta name="description" content="EasyDX: free receiver program for Windows and the RTL-SDR dongle. Medium wave, short wave, FM with RDS, DAB+, 3.5 metres and the amateur bands. Tune, listen, log.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby, warm en zakelijk: een radio uit de etalage
+   IDEA de folder van een echte ontvanger: geborsteld rvs, gravure, zwart display met groene cijfers
+   PICTURE het frontpaneel zelf, groot, als het apparaat in de folder
+   COLOUR rvs-grijs, display-zwart, display-groen #7fd17f, LED-blauw #3a9bff
+   TYPE Barlow Semi Condensed (gravure) + Barlow
+   LAYOUT titel boven, paneel breed eronder; banden rvs/zwart afwisselend; telefoon: titel, paneel, knop */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141516);--ink:light-dark(#1d1f22,#e6e7e8);--zacht:light-dark(#4a4e54,#a9adb2);--rvs:light-dark(#dcdee1,#24262a);--rand:light-dark(#c3c6ca,#34373c);--disp:#0b0c0d;--groen:#7fd17f;--blauw:#3a9bff;--rood:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:21px;margin-bottom:6px}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.binnen{max-width:1180px;margin-inline:auto}
+.rvs{background:repeating-linear-gradient(0deg,transparent 0 2px,light-dark(rgba(255,255,255,.35),rgba(255,255,255,.025)) 2px 3px),linear-gradient(180deg,var(--rvs),var(--bg))}
+.zwart{background:var(--disp);color:#e8e8e8}
+.zwart p,.zwart li{color:#c9cdd2}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rand)}
+nav .binnen{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.merk{display:flex;align-items:center;gap:8px;text-decoration:none;font:700 22px "Barlow Semi Condensed",sans-serif}
+.merk svg{width:34px;height:22px}
+nav .links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-weight:500}
+nav .links a{text-decoration:none;padding:8px 0}
+nav .links a:hover{color:var(--blauw)}
+.knop{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:6px;background:linear-gradient(180deg,#f4f5f6,#c9ccd0);color:#15171a;border:1px solid #a8acb1;box-shadow:0 2px 0 #8f9398,inset 0 1px 0 #fff;font:600 18px "Barlow Semi Condensed",sans-serif;letter-spacing:.04em;text-decoration:none}
+.knop .led{width:22px;height:5px;border-radius:3px;background:var(--blauw);box-shadow:0 0 8px var(--blauw)}
+.knop:hover{filter:brightness(1.04)}.knop:focus-visible,a:focus-visible{outline:3px solid var(--blauw);outline-offset:3px}
+.kop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:28px}
+.kop h1{font-size:clamp(46px,7vw,84px)}
+.kop .sub{font:600 clamp(19px,2.2vw,24px)/1.3 "Barlow Semi Condensed",sans-serif;color:var(--zacht);margin:10px 0 0}
+.kop .rechts p{margin:0 0 16px;color:var(--zacht)}
+.paneel{border-radius:10px;box-shadow:0 30px 50px -30px rgba(0,0,0,.55),0 2px 0 var(--rand)}
+.feiten{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:26px}
+.feit{background:var(--disp);color:var(--groen);border-radius:6px;padding:12px 16px;font:600 22px "Barlow Semi Condensed",sans-serif}
+.feit small{display:block;color:#b8bcc1;font:500 14px Barlow,sans-serif}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lijst{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:22px 32px;margin-top:28px}
+.lijst div{border-top:2px solid var(--groen);padding-top:12px}
+.zwart .lijst h3{color:#fff}
+.lijst p{margin:0}
+.stappen{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:18px}
+.stappen li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.stappen b.n{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--disp);color:var(--groen);font:700 22px "Barlow Semi Condensed",sans-serif;box-shadow:inset 0 0 0 2px #2c2f33}
+.stappen p{margin:2px 0 0;color:var(--zacht)}
+.galerij{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-top:24px}
+.galerij figure{flex:0 0 min(560px,86%);scroll-snap-align:start;margin:0}
+.galerij img{border-radius:8px;border:1px solid #2a2d31}
+.galerij figcaption{font-size:15px;color:#b8bcc1;margin-top:8px}
+.galknop{display:flex;gap:10px;margin-top:6px}
+.galknop button{min-width:48px;min-height:44px;border-radius:6px;border:1px solid #3a3d42;background:#1b1d20;color:#fff;font-size:20px;cursor:pointer}
+.nvda{background:light-dark(#fff,#1b1d20);border:1px solid var(--rand);border-radius:10px;padding:22px}
+.toetsen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.toetsen li{font-size:15px}
+kbd{display:inline-block;min-width:30px;text-align:center;padding:2px 8px;border-radius:5px;background:var(--disp);color:var(--groen);font:600 16px "Barlow Semi Condensed",sans-serif;margin-right:4px}
+details{border-bottom:1px solid var(--rand);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
+details p{margin:8px 0 0;color:var(--zacht)}
+.download{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.binnenkort{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:5px;background:#26292d;color:#ffcf66;font-weight:600}
+footer{font-size:15px}
+footer .binnen{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer p{margin:0}
+.klein{font-size:14px;color:var(--zacht)}
+@media(max-width:820px){.kop,.twee,.download{grid-template-columns:minmax(0,1fr)}.kop{gap:14px}}
+@media(max-width:600px){nav{position:static}nav .links{gap:4px 14px;font-size:15px;margin-left:0}.feit{font-size:19px}.stappen li{grid-template-columns:48px minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.paneel{animation:op .8s ease-out both}@keyframes op{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<nav aria-label="Main menu"><div class="binnen">
+  <a class="merk" href="#top"><svg viewBox="0 0 34 22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4a10 10 0 0 0 0 14M25 4a10 10 0 0 1 0 14M13 7.5a5 5 0 0 0 0 7M21 7.5a5 5 0 0 1 0 7"/></g><circle cx="17" cy="11" r="2.4" fill="currentColor"/></svg>EasyDX</a>
+  <div class="links"><a href="#wat">What is it</a><a href="#nodig">What you need</a><a href="#begin">Getting started</a><a href="#vragen">Questions</a><a href="#downloaden">Download</a><a href="index.html" lang="nl" hreflang="nl">Nederlands</a></div>
+</div></nav>
+
+<header class="band rvs" id="top"><div class="binnen">
+  <div class="kop">
+    <div>
+      <h1>EasyDX</h1>
+      <p class="sub">Wideband SDR receiver, 0.5 MHz – 1.7 GHz.<br>DX the way it should be: tune, listen, log.</p>
+    </div>
+    <div class="rechts">
+      <p>A free receiver program for Windows and the RTL-SDR dongle. It looks like a real receiver, with knobs you simply turn. No endless menus: switch on and listen.</p>
+      <a class="knop" href="#downloaden"><span class="led" aria-hidden="true"></span>DOWNLOAD</a>
+    </div>
+  </div>
+  <img class="paneel" src="afbeeldingen/en_paneel_fm.jpg" width="1600" height="775" alt="The EasyDX front panel: brushed stainless steel with a black display. Tuned to 100.700 MHz in WFM, stereo, RDS shows DEMO FM, with DX LISTENING POST on the panel and the knobs BAND, MODE, STEP, FILTER, TUNE and VOL.">
+  <div class="feiten" aria-label="In short">
+    <div class="feit">0.5 – 1700 MHz<small>medium wave to UHF</small></div>
+    <div class="feit">AM · SAM · SSB · CW<small>and FM, WFM, DAB+</small></div>
+    <div class="feit">RDS + transmitter<small>distance and bearing</small></div>
+    <div class="feit">Free<small>open source (GPL)</small></div>
+  </div>
+</div></header>
+
+<section class="band zwart" id="wat" aria-labelledby="watKop"><div class="binnen">
+  <h2 id="watKop">Everything a DXer needs, on one panel</h2>
+  <div class="lijst">
+    <div><h3>From medium wave to 70 cm</h3><p>Medium wave, short wave, the amateur bands, CB, FM, 3.5 metres, airband, marine, 2 metres, 70 cm and DAB+. EasyDX remembers your frequency, step and mode per band.</p></div>
+    <div><h3>Clean reception</h3><p>Synchronous AM (also on one sideband), noise filters NB, NR and NOTCH, filters from 500 Hz to 16 kHz, and on FM an automatic filter that narrows when a neighbouring station interferes.</p></div>
+    <div><h3>FM DX with RDS</h3><p>Station name, radio text and programme type, plus the transmitter site with distance and bearing. A meter for deviation, pilot tone and RDS, and a tropo forecast.</p></div>
+    <div><h3>Search and find</h3><p>SCAN finds all stations in the band, the SCANNER stops on a signal. With SENSITIVE you also find the weak ones. The WATERFALL shows the band; click in it to tune.</p></div>
+    <div><h3>A DX log that thinks along</h3><p>Date, frequency, strength and a measured SINPO are already filled in. Type a place and bearing and distance follow automatically. Copy to Excel or to WhatsApp.</p></div>
+    <div><h3>Share and keep</h3><p>Record audio with REC, or make a video of the panel with audio using VID, ready for WhatsApp. A rotator via the PC is also supported.</p></div>
+  </div>
+  <div class="galerij" id="gal" tabindex="0" aria-label="Screenshots">
+    <figure><img src="afbeeldingen/en_paneel_mg.jpg" width="1200" height="581" alt="EasyDX on medium wave, 1008 kHz in AM, with S-meter, S/N and noise meter." loading="lazy"><figcaption>Medium wave: the S/N meter and noise meter help with weak stations.</figcaption></figure>
+    <figure><img src="afbeeldingen/en_waterval.jpg" width="1200" height="652" alt="The WATERFALL window above the panel, 958 to 1058 kHz, with stations as coloured streaks." loading="lazy"><figcaption>The waterfall: see the band, click to tune.</figcaption></figure>
+    <figure><img src="afbeeldingen/en_dxlogboek.jpg" width="1200" height="652" alt="The DX LOG window with date, time, frequency, dBµV and a measured SINPO already filled in." loading="lazy"><figcaption>The DX log: a lot is already filled in, including a measured SINPO.</figcaption></figure>
+  </div>
+  <div class="galknop"><button type="button" id="galTerug" aria-label="Previous screenshot">‹</button><button type="button" id="galVerder" aria-label="Next screenshot">›</button></div>
+</div></section>
+
+<section class="band" id="nodig" aria-labelledby="nodigKop"><div class="binnen twee">
+  <div>
+    <h2 id="nodigKop">What do you need?</h2>
+    <ul>
+      <li><b>A PC or laptop with Windows 10 or 11.</b></li>
+      <li><b>An RTL-SDR dongle.</b> The RTL-SDR Blog V4 or V4L works best: it receives from medium wave up to 1.7 GHz with one connector.</li>
+      <li>Other RTL-SDR sticks work from 24 MHz. A box with a separate HF input also receives medium wave and short wave.</li>
+      <li><b>An antenna</b> that suits the band you listen to.</li>
+    </ul>
+    <p class="klein">Want to look around without a dongle first? Start Demo_without_dongle.bat: you then get simulated stations.</p>
+  </div>
+  <div class="nvda" aria-labelledby="nvdaKop">
+    <h3 id="nvdaKop">Also for blind and visually impaired users</h3>
+    <p>EasyDX works with the NVDA screen reader. At the top there is a list that NVDA reads out: frequency, band, mode, signal, RDS and transmitter site. After tuning you automatically hear the new frequency and the station name.</p>
+    <ul class="toetsen" aria-label="Shortcuts">
+      <li><kbd>B</kbd>band</li><li><kbd>M</kbd>mode</li><li><kbd>F</kbd>filter</li><li><kbd>S</kbd>step</li><li><kbd>I</kbd>read everything</li><li><kbd>R</kbd>RDS</li><li><kbd>G</kbd>signal</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band rvs" id="begin" aria-labelledby="beginKop"><div class="binnen">
+  <h2 id="beginKop">Getting started</h2>
+  <ol class="stappen">
+    <li><b class="n">1</b><div><h3>Download and unzip</h3><p>Right-click the zip, Extract All, and choose for example C:\ as the destination. You get the folder C:\EasyDX.</p></div></li>
+    <li><b class="n">2</b><div><h3>The driver, once</h3><p>Plug in the dongle, start Zadig (zadig.akeo.ie), choose Bulk-In, Interface (Interface 0) and install WinUSB. If you have used the dongle with SDR# or SDR++ before, this has usually been done already.</p></div></li>
+    <li><b class="n">3</b><div><h3>Start</h3><p>Double-click EasyDX.exe. If Windows warns you, choose More info and Run anyway. The panel opens in your browser.</p></div></li>
+    <li><b class="n">4</b><div><h3>My listening post</h3><p>At the first start, enter the name for your panel and your home town. Only the town is used, never your address.</p></div></li>
+  </ol>
+  <p class="klein" style="margin-top:20px">The full manual is included in the download (MANUAL.txt). EasyDX starts in English on an English Windows; you can switch between English and Dutch at any time.</p>
+</div></section>
+
+<section class="band" id="vragen" aria-labelledby="vragenKop"><div class="binnen">
+  <h2 id="vragenKop">Frequently asked questions</h2>
+  <details><summary>What does EasyDX cost?</summary><p>Nothing. EasyDX is free and open source (GNU GPL). It is a hobby project, without warranty. If you find EasyDX useful, you can buy a coffee via <a href="https://ko-fi.com/dxluisterpost" rel="noopener" target="_blank">Ko-fi</a>. That is entirely voluntary.</p></details>
+  <details><summary>Does it work on a Mac, Linux or phone?</summary><p>No, EasyDX is made for Windows 10 and 11.</p></details>
+  <details><summary>Does it work with an SDRplay or Airspy?</summary><p>No, only with RTL-SDR dongles. Best with the RTL-SDR Blog V4 or V4L.</p></details>
+  <details><summary>Does anything go to the internet?</summary><p>Everything runs on your own PC. The internet is only used for the list of FM transmitter sites around your town (maps.fmdx.org), looking up place names (OpenStreetMap) and the tropo forecast (Open-Meteo). Only your town is sent, to about 1 km, never your address.</p></details>
+  <details><summary>Medium wave is very weak, why?</summary><p>With a normal stick medium wave does not work. With a box with an HF input, tick "two antenna connectors" in the DONGLE window. A V4 works straight away.</p></details>
+  <details><summary>How do I update to a new version?</summary><p>Close EasyDX, unzip the new zip to the same place and choose "replace". Your settings, memories and logs are kept.</p></details>
+  <details><summary>Where can I go with questions or ideas?</summary><p>On the EasyDX GitHub page, under Issues. Mention your version number: it is shown small on the panel, next to the logo.</p></details>
+</div></section>
+
+<section class="band zwart" id="downloaden" aria-labelledby="dlKop"><div class="binnen download">
+  <div>
+    <h2 id="dlKop">Download</h2>
+    <p>EasyDX for Windows 10 and 11, with a manual and a demo mode without a dongle.</p>
+    <span class="binnenkort">Coming soon</span>
+    <p class="klein" style="color:#9aa0a6;margin-top:14px">The source code will also be available here, under the GNU GPL.</p>
+    <p style="margin-top:22px">Find EasyDX useful? A coffee is much appreciated.</p>
+    <a class="knop" href="https://ko-fi.com/dxluisterpost" rel="noopener" target="_blank"><span class="led" aria-hidden="true" style="background:#ff8c42;box-shadow:0 0 8px #ff8c42"></span>BUY A COFFEE VIA KO-FI</a>
+  </div>
+  <img src="afbeeldingen/en_paneel_mg.jpg" width="1200" height="581" alt="" loading="lazy" style="border-radius:8px">
+</div></section>
+
+<footer class="band rvs"><div class="binnen">
+  <p>EasyDX is made by <b>DX Luisterpost</b> (a Dutch listening post), together with Claude (AI). · <a href="https://ko-fi.com/dxluisterpost" rel="noopener" target="_blank" style="color:inherit">Buy a coffee ☕</a></p>
+  <p class="klein">Free · open source (GNU GPL) · no warranty · transmitter data maps.fmdx.org · places © OpenStreetMap contributors</p>
+</div></footer>
+
+<script>
+{
+  const g = document.getElementById('gal');
+  const stap = d => { const f = g.querySelector('figure'); g.scrollBy({left: d * (f.getBoundingClientRect().width + 18), behavior: 'smooth'}); };
+  document.getElementById('galTerug').addEventListener('click', () => stap(-1));
+  document.getElementById('galVerder').addEventListener('click', () => stap(1));
+  g.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); stap(1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); stap(-1); } });
+}
+</script>
+</body>
+</html>
