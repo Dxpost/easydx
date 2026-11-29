@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EasyDX · downloadteller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0c0d;color:#e8eaed;font-family:Barlow,Arial,sans-serif}
+.kast{width:min(560px,92vw);background:linear-gradient(135deg,#d9dcdf,#b9bdc1);border-radius:12px;padding:26px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.scherm{background:#060708;border-radius:8px;padding:24px 26px;border:3px solid #2b2e31}
+h1{margin:0 0 6px;font:700 22px 'Barlow Semi Condensed',sans-serif;letter-spacing:.08em;color:#9aa0a6}
+.getal{font:700 96px 'Barlow Semi Condensed',sans-serif;line-height:1;color:#fff}
+.uitleg{color:#9aa0a6;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-size:16px}
+td{padding:5px 0;border-top:1px solid #222}
+td.r{text-align:right;color:#6ee36e;font-weight:600}
+.knop{margin-top:20px;display:inline-block;padding:9px 16px;border-radius:5px;border:0;background:#2b2e31;color:#e8eaed;font:600 15px Barlow,sans-serif;cursor:pointer}
+.klein{font-size:13px;color:#6b7075;margin-top:12px}
+.fout{color:#ffcf66}
+</style>
+</head>
+<body>
+<div class="kast"><div class="scherm">
+  <h1>EASYDX · DOWNLOADS</h1>
+  <div class="getal" id="totaal">…</div>
+  <div class="uitleg">keer EasyDX_Windows.zip gedownload (alle versies samen)</div>
+  <table id="lijst"></table>
+  <button class="knop" onclick="laad()">VERNIEUWEN</button>
+  <div class="klein" id="tijd"></div>
+</div></div>
+<script>
+async function laad(){
+  const tot = document.getElementById('totaal'), lijst = document.getElementById('lijst'), tijd = document.getElementById('tijd');
+  tot.textContent = '…';
+  try{
+    const r = await fetch('https://api.github.com/repos/Dxpost/easydx/releases?per_page=100', {cache:'no-store'});
+    if(!r.ok) throw new Error('GitHub antwoordt ' + r.status);
+    const rel = await r.json();
+    let som = 0, rijen = '';
+    for(const v of rel){
+      let n = 0;
+      for(const a of v.assets) n += a.download_count;
+      som += n;
+      rijen += '<tr><td>' + (v.name || v.tag_name) + '</td><td class="r">' + n.toLocaleString('nl-NL') + '</td></tr>';
+    }
+    tot.textContent = som.toLocaleString('nl-NL');
+    lijst.innerHTML = rijen;
+    tijd.textContent = 'Opgehaald om ' + new Date().toLocaleTimeString('nl-NL') + ' · telt alleen de zip, niet de broncode';
+  }catch(e){
+    tot.innerHTML = '<span class="fout">?</span>';
+    tijd.innerHTML = '<span class="fout">Kon het niet ophalen (' + e.message + '). Probeer het over een paar minuten opnieuw.</span>';
+  }
+}
+laad();
+</script>
+</body>
+</html>
