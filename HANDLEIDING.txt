@@ -35,16 +35,19 @@ STAP 2. DONGLE-DRIVER (eenmalig)
 Heb je de dongle al eens gebruikt met SDR#, SDR++ of SDR Console?
 Dan is dit meestal al gedaan. Ga dan naar stap 3.
 
- - Steek de dongle in de USB-poort.
- - Open de map Dongle-driver (in de EasyDX-map) en dubbelklik op zadig.exe.
-   Vraagt Windows om toestemming: klik op Ja.
- - Kies bovenin het menu Device en dan Load Preset Device.
- - Kies het bestand RTL-SDR_dongle.cfg (in dezelfde map) en klik op Openen.
-   De dongle en WinUSB staan nu al goed ingevuld. Je hoeft niets te kiezen.
- - Klik op de grote knop Install Driver (of Replace Driver).
- - Wacht tot het klaar is. Haal de dongle eruit en steek hem er weer in.
+ - Steek de dongle in de USB-poort en start EasyDX.exe.
+ - Ontbreekt de driver, dan opent EasyDX vanzelf het venster
+   DONGLE-DRIVER INSTALLEREN. Klik op DRIVER INSTALLEREN.
+ - Windows vraagt om toestemming: klik op Ja.
+ - Er opent een venster (Zadig). Daarin staat al
+   Bulk-In, Interface (Interface 0) met WinUSB.
+   Klik op de grote knop Install Driver en wacht even.
+ - Zadig sluit vanzelf en EasyDX gaat verder. Gebeurt er na een minuut
+   niets: haal de dongle eruit en steek hem er weer in.
 
-Lukt het zo niet (bijvoorbeeld bij een ander soort stickje)? Doe het dan met de hand:
+Lukt het zo niet (bijvoorbeeld bij een ander soort stickje)? Start dan zadig.exe
+uit de map Dongle-driver zelf. Kies Device -> Load Preset Device -> RTL-SDR_dongle.cfg
+-> Install Driver. Of met de hand:
 Options -> vink List All Devices aan -> kies Bulk-In, Interface (Interface 0)
 (soms RTL2838UHIDIR) -> rechts WinUSB -> Replace Driver.
 

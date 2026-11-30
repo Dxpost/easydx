@@ -308,6 +308,25 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   </div>
 </div>
 
+<div class="scherm2" id="driverScherm" role="dialog" aria-modal="true" aria-labelledby="driverTitel">
+  <div class="venster2" style="width:min(720px,94vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="driverTitel">DONGLE-DRIVER INSTALLEREN</h2><span style="flex:1"></span>
+      <button class="lknop" id="driverLater">LATER</button>
+    </div>
+    <p style="font-size:17px;color:#cfe8ff;margin:8px 0">De dongle is gevonden, maar Windows heeft er nog niet de juiste driver voor. Dit hoeft maar één keer.</p>
+    <ol style="font-size:17px;line-height:1.5;margin:6px 0 10px 22px;padding:0">
+      <li>Klik hieronder op <b>DRIVER INSTALLEREN</b>. Windows vraagt om toestemming: klik op <b>Ja</b>.</li>
+      <li>Er opent een venster (Zadig). Daarin staat al <b>Bulk-In, Interface (Interface 0)</b> met <b>WinUSB</b>.</li>
+      <li>Klik in dat venster op de grote knop <b>Install Driver</b> en wacht even.</li>
+    </ol>
+    <p style="font-size:15px;color:#bdbdbd;margin:4px 0 10px">Daarna gaat EasyDX vanzelf verder. Gebeurt er na een minuut niets: haal de dongle eruit en steek hem er weer in.</p>
+    <p style="font-size:15px;color:#ffb347;margin:4px 0 10px">Staat er in Zadig iets anders, zoals je muis of toetsenbord? Klik dan niet op Install Driver, maar sluit Zadig en kijk in de HANDLEIDING.</p>
+    <div id="driverMelding" role="status" aria-live="polite" style="min-height:22px;font-size:15px;color:#ffb347;margin:6px 0"></div>
+    <div style="display:flex;gap:12px;margin-top:6px"><button class="lknop" id="driverKnop">DRIVER INSTALLEREN</button></div>
+  </div>
+</div>
+
 <div class="scherm2" id="eigenScherm" role="dialog" aria-modal="true" aria-labelledby="eigenTitel">
   <div class="venster2" style="width:min(720px,94vw)">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -580,7 +599,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       if (wsGestopt){ location.reload(); return; }
       wsOoitOpen = true;
     };
-    ws.onmessage = e => { const d = JSON.parse(e.data); if (d.rf === undefined) return; st = d; toon(); srBijwerken(); if (st.eerste_start && !eigenAlGevraagd){ eigenAlGevraagd = true; openEigen(true); } };   // vlak na de start is de status nog niet compleet
+    ws.onmessage = e => { const d = JSON.parse(e.data); if (d.rf === undefined) return; st = d; toon(); srBijwerken(); if (st.eerste_start && !eigenAlGevraagd){ eigenAlGevraagd = true; openEigen(true); } driverCheck(); };   // vlak na de start is de status nog niet compleet
     ws.onclose = () => {
       $('dBron').textContent = 'Geen verbinding met het programma – draait ontvanger.py nog?'; $('dBron').style.color='#ffb347';
       if (wsOoitOpen && !wsWegTimer && !wsGestopt) wsWegTimer = setTimeout(() => {
@@ -1853,6 +1872,22 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   // ---------- EIGEN LUISTERPOST (naam op het paneel + woonplaats); eerste start: vanzelf open
   let eigenGekozen = null, eigenAlGevraagd = false;
   const eigenMeld = (t, goed) => { $('eigenMelding').textContent = t; $('eigenMelding').style.color = goed ? '#7fd17f' : '#ffb347'; };
+  // --- DONGLE-DRIVER: venster als de WinUSB-driver ontbreekt ---
+  let driverLater = false, driverOpen = false;
+  function driverCheck(){
+    if (st.driver_ontbreekt && !driverLater && !driverOpen){ driverOpen = true; $('driverMelding').textContent = ''; open('driverScherm'); $('driverKnop').focus(); }
+    else if (!st.driver_ontbreekt && driverOpen){ driverOpen = false; dicht('driverScherm'); }
+  }
+  $('driverLater').onclick = () => { driverLater = true; driverOpen = false; dicht('driverScherm'); };
+  $('driverKnop').onclick = async () => {
+    $('driverMelding').textContent = 'Even geduld…';
+    try{
+      const d = await (await fetch('/driver', {method:'POST'})).json();
+      if (d.ok) $('driverMelding').textContent = 'Zadig is gestart. Klik daar op Install Driver.';
+      else if (d.geweigerd) $('driverMelding').textContent = 'Geen toestemming gegeven. Klik nog een keer op DRIVER INSTALLEREN en kies Ja.';
+      else { $('driverMelding').textContent = 'Zadig niet gevonden. De downloadpagina wordt geopend: download Zadig en start het.'; if (d.web) window.open(d.web, '_blank'); }
+    }catch(e){ $('driverMelding').textContent = 'Geen verbinding met EasyDX.'; }
+  };
   async function openEigen(welkom){
     const d = await (await fetch('/eigen')).json();
     if (d.tester){ alert('In een testversie liggen de naam en de plaats vast.'); return; }

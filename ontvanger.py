@@ -706,6 +706,9 @@ class Motor(threading.Thread):
         fs = dab.FS if s["mode"] == "DAB" else dsp.FS
         self.dev_fs = fs
         self.abuf.zet_dab(s["mode"] == "DAB")
+        if DEMO and os.environ.get("DX_TEST_GEEN_DRIVER") and not getattr(self, "_test_driver_ok", False):
+            from rtlsdr_dll import open_fout
+            raise open_fout(-12)               # alleen om het venster DONGLE-DRIVER te testen
         if DEMO:
             self.dev = dsp.DemoBron()
             self.dev.zet_ppm(s["ppm_dongle"].get("DEMO", 0))
@@ -1259,7 +1262,9 @@ class Motor(threading.Thread):
                 try:
                     self.open()
                     self.hc = None
+                    self.driver_ontbreekt = False
                 except SdrFout as e:
+                    self.driver_ontbreekt = getattr(e, "code", None) == -12   # WinUSB-driver ontbreekt
                     if str(e) != getattr(self, "_laatste_openfout", None):
                         self._laatste_openfout = str(e)
                         print(str(e), flush=True)
@@ -1524,6 +1529,7 @@ class Motor(threading.Thread):
             else:
                 self.tijd_melding = None
         st["dongle"] = self.dongle_status()
+        st["driver_ontbreekt"] = bool(getattr(self, "driver_ontbreekt", False))
         self._sinpo_bij(st, uit or bool(melding))
         return st
 
@@ -1978,6 +1984,36 @@ def testversie_ok():
     return True
 
 
+def zoek_zadig():
+    """De meegeleverde Zadig in de map Dongle-driver (naast EasyDX.exe)."""
+    for map_ in (os.path.join(HIER, "Dongle-driver"), HIER):
+        if os.path.isdir(map_):
+            for naam in ["zadig.exe"] + sorted(n for n in os.listdir(map_) if n.lower().startswith("zadig") and n.lower().endswith(".exe")):
+                pad = os.path.join(map_, naam)
+                if os.path.isfile(pad):
+                    return pad
+    return None
+
+
+async def driver_handler(request):
+    """Knop DRIVER INSTALLEREN: Zadig starten (Windows vraagt zelf om toestemming)."""
+    if DEMO:
+        if os.environ.get("DX_TEST_GEEN_DRIVER"):
+            request.app["motor"]._test_driver_ok = True   # demo: doen alsof de driver nu geïnstalleerd is
+        return web.json_response({"ok": True})
+    pad = zoek_zadig()
+    if not pad or sys.platform != "win32":
+        print(t("Zadig niet gevonden in de map Dongle-driver.", "Zadig not found in the folder Dongle-driver."))
+        return web.json_response({"ok": False, "web": "https://zadig.akeo.ie"})
+    import ctypes
+    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", pad, None, os.path.dirname(pad), 1)
+    if r <= 32:
+        print(t(f"Zadig starten lukte niet (code {r}).", f"Could not start Zadig (code {r})."))
+        return web.json_response({"ok": False, "geweigerd": r == 5})
+    print(t("Zadig gestart.", "Zadig started."))
+    return web.json_response({"ok": True})
+
+
 async def taal_handler(request):
     """Het paneel geeft zijn taal door (nl/en); het zwarte venster spreekt dan dezelfde taal."""
     try:
@@ -2126,6 +2162,7 @@ def main():
     app.router.add_get("/dablog", dablog_handler)
     app.router.add_get("/kenmerk", kenmerk_handler)
     app.router.add_post("/taal", taal_handler)
+    app.router.add_post("/driver", driver_handler)
     app.router.add_post("/video/start", video_start)
     app.router.add_post("/scan/start", scan_start)
     app.router.add_get("/scan/status", scan_status)

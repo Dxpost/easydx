@@ -117,6 +117,17 @@
     'TAAL / LANGUAGE': 'TAAL / LANGUAGE',
     // venster EIGEN LUISTERPOST
     'EIGEN LUISTERPOST': 'MY LISTENING POST',
+    'DONGLE-DRIVER INSTALLEREN': 'INSTALL DONGLE DRIVER', 'DRIVER INSTALLEREN': 'INSTALL DRIVER',
+    'De dongle is gevonden, maar Windows heeft er nog niet de juiste driver voor. Dit hoeft maar één keer.': 'The dongle has been found, but Windows does not have the right driver for it yet. This is needed only once.',
+    'Klik hieronder op': 'Below, click', '. Windows vraagt om toestemming: klik op': '. Windows asks for permission: click', 'Ja': 'Yes',
+    'Er opent een venster (Zadig). Daarin staat al': 'A window opens (Zadig). It already shows', 'met': 'with',
+    'Klik in dat venster op de grote knop': 'In that window, click the big button', 'en wacht even.': 'and wait a moment.',
+    'Daarna gaat EasyDX vanzelf verder. Gebeurt er na een minuut niets: haal de dongle eruit en steek hem er weer in.': 'EasyDX then continues by itself. Nothing happens after a minute? Unplug the dongle and plug it in again.',
+    'Staat er in Zadig iets anders, zoals je muis of toetsenbord? Klik dan niet op Install Driver, maar sluit Zadig en kijk in de HANDLEIDING.': 'Does Zadig show something else, like your mouse or keyboard? Then do not click Install Driver; close Zadig and check the MANUAL.',
+    'Zadig is gestart. Klik daar op Install Driver.': 'Zadig has started. Click Install Driver there.',
+    'Geen toestemming gegeven. Klik nog een keer op DRIVER INSTALLEREN en kies Ja.': 'No permission given. Click INSTALL DRIVER again and choose Yes.',
+    'Zadig niet gevonden. De downloadpagina wordt geopend: download Zadig en start het.': 'Zadig not found. The download page opens: download Zadig and start it.',
+    'Geen verbinding met EasyDX.': 'No connection with EasyDX.', 'Even geduld…': 'Please wait…',
     'Welkom bij EasyDX! Vul eenmalig je naam en woonplaats in. Wijzigen kan later via de BRON-regel (venster DONGLE) → EIGEN LUISTERPOST.':
       'Welcome to EasyDX! Enter your name and home town once. You can change them later via the SOURCE line (DONGLE window) → MY LISTENING POST.',
     'Naam op het paneel': 'Name on the panel', 'Woonplaats': 'Home town',

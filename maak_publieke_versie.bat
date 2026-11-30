@@ -74,6 +74,7 @@ copy /y LICENSE.txt dist\EasyDX\ >nul
 mkdir dist\EasyDX\Dongle-driver
 copy /y zadig.exe dist\EasyDX\Dongle-driver\ >nul
 copy /y RTL-SDR_dongle.cfg dist\EasyDX\Dongle-driver\ >nul
+copy /y zadig.ini dist\EasyDX\Dongle-driver\ >nul
 (
   echo @echo off
   echo cd /d "%%~dp0"

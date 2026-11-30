@@ -129,6 +129,7 @@ def open_fout(r):
                                             "and start again."))
     e = SdrFout(f"{kort} (code {r})")
     e.uitleg = lang
+    e.code = r
     return e
 
 
