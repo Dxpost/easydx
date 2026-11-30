@@ -24,3 +24,4 @@ driver/rtlsdr.dll
 driver/msvcr100.dll
 driver/pthread*.dll
 driver/libdabkern.so
+zadig*.exe

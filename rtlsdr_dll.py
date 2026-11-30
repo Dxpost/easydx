@@ -73,8 +73,9 @@ class SdrFout(Exception):
 # libusb-foutcodes bij het openen: (korte tekst voor het display, uitleg voor het zwarte venster)
 OPEN_FOUTEN = {
     -12: ("Driver ontbreekt → Zadig (HANDLEIDING)",
-          "De WinUSB-driver staat er nog niet op. Start Zadig: Options -> List All Devices -> "
-          "kies 'Bulk-In, Interface (Interface 0)' -> WinUSB -> Replace Driver. "
+          "De WinUSB-driver staat er nog niet op. Start Zadig (map Dongle-driver, of zadig.akeo.ie): "
+          "Device -> Load Preset Device -> RTL-SDR_dongle.cfg -> Install Driver. Of met de hand: "
+          "Options -> List All Devices -> 'Bulk-In, Interface (Interface 0)' -> WinUSB -> Replace Driver. "
           "Daarna de dongle eruit en weer in, en dit programma opnieuw starten."),
     -3:  ("Geen toegang → ander SDR-programma dicht",
           "Er draait waarschijnlijk nog een ander SDR-programma (SDR#, SDR++, SDR Console) of een "
@@ -93,8 +94,9 @@ OPEN_FOUTEN = {
 
 OPEN_FOUTEN_EN = {
     -12: ("Driver missing → Zadig (MANUAL)",
-          "The WinUSB driver is not installed yet. Start Zadig: Options -> List All Devices -> "
-          "choose 'Bulk-In, Interface (Interface 0)' -> WinUSB -> Replace Driver. "
+          "The WinUSB driver is not installed yet. Start Zadig (folder Dongle-driver, or zadig.akeo.ie): "
+          "Device -> Load Preset Device -> RTL-SDR_dongle.cfg -> Install Driver. Or by hand: "
+          "Options -> List All Devices -> 'Bulk-In, Interface (Interface 0)' -> WinUSB -> Replace Driver. "
           "Then unplug and re-insert the dongle, and start this program again."),
     -3:  ("No access → close other SDR program",
           "Another SDR program (SDR#, SDR++, SDR Console) or a second EasyDX is probably still "

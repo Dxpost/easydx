@@ -18,6 +18,8 @@ The program contains components by others, under their own license:
  - Tables from the DAB standard, partly following welle.io – GNU GPL version 2.
  - Python libraries: numpy, scipy (BSD), aiohttp (Apache 2.0),
    sounddevice (MIT), imageio-ffmpeg (BSD; ffmpeg itself LGPL/GPL).
+ - Zadig (folder Dongle-driver), by Pete Batard / Akeo – GNU GPL version 3.
+   Included unchanged. Source: https://github.com/pbatard/libwdi and https://zadig.akeo.ie
  - Looking up places in the DX log: data © OpenStreetMap contributors (ODbL),
    via Nominatim (https://nominatim.openstreetmap.org). Only the place name is sent.
 

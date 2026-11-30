@@ -18,6 +18,8 @@ In het programma zitten onderdelen van anderen, onder hun eigen licentie:
  - Tabellen uit de DAB-norm, deels naar het voorbeeld van welle.io – GNU GPL versie 2.
  - Python-bibliotheken: numpy, scipy (BSD), aiohttp (Apache 2.0),
    sounddevice (MIT), imageio-ffmpeg (BSD; ffmpeg zelf LGPL/GPL).
+ - Zadig (map Dongle-driver), van Pete Batard / Akeo – GNU GPL versie 3.
+   Ongewijzigd meegeleverd. Bron: https://github.com/pbatard/libwdi en https://zadig.akeo.ie
  - Plaatsen opzoeken in het DX-logboek: gegevens © OpenStreetMap-bijdragers (ODbL),
    via Nominatim (https://nominatim.openstreetmap.org). Alleen de plaatsnaam wordt verstuurd.
 

@@ -37,6 +37,20 @@ if not exist "driver\rtlsdr.dll" (
   )
 )
 
+rem --- Zadig (dongle-driver) moet in deze map staan ---
+if not exist "zadig.exe" (
+  for %%f in (zadig-*.exe) do copy /y "%%f" zadig.exe >nul
+)
+if not exist "zadig.exe" (
+  echo LET OP: Zadig staat niet in deze map.
+  echo Download Zadig van https://zadig.akeo.ie  (bovenaan: Zadig 2.x^)
+  echo en zet het bestand in deze map:
+  echo   %~dp0
+  echo Start daarna dit bestand opnieuw.
+  pause
+  exit /b 1
+)
+
 echo Onderdelen installeren (eenmalig, duurt even)...
 %PY% -m pip install --upgrade pip >nul
 %PY% -m pip install -r requirements.txt pyinstaller
@@ -57,6 +71,9 @@ copy /y HANDLEIDING.txt dist\EasyDX\ >nul
 copy /y LICENTIE.txt dist\EasyDX\ >nul
 copy /y MANUAL.txt dist\EasyDX\ >nul
 copy /y LICENSE.txt dist\EasyDX\ >nul
+mkdir dist\EasyDX\Dongle-driver
+copy /y zadig.exe dist\EasyDX\Dongle-driver\ >nul
+copy /y RTL-SDR_dongle.cfg dist\EasyDX\Dongle-driver\ >nul
 (
   echo @echo off
   echo cd /d "%%~dp0"
