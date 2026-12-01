@@ -117,6 +117,7 @@
     'TAAL / LANGUAGE': 'TAAL / LANGUAGE',
     // venster EIGEN LUISTERPOST
     'EIGEN LUISTERPOST': 'MY LISTENING POST',
+    'FACEBOOKGROEP EASYDX': 'EASYDX FACEBOOK GROUP', 'Vragen of ideeën? Kijk in de groep of stel je vraag daar': 'Questions or ideas? Have a look in the group or ask there (mainly Dutch, English welcome)',
     'DONGLE-DRIVER INSTALLEREN': 'INSTALL DONGLE DRIVER', 'DRIVER INSTALLEREN': 'INSTALL DRIVER',
     'De dongle is gevonden, maar Windows heeft er nog niet de juiste driver voor. Dit hoeft maar één keer.': 'The dongle has been found, but Windows does not have the right driver for it yet. This is needed only once.',
     'Klik hieronder op': 'Below, click', '. Windows vraagt om toestemming: klik op': '. Windows asks for permission: click', 'Ja': 'Yes',

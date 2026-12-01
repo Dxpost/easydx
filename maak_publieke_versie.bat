@@ -71,6 +71,7 @@ copy /y HANDLEIDING.txt dist\EasyDX\ >nul
 copy /y LICENTIE.txt dist\EasyDX\ >nul
 copy /y MANUAL.txt dist\EasyDX\ >nul
 copy /y LICENSE.txt dist\EasyDX\ >nul
+copy /y "Facebookgroep EasyDX.url" dist\EasyDX\ >nul
 mkdir dist\EasyDX\Dongle-driver
 copy /y zadig.exe dist\EasyDX\Dongle-driver\ >nul
 copy /y RTL-SDR_dongle.cfg dist\EasyDX\Dongle-driver\ >nul
