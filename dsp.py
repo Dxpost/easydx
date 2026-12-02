@@ -246,8 +246,11 @@ class Ontvanger:
         self.sam = SamPll()
         self.dc = np.zeros(1)
         self.zi_dc = np.zeros(1)
-        # 200 Hz hoogdoorlaat voor AM/SAM: weg met brom (50/100 Hz) en DC
-        self.hp_b, self.hp_a = butter(4, 200, "highpass", fs=FA)
+        # Hoogdoorlaat voor AM/SAM/FM. Standaard zacht (80 Hz, 2e orde): DC en gerommel weg, de bas blijft.
+        # Met NOTCH aan streng (200 Hz, 4e orde): brom van 50/100/150 Hz helemaal weg (wens tester 2 dec).
+        self.hp_zacht = butter(2, 80, "highpass", fs=FA)
+        self.hp_streng = butter(4, 200, "highpass", fs=FA)
+        self.hp_b, self.hp_a = self.hp_zacht
         self.zi_hp = lfilter_zi(self.hp_b, self.hp_a) * 0.0
         self.zi_dc_ssb = np.zeros(1)
         self.zet_filter("AM", 6000)
@@ -273,6 +276,15 @@ class Ontvanger:
         self.zi_de = np.zeros(1)
         self.clip = 0.0
         self.piek = 0.0
+
+    def _hoogdoorlaat(self, a):
+        """Bromfilter: zacht (80 Hz) of, met NOTCH aan, streng (200 Hz)."""
+        b, a_ = self.hp_streng if getattr(self.ruisfilter, "notch", False) else self.hp_zacht
+        if b is not self.hp_b:
+            self.hp_b, self.hp_a = b, a_
+            self.zi_hp = lfilter_zi(b, a_) * 0.0
+        uit, self.zi_hp = lfilter(self.hp_b, self.hp_a, a, zi=self.zi_hp)
+        return uit
 
     def zet_filter(self, mode, bw):
         if mode == self.mode and bw == self.bw:
@@ -396,7 +408,7 @@ class Ontvanger:
             if self.scoop and d is not None:
                 self._scoop_vul(y, d)
             a = a.astype(np.float64)
-            a, self.zi_hp = lfilter(self.hp_b, self.hp_a, a, zi=self.zi_hp)
+            a = self._hoogdoorlaat(a)
             audio = a.astype(np.float32)
         elif self.mode == "FM":
             return (self._fm(y) * volume).astype(np.float32)
@@ -455,7 +467,7 @@ class Ontvanger:
             # afstemindicator: gemiddelde frequentie = draaggolf-afwijking
             self.fm_offset += 0.2 * (float(np.median(hz)) - self.fm_offset)
         a, self.zi_de = lfilter(self.de_b, self.de_a, hz / 2500.0 * 0.35, zi=self.zi_de)
-        a, self.zi_hp = lfilter(self.hp_b, self.hp_a, a, zi=self.zi_hp)
+        a = self._hoogdoorlaat(a)
         # zacht open/dicht (geen klik)
         doel = 1.0 if self.fm_open else 0.0
         g = np.linspace(self.fm_gain, doel, len(a)) if doel != self.fm_gain else np.full(len(a), doel)

@@ -258,7 +258,7 @@
     'Scanner uit': 'Scanner off', 'NB, noise blanker': 'NB, noise blanker',
     'Noise blanker: knipt korte tikken en knetters weg (pomp, schakelaars, bougies)': 'Noise blanker: cuts out short clicks and crackles (pumps, switches, spark plugs)',
     'Ruisonderdrukking: dempt het gelijkmatige geruis': 'Noise reduction: damps steady hiss',
-    'Notch: haalt netbrom (50 Hz) en fluittonen automatisch weg': 'Notch: automatically removes mains hum (50 Hz) and whistles',
+    'Notch: haalt netbrom (50 Hz) en fluittonen automatisch weg, en de lage tonen onder 200 Hz. Uit = volle klank met bas': 'Notch: automatically removes mains hum (50 Hz) and whistles, and the low tones below 200 Hz. Off = full sound with bass',
     'Bandscan: zoekt alle stations in de huidige band · SCANNER: stopt bij signaal (loopt de scanner, dan zet deze knop hem uit)': 'Band scan: finds all stations in the current band · SCANNER: stops on a signal (if the scanner is running, this button switches it off)',
     'Waterval: het spectrum rond de afgestemde frequentie, als bewegend beeld – zwakke draaggolven zie je als strepen. Klik in de waterval = daarheen afstemmen': 'Waterfall: the spectrum around the tuned frequency as a moving picture – weak carriers show up as streaks. Click in the waterfall = tune there',
     'Geheugens: je favoriete stations': 'Memories: your favourite stations',

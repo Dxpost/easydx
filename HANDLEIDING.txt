@@ -105,6 +105,8 @@ BEDIENING IN HET KORT
   of draai met het muiswiel.
 - VOL: volume (pijltjestoets omhoog en omlaag kan ook).
 - NB, NR, NOTCH: ruisfilters. Kijk naar de S/N: hoger is beter.
+  NOTCH haalt ook netbrom weg en snijdt dan de lage tonen onder 200 Hz af.
+  Uit = volle klank met bas.
 - SCAN: zoekt zenders in de band; SCANNER loopt kanaal voor kanaal en stopt op
   een signaal. GEVOELIG vindt ook zwakke zenders.
 - WATERVAL: beeld van de band; klik erin om af te stemmen.

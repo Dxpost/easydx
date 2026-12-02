@@ -105,6 +105,8 @@ OPERATION IN SHORT
   or turn it with the mouse wheel.
 - VOL: volume (the up and down arrow keys also work).
 - NB, NR, NOTCH: noise filters. Look at the S/N: higher is better.
+  NOTCH also removes mains hum and then cuts the low tones below 200 Hz.
+  Off = full sound with bass.
 - SCAN: finds stations in the band; SCANNER steps channel by channel and stops on
   a signal. SENSITIVE also finds weak stations.
 - WATERFALL: picture of the band; click in it to tune.
