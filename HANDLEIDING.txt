@@ -132,20 +132,22 @@ Eenmalig instellen:
   rechts). Bij veel Yaesu-rotors, zoals de G-400, is dat zuid.
 - NOORD IJKEN: stem af op een sterke zender waarvan de richting op de
   ZENDER-regel staat, kies je antenne (loop of richtantenne) en klik
-  NOORD IJKEN. De antenne gaat een keer rond; EasyDX onthoudt de
+  NOORD IJKEN. De antenne gaat een keer rond (een loop een halve slag);
+  EasyDX onthoudt de
   correctie. De rotor zelf blijft hetzelfde.
 
 Welke knop wanneer?
 - De zender staat al op de ZENDER-regel (uit je DX-logboek of de
   zendmastlijst): DRAAI NAAR ZENDER. Klaar in een paar seconden.
 - Richting onbekend (piraat, nieuwe zender): ZOEK BESTE RICHTING.
-  De antenne gaat een keer rond en draait naar de beste S/N.
+  De antenne gaat een keer rond (een loop een halve slag) en draait
+  naar de beste S/N.
 - Storing of een buurzender zit in de weg: ook ZOEK BESTE RICHTING.
   Hij kijkt naar de S/N; soms is het beter de storing in het nulpunt te
   zetten dan recht op de zender te wijzen. Dat vindt hij vanzelf.
 - Een bepaalde stoorzender weg hebben: stem af op de stoorzender,
   ZOEK NULPUNT, en stem daarna terug.
-Zoeken duurt een paar minuten: niet afstemmen tijdens het zoeken. Fadet
+Zoeken duurt een paar minuten (een loop de helft): niet afstemmen. Fadet
 het signaal sterk, dan kan de uitslag verschuiven; doe het dan nog eens.
 
 Een loop ontvangt van voren en van achteren even goed. Daarom toont de

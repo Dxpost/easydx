@@ -403,8 +403,8 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
           <button class="lknop" id="rotorStop" style="background:#5a1a17">STOP</button>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="lknop" id="rotorZoekSn" title="De antenne gaat in stappen één keer rond en meet onderweg de S/N; daarna draait hij naar de richting met de hoogste S/N">ZOEK BESTE RICHTING</button>
-          <button class="lknop" id="rotorZoekNul" title="Stem af op de stoorzender: de antenne gaat één keer rond en draait daarna naar de richting met het zwakste signaal (nulpunt)">ZOEK NULPUNT</button>
+          <button class="lknop" id="rotorZoekSn" title="De antenne gaat in stappen één keer rond (een loop een halve slag) en meet onderweg de S/N; daarna draait hij naar de richting met de hoogste S/N">ZOEK BESTE RICHTING</button>
+          <button class="lknop" id="rotorZoekNul" title="Stem af op de stoorzender: de antenne gaat één keer rond (een loop een halve slag) en draait daarna naar de richting met het zwakste signaal (nulpunt)">ZOEK NULPUNT</button>
         </div>
         <div id="rotorUitslag" style="font-size:15px;margin-top:10px;color:#9fd8ff;line-height:1.45"></div>
       </div>
@@ -420,7 +420,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       <button class="lknop" id="rotorOffsetZet">ZET</button>
       <button class="lknop" id="rotorOffsetWis">WISSEN</button>
     </div>
-    <div style="color:#bdbdbd;font-size:14px;margin-top:6px;line-height:1.45">Staat je rotor niet precies op het noorden? Stem af op een <b>sterke zender waarvan de richting bekend is</b> (staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond; bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).</div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:6px;line-height:1.45">Staat je rotor niet precies op het noorden? Stem af op een <b>sterke zender waarvan de richting bekend is</b> (staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond (een loop een halve slag); bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).</div>
     <h3 style="margin:18px 0 6px;font-size:18px;font-weight:600">Verbinding</h3>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <select id="rotorSoort" style="font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px">
@@ -439,7 +439,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
         <option value="zuid">zuid (180°)</option>
       </select>
     </div>
-    <div style="color:#bdbdbd;font-size:14px;margin-top:8px;line-height:1.45"><b>PstRotator:</b> zet in PstRotator <b>Setup → UDP Control</b> aan; adres 127.0.0.1 (zelfde pc), poort 12000. PstRotator blijft je rotor gewoon besturen, EasyDX geeft alleen de richting door.<br><b>Hamlib rotctld:</b> standaardpoort 4533 (ook PstRotator kan zo'n server zijn).<br><b>COM-poort (GS-232):</b> rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.<br><b>Aanslag:</b> waar je rotor begint en eindigt (meter helemaal links of rechts); bij veel Yaesu-rotors (zoals de G-400) is dat zuid.<br>Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (+ wat stappen); niet afstemmen tijdens het zoeken.</div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:8px;line-height:1.45"><b>PstRotator:</b> zet in PstRotator <b>Setup → UDP Control</b> aan; adres 127.0.0.1 (zelfde pc), poort 12000. PstRotator blijft je rotor gewoon besturen, EasyDX geeft alleen de richting door.<br><b>Hamlib rotctld:</b> standaardpoort 4533 (ook PstRotator kan zo'n server zijn).<br><b>COM-poort (GS-232):</b> rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.<br><b>Aanslag:</b> waar je rotor begint en eindigt (meter helemaal links of rechts); bij veel Yaesu-rotors (zoals de G-400) is dat zuid.<br>Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (bij een loop een halve slag); niet afstemmen tijdens het zoeken.</div>
   </div>
 </div>
 

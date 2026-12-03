@@ -21,6 +21,7 @@ op de zender (±90°), bij een richtantenne wijst het maximum naar de zender. In
 ruwe stand van de rotor; alleen naar het paneel toe (en bij draaien vanaf het paneel) telt de offset mee.
 """
 import json
+import math
 import os
 import re
 import socket
@@ -411,8 +412,10 @@ class Rotor:
         st = self.meting() or {}
         if self.az is None:
             return
-        stappen = zoekplan(self.az, self.cfg.get("aanslag", "noord"))
-        self.zoek = {"wat": "dbm" if wat == "dbm" else "sn", "stappen": stappen, "stap": 0, "punten": [],
+        loop = self.cfg.get("antenne", "loop") == "loop"
+        aanslag = self.cfg.get("aanslag", "noord")
+        stappen = zoekplan_loop(self.az, aanslag) if loop else zoekplan(self.az, aanslag)
+        self.zoek = {"loop": loop, "aanslag": aanslag, "wat": "dbm" if wat == "dbm" else "sn", "stappen": stappen, "stap": 0, "punten": [],
                      "f": st.get("f"), "mode": st.get("mode"), "t_stap": time.time(), "az_vorig": self.az,
                      "t_beweeg": time.time(), "doel": round(stappen[0]), "extra": 0, "ijk": ijk}
         self.uitslag = None
@@ -429,6 +432,8 @@ class Rotor:
         waarde = st.get(z["wat"])
         if az is not None and waarde is not None:
             z["punten"].append((hoek(az), float(waarde)))
+            if z.get("loop"):                              # loop: voor en achter gelijk → halve slag is genoeg
+                z["punten"].append((hoek(az + 180.0), float(waarde)))
         nu = time.time()
         if abs(az - z["az_vorig"]) > 0.5:
             z["az_vorig"], z["t_beweeg"] = az, nu
@@ -465,7 +470,10 @@ class Rotor:
             self._bewaar()
         self.uitslag = u
         if u.get("beste") is not None:
-            self._draai(u["beste"])                        # ruwe stand: blijft dezelfde fysieke richting
+            doel = u["beste"]
+            if z.get("loop") and self.az is not None:      # loop: van de twee gelijke standen de dichtstbijzijnde
+                doel = min((doel, hoek(doel + 180.0)), key=lambda d: afstand_langs(self.az, d, z.get("aanslag", "noord")))
+            self._draai(doel)                              # ruwe stand: blijft dezelfde fysieke richting
 
 
 def ijk_offset(richting, gevonden_ruw, antenne, oud):
@@ -491,6 +499,39 @@ def zoekplan(az, aanslag="noord"):
     if aanslag == "zuid":
         return [hoek(x + 180.0) for x in _plan(hoek(az - 180.0), 5.0, 355.0)]
     return _plan(hoek(az), 2.0, 358.0)
+
+
+def _rand(aanslag):
+    """(draaiing, laagste, hoogste) van het bereik in een assenstelsel met de aanslag op 0/360."""
+    return (180.0, 5.0, 355.0) if aanslag == "zuid" else (0.0, 2.0, 358.0)
+
+
+def afstand_langs(van, naar, aanslag="noord"):
+    """Hoeveel graden de rotor moet draaien van 'van' naar 'naar' zonder over de aanslag te gaan."""
+    rot, _lo, _hi = _rand(aanslag)
+    return abs(hoek(naar - rot) - hoek(van - rot))
+
+
+def zoekplan_loop(az, aanslag="noord", boog=200.0):
+    """Loop: voor en achter gelijk, dus een halve slag (180° + marge) meten is genoeg. Vanaf de huidige stand
+    de kant op waar ruimte is tot de aanslag; is er aan geen van beide kanten genoeg ruimte, dan eerst naar
+    het verste uiteinde en zo nodig terug (het meten stopt zodra alle standen gemeten zijn)."""
+    rot, lo, hi = _rand(aanslag)
+    q = hoek(az - rot)
+    if hi - q >= boog:
+        doelen = [q + boog]
+    elif q - lo >= boog:
+        doelen = [q - boog]
+    elif hi - q >= q - lo:
+        doelen = [hi, lo]
+    else:
+        doelen = [lo, hi]
+    route, nu = [], q
+    for d in doelen:                                    # stappen van max. 90°: de rotor gaat de bedoelde kant op
+        n = max(1, int(math.ceil(abs(d - nu) / 90.0)))
+        route += [nu + (d - nu) * k / n for k in range(1, n + 1)]
+        nu = d
+    return [round(hoek(x + rot), 1) for x in route]
 
 
 def _plan(az, laag, hoog):

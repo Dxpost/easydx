@@ -136,20 +136,22 @@ One-time setup:
   right). On many Yaesu rotators, such as the G-400, that is south.
 - NORTH CALIBRATION: tune to a strong station whose bearing is shown on
   the STATION line, choose your antenna (loop or beam) and click NORTH
-  CALIBRATION. The antenna turns once; EasyDX remembers the correction.
+  CALIBRATION. The antenna turns once (a loop half a turn); EasyDX
+  remembers the correction.
   The rotator itself stays the same.
 
 Which button when?
 - The station is already on the STATION line (from your DX log or the
   transmitter list): TURN TO STATION. Done in a few seconds.
 - Bearing unknown (pirate, new station): FIND BEST BEARING.
-  The antenna turns once and then goes to the best S/N.
+  The antenna turns once (a loop half a turn) and then goes to the
+  best S/N.
 - Noise or a neighbouring station is in the way: also FIND BEST BEARING.
   It looks at the S/N; sometimes putting the noise in the null is better
   than pointing straight at the station. It finds that by itself.
 - To get rid of one particular interfering station: tune to it, FIND
   NULL, then tune back.
-Searching takes a few minutes: do not tune while searching. If the signal
+Searching takes a few minutes (a loop half that): do not tune meanwhile. If the signal
 fades strongly the result may shift; just do it again.
 
 A loop receives equally well from the front and the back. That is why the
