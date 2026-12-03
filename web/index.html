@@ -646,7 +646,28 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   // welke gelogde zender nu op de ZENDER-regel staat (wisselt om de 3 s als er meer op deze frequentie zijn)
   function logToon(){
     const a = (st.logtx && st.logtx.alle) || [];
+    const k = logRotorKeuze();
+    if (k) return k.t;                     // rotor wijst duidelijk naar één van de zenders: die blijft staan
     return a.length > 1 ? a[Math.floor(Date.now() / 3000) % a.length] : st.logtx;
+  }
+  const logGraden = t => { const m = String((t && t.richting) || '').match(/([\d.,]+)\s*°/); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+  // Meer zenders gelogd op deze frequentie en een rotor aan de pc: welke zender past bij de stand van de rotor?
+  // Loop: voor en achter gelijk (richting ±180°). Alleen een keuze als de rotor stilstaat, binnen 45° van één
+  // zender wijst en de volgende zender minstens 40° verder ligt; heeft een zender geen richting, dan geen keuze.
+  function logRotorKeuze(){
+    const a = (st.logtx && st.logtx.alle) || [], r = st.rotor;
+    if (a.length < 2 || !r || r.soort === 'uit' || r.az == null || r.zoek || r.doel != null) return null;
+    const loop = (r.antenne || 'loop') === 'loop';
+    const L = [];
+    for (const t of a){
+      const g = logGraden(t); if (g == null) return null;
+      let d = Math.abs(((g - r.az) % 360 + 540) % 360 - 180);
+      if (loop) d = Math.min(d, 180 - d);
+      L.push([t, d]);
+    }
+    L.sort((p, q) => p[1] - q[1]);
+    if (L[0][1] > 45 || L[1][1] - L[0][1] < 40) return null;
+    return {t: L[0][0], afw: Math.round(L[0][1]), volgende: Math.round(L[1][1]), az: Math.round(r.az)};
   }
   // ---------- schermlezer (NVDA): verborgen lijst met alle gegevens + korte meldingen
   const srGetal = (x, dec) => (+x.toFixed(dec)).toLocaleString('nl-NL', {maximumFractionDigits: dec, useGrouping: false});
@@ -688,6 +709,8 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     if (st.tx){ const t = st.tx; R.push(['Zendmast', [t.zender, t.plaats + (t.land ? ' ' + t.land : ''), t.km != null ? t.km + ' kilometer' : '', t.richting != null ? 'richting ' + t.richting + ' graden' : ''].filter(Boolean).join(', ')]); }
     else if (st.logtx){
       const L = (st.logtx.alle && st.logtx.alle.length) ? st.logtx.alle : [st.logtx];
+      const k = logRotorKeuze();
+      if (k) R.push(['Past bij de rotorstand', [k.t.station, k.t.locatie, k.t.richting].filter(Boolean).join(', ')]);
       if (L.length > 1) R.push(['Uit logboek', L.length + ' zenders op deze frequentie, welke nu uitzendt is onbekend']);
       L.forEach(t => R.push([L.length > 1 ? 'Misschien' : 'Uit logboek', [t.station, t.locatie, t.km ? t.km + ' kilometer' : '', t.richting].filter(Boolean).join(', ')]));
     }
@@ -902,17 +925,17 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     else if (st.logtx){
       // eerder gelogd op deze frequentie: naam, locatie, afstand en richting uit je eigen DX-logboek
       // meer zenders op deze frequentie gelogd: om de 3 s de volgende, met '?' (het programma weet niet wie er nu uitzendt)
-      const t = logToon(), meer = (st.logtx.alle || []).length > 1;
+      const t = logToon(), meer = (st.logtx.alle || []).length > 1, rk0 = meer ? logRotorKeuze() : null;
       // richting kort (hele graden, voor de rotor) en vóór de plaats: past een lange plaatsnaam niet, dan valt alleen die weg
       const m = String(t.richting || '').match(/([\d.,]+)\s*°\s*\(?\s*([A-Z]{1,3})?/);
       const rk = m ? Math.round(parseFloat(m[1].replace(',', '.'))) + '°' + (m[2] ? ' ' + m[2] : '') : (t.richting || '');
       // "radio" voor of achter de naam laten we op het display weg (het gaat altijd om radio); in het logboek blijft het staan
       const kort = String(t.station || '').replace(/^radio\s+|\s+radio$/i, '').trim();
       const naam = /[a-z]{2}/i.test(kort) ? kort : t.station;
-      $('dBron').textContent = [naam + (meer ? '?' : ''), rk, t.km ? t.km + ' km' : '', t.locatie].filter(Boolean).join(' · ');
-      $('dBron').title = meer
+      $('dBron').textContent = [naam + (meer ? (rk0 ? '? (rotor)' : '?') : ''), rk, t.km ? t.km + ' km' : '', t.locatie].filter(Boolean).join(' · ');
+      $('dBron').title = (rk0 ? `Rotor staat op ${rk0.az}°: deze zender past daar het best bij (${rk0.afw}° ernaast, de volgende ${rk0.volgende}°) – het display wisselt nu niet.\n` : '') + (meer
         ? `Op deze frequentie heb je ${st.logtx.alle.length} verschillende zenders gelogd – het display wisselt ertussen (?: welke er nu uitzendt weet het programma niet):\n` + st.logtx.alle.map(a => '• ' + [a.station, a.locatie, a.km ? a.km + ' km' : '', a.richting, 'gelogd ' + a.datum].filter(Boolean).join(' · ')).join('\n') + '\n' + (st.bron || '')
-        : [t.station, t.locatie, t.km ? t.km + ' km' : '', t.richting].filter(Boolean).join(' · ') + '\n' + `Uit je DX-logboek: gelogd op ${t.datum} ${t.tijd}` + '\n' + (st.bron || '');
+        : [t.station, t.locatie, t.km ? t.km + ' km' : '', t.richting].filter(Boolean).join(' · ') + '\n' + `Uit je DX-logboek: gelogd op ${t.datum} ${t.tijd}` + '\n' + (st.bron || ''));
       $('dBron').style.color = st.hapert ? '#ffb347' : '#ffd27f';
     }
     else { $('dBron').textContent = st.bron || '–'; $('dBron').title = ''; $('dBron').style.color = st.hapert ? '#ffb347' : '#f2f2f2'; }
