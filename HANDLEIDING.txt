@@ -118,6 +118,45 @@ BEDIENING IN HET KORT
 Met de muis even op een knop of regel blijven staan geeft vaak extra uitleg.
 
 
+ROTORBESTURING (ALLEEN ALS JE ROTOR AAN DE PC HANGT)
+
+Heeft je rotor een computeraansluiting (bijv. via een ERC, ARS-USB of
+PstRotator), dan kan EasyDX je antenne draaien. Klik op de BRON-regel
+(venster DONGLE) en dan op ROTORBESTURING...
+
+Eenmalig instellen:
+- Verbinding: PstRotator (UDP), Hamlib rotctld, of "Rechtstreeks via
+  COM-poort (GS-232, bijv. ERC)" met de COM-poort en 9600. Dan VERBINDEN.
+  Bij een COM-poort mag geen ander rotorprogramma tegelijk openstaan.
+- Aanslag: waar je rotor begint en eindigt (meter helemaal links of
+  rechts). Bij veel Yaesu-rotors, zoals de G-400, is dat zuid.
+- NOORD IJKEN: stem af op een sterke zender waarvan de richting op de
+  ZENDER-regel staat, kies je antenne (loop of richtantenne) en klik
+  NOORD IJKEN. De antenne gaat een keer rond; EasyDX onthoudt de
+  correctie. De rotor zelf blijft hetzelfde.
+
+Welke knop wanneer?
+- De zender staat al op de ZENDER-regel (uit je DX-logboek of de
+  zendmastlijst): DRAAI NAAR ZENDER. Klaar in een paar seconden.
+- Richting onbekend (piraat, nieuwe zender): ZOEK BESTE RICHTING.
+  De antenne gaat een keer rond en draait naar de beste S/N.
+- Storing of een buurzender zit in de weg: ook ZOEK BESTE RICHTING.
+  Hij kijkt naar de S/N; soms is het beter de storing in het nulpunt te
+  zetten dan recht op de zender te wijzen. Dat vindt hij vanzelf.
+- Een bepaalde stoorzender weg hebben: stem af op de stoorzender,
+  ZOEK NULPUNT, en stem daarna terug.
+Zoeken duurt een paar minuten: niet afstemmen tijdens het zoeken. Fadet
+het signaal sterk, dan kan de uitslag verschuiven; doe het dan nog eens.
+
+Een loop ontvangt van voren en van achteren even goed. Daarom toont de
+uitslag twee richtingen, bijv. "104° / 284°". Het maximum van een loop is
+breed, het nulpunt is scherp.
+
+Meer zenders gelogd op dezelfde frequentie? Wijst de rotor duidelijk naar
+een van die zenders, dan blijft die op de ZENDER-regel staan met
+"? (rotor)" erachter, in plaats van te wisselen.
+
+
 VOOR BLINDEN EN SLECHTZIENDEN (NVDA)
 
 EasyDX werkt met de schermlezer NVDA. Start NVDA vóór EasyDX.

@@ -122,6 +122,45 @@ Note: numbers on the panel use a decimal comma (100,7 MHz), as is usual in
 the Netherlands. You may type a point or a comma.
 
 
+ROTATOR CONTROL (ONLY IF YOUR ROTATOR IS CONNECTED TO THE PC)
+
+If your rotator has a computer connection (e.g. via an ERC, ARS-USB or
+PstRotator), EasyDX can turn your antenna. Click the SOURCE line
+(DONGLE window) and then ROTOR CONTROL...
+
+One-time setup:
+- Connection: PstRotator (UDP), Hamlib rotctld, or "Directly via COM
+  port (GS-232, e.g. ERC)" with the COM port and 9600. Then CONNECT.
+  With a COM port, no other rotator program may be open at the same time.
+- End stop: where your rotator starts and ends (meter fully left or
+  right). On many Yaesu rotators, such as the G-400, that is south.
+- NORTH CALIBRATION: tune to a strong station whose bearing is shown on
+  the STATION line, choose your antenna (loop or beam) and click NORTH
+  CALIBRATION. The antenna turns once; EasyDX remembers the correction.
+  The rotator itself stays the same.
+
+Which button when?
+- The station is already on the STATION line (from your DX log or the
+  transmitter list): TURN TO STATION. Done in a few seconds.
+- Bearing unknown (pirate, new station): FIND BEST BEARING.
+  The antenna turns once and then goes to the best S/N.
+- Noise or a neighbouring station is in the way: also FIND BEST BEARING.
+  It looks at the S/N; sometimes putting the noise in the null is better
+  than pointing straight at the station. It finds that by itself.
+- To get rid of one particular interfering station: tune to it, FIND
+  NULL, then tune back.
+Searching takes a few minutes: do not tune while searching. If the signal
+fades strongly the result may shift; just do it again.
+
+A loop receives equally well from the front and the back. That is why the
+result shows two bearings, e.g. "104° / 284°". The maximum of a loop is
+broad, the null is sharp.
+
+Logged several stations on the same frequency? If the rotator clearly
+points at one of them, that station stays on the STATION line with
+"? (rotor)" after it, instead of alternating.
+
+
 FOR BLIND AND VISUALLY IMPAIRED USERS (NVDA)
 
 EasyDX works with the NVDA screen reader. Start NVDA before EasyDX.
