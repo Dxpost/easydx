@@ -1878,9 +1878,13 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     if (u && u.fout){ $('rotorUitslag').textContent = u.fout; $('rotorVerloop').setAttribute('d', ''); }
     else if (u){
       const een = u.wat === 'dbm' ? ' dBm' : ' dB';
+      // loop: voor en achter gelijk → beide richtingen tonen (bijv. 104° / 284°)
+      const lp = (r.antenne || 'loop') === 'loop';
+      const tw = g => lp ? `${Math.round(g) % 360}° / ${(Math.round(g) + 180) % 360}°` : `${Math.round(g)}°`;
+      const lpUitleg = lp ? ' <span style="color:#bdbdbd">(loop: voor en achter gelijk)</span>' : '';
       $('rotorUitslag').innerHTML = u.wat === 'dbm'
-        ? `Nulpunt (zwakste signaal): <b>${Math.round(u.beste)}°</b> (${u.beste_w}${een}) · sterkst: ${Math.round(u.slechtste)}° (${u.slechtste_w}${een}) · verschil ${(u.slechtste_w - u.beste_w).toFixed(1)} dB`
-        : `Beste richting: <b>${Math.round(u.beste)}°</b> (S/N ${u.beste_w}${een}) · slechtste: ${Math.round(u.slechtste)}° (S/N ${u.slechtste_w}${een}) · verschil ${(u.beste_w - u.slechtste_w).toFixed(1)} dB`;
+        ? `Nulpunt (zwakste signaal): <b>${tw(u.beste)}</b> (${u.beste_w}${een}) · sterkst: ${tw(u.slechtste)} (${u.slechtste_w}${een}) · verschil ${(u.slechtste_w - u.beste_w).toFixed(1)} dB` + lpUitleg
+        : `Beste richting: <b>${tw(u.beste)}</b> (S/N ${u.beste_w}${een}) · slechtste: ${tw(u.slechtste)} (S/N ${u.slechtste_w}${een}) · verschil ${(u.beste_w - u.slechtste_w).toFixed(1)} dB` + lpUitleg;
       if (u.ijk){
         const v = (u.ijk.verschil > 0 ? '+' : '') + String(u.ijk.verschil).replace('.', ',');
         $('rotorUitslag').innerHTML = `Noord geijkt op een zender op ${u.ijk.richting}°: ${u.ijk.antenne === 'loop' ? 'nulpunt' : 'maximum'} gevonden. ` +

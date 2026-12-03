@@ -182,7 +182,7 @@
     'Verbinden met': 'Connecting to', 'Verbinden…': 'Connecting…',
     'Stem eerst af op een zender waarvan de richting op de ZENDER-regel staat': 'First tune to a station whose bearing is shown on the STATION line',
     'COM-poort': 'COM port', 'Baudrate': 'Baud rate', 'Adres': 'Address', 'Poort': 'Port',
-    'Nulpunt (zwakste signaal):': 'Null (weakest signal):', 'Beste richting:': 'Best bearing:', 'Correctie': 'Correction',
+    'Nulpunt (zwakste signaal):': 'Null (weakest signal):', '(loop: voor en achter gelijk)': '(loop: front and back are the same)', 'Beste richting:': 'Best bearing:', 'Correctie': 'Correction',
     // venster DX-LOGBOEK
     'DX-LOGBOEK': 'DX LOG',
     'Alles is al ingevuld met wat de ontvanger nu hoort; pas aan wat nodig is. Ken je de locatie van een piraat, typ dan de plaats: richting en afstand komen vanzelf mee (bekende plaats uit je logboek of Excel-lijst, anders opgezocht op de kaart). dBµV is een schatting uit de S-meter van de dongle.':
