@@ -1,5 +1,5 @@
 EASYDX  –  SDR-ontvanger · 0,5 MHz – 1,7 GHz
-Versie 1.15.81
+Versie 1.15.82
 =====================================================================
 
 EENMALIG INSTALLEREN

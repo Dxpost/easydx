@@ -1016,7 +1016,13 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       const t = st.iq.bezig > 0 ? `Opname loopt… nog ${st.iq.bezig} s – niet verstemmen` : (st.iq.melding || '');
       if (t && $('dongleIqTxt').textContent !== t){ $('dongleIqTxt').textContent = t; $('dongleIqTxt').style.color = st.iq.klaar ? '#7fd17f' : '#ffcc66'; }
     }
-    if (st.versie && $('versie').textContent !== 'v' + st.versie){ $('versie').textContent = 'v' + st.versie; $('srKop').textContent = 'EasyDX ontvangst, versie ' + st.versie; }
+    if (st.versie && $('versie').textContent !== 'v' + st.versie){
+      $('versie').textContent = 'v' + st.versie; $('srKop').textContent = 'EasyDX ontvangst, versie ' + st.versie;
+      // aangepaste versie (bestanden wijken af van het origineel): oranje, met uitleg onder de muis
+      const aangepast = / aangepast$/.test(st.versie);
+      $('versie').style.color = aangepast ? '#c77a1f' : '';
+      $('versie').title = aangepast ? 'Aangepaste versie: iemand heeft de programmabestanden veranderd. Vragen hierover graag aan de maker van deze versie.' : '';
+    }
     if (st.paneel_naam && $('gravure').textContent !== st.paneel_naam){
       $('gravure').textContent = st.paneel_naam;
       const g = $('gravure'); g.style.fontSize = '26px';            // lange naam: kleiner graveren zodat hij past

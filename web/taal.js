@@ -182,7 +182,7 @@
     'Verbinden met': 'Connecting to', 'Verbinden…': 'Connecting…',
     'Stem eerst af op een zender waarvan de richting op de ZENDER-regel staat': 'First tune to a station whose bearing is shown on the STATION line',
     'COM-poort': 'COM port', 'Baudrate': 'Baud rate', 'Adres': 'Address', 'Poort': 'Port',
-    'Nulpunt (zwakste signaal):': 'Null (weakest signal):', '(loop: voor en achter gelijk)': '(loop: front and back are the same)', 'Beste richting:': 'Best bearing:', 'Correctie': 'Correction',
+    'Nulpunt (zwakste signaal):': 'Null (weakest signal):', 'Aangepaste versie: iemand heeft de programmabestanden veranderd. Vragen hierover graag aan de maker van deze versie.': 'Modified version: someone has changed the program files. Please ask the maker of this version about it.', '(loop: voor en achter gelijk)': '(loop: front and back are the same)', 'Beste richting:': 'Best bearing:', 'Correctie': 'Correction',
     // venster DX-LOGBOEK
     'DX-LOGBOEK': 'DX LOG',
     'Alles is al ingevuld met wat de ontvanger nu hoort; pas aan wat nodig is. Ken je de locatie van een piraat, typ dan de plaats: richting en afstand komen vanzelf mee (bekende plaats uit je logboek of Excel-lijst, anders opgezocht op de kaart). dBµV is een schatting uit de S-meter van de dongle.':
@@ -371,6 +371,9 @@
     ['Laatste regels uit {}', 'Latest lines from {}'],
     ['ALLEEN {}', 'ONLY {}'],
     ['KOPIEER NIEUWE REGELS {}', 'COPY NEW LINES {}'],
+    ['EasyDX ontvangst, versie {} aangepast', 'EasyDX reception, version {} modified'],
+    ['v{} aangepast', 'v{} modified'],
+    ['EasyDX software, versie {} aangepast', 'EasyDX software, version {} modified'],
     ['EasyDX ontvangst, versie {}', 'EasyDX reception, version {}'],
     ['{} zenders op deze frequentie{}', '{} stations on this frequency{}'],
     ['Misschien: {}', 'Maybe: {}'],

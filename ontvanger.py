@@ -39,10 +39,14 @@ try:                       # alleen in een persoonlijke testversie aanwezig
 except ImportError:
     tester_cfg = None
 import eigen
+import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.81"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.82"                     # ook subtiel op het paneel (rechts naast het logo)
+# zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
+ECHT, ANDERS = echtheid.controleer(BRON)
+VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
 INSTELLINGEN = os.path.join(HIER, "instellingen.json")
 ROTOR = None                       # rotorbesturing (rotor.py), gemaakt bij het starten
 TROPO = None                       # tropo-verwachting (tropo.py), gemaakt bij het starten
@@ -1576,7 +1580,7 @@ class Motor(threading.Thread):
                 "dbm": round(float(dbm), 1), "sn": round(float(snr), 1),
                 "ruis": round(float(dbm - snr), 1), "rec": self.wav is not None,
                 "bron": self.bron + (f" · {self.diag}" if self.diag else ""), "melding": melding,
-            "paneel_naam": EIGEN["naam"], "eerste_start": EIGEN["eerste_start"], "versie": VERSIE,
+            "paneel_naam": EIGEN["naam"], "eerste_start": EIGEN["eerste_start"], "versie": VERSIE_TOON,
                 "hapert": "haperingen" in self.diag, "afwijking": None,
             }
         if s["f"] < HF_GRENS and getattr(self.dev, "is_v4", False):
@@ -1622,7 +1626,7 @@ class Motor(threading.Thread):
             "dbm": round(float(dbm), 1), "sn": round(float(self.rx.sn), 1),
             "ruis": round(float(self.rx.ruis_dbfs - rf), 1), "rec": self.wav is not None,
             "bron": self.bron + (f" · {self.diag}" if self.diag else ""), "melding": melding,
-            "paneel_naam": EIGEN["naam"], "eerste_start": EIGEN["eerste_start"], "versie": VERSIE,
+            "paneel_naam": EIGEN["naam"], "eerste_start": EIGEN["eerste_start"], "versie": VERSIE_TOON,
             "hapert": "haperingen" in self.diag,
             "afwijking": (None if self.rx.afwijking is None or uit else round(float(self.rx.afwijking))),
             "scanner": None if uit or self.staat.scanner is None else (self.sc_fase or "zoek"),
@@ -2108,6 +2112,9 @@ def start_zwartvenster_log():
     if not isinstance(sys.stderr, ZwartVensterLog) and sys.stderr is not None:
         sys.stderr = ZwartVensterLog(sys.stderr)
     print(t(f"===== EasyDX {VERSIE} gestart {time.strftime('%d-%m-%Y %H:%M:%S')} =====", f"===== EasyDX {VERSIE} started {time.strftime('%d-%m-%Y %H:%M:%S')} ====="))
+    if not ECHT:
+        print(t("Let op: dit is een AANGEPASTE versie van EasyDX (niet van DX Luisterpost). Afwijkend: ",
+                "Note: this is a MODIFIED version of EasyDX (not made by DX Luisterpost). Different: ") + ", ".join(ANDERS[:8]))
 
 
 def main():
