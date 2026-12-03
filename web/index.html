@@ -433,8 +433,13 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       <span id="rotorAdresLab">adres</span><input id="rotorAdres" list="rotorComLijst" style="width:130px;font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px 6px"><datalist id="rotorComLijst"></datalist>
       <span id="rotorPoortLab">poort</span><input id="rotorPoort" inputmode="numeric" style="width:70px;font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px 6px">
       <button class="lknop" id="rotorVerbind">VERBINDEN</button>
+      <span style="margin-left:8px">aanslag</span>
+      <select id="rotorAanslag" title="Waar zit de aanslag (het begin- en eindpunt) van je rotor? Bijv. Yaesu G-400 vaak op zuid. Nodig om bij ZOEKEN en NOORD IJKEN zo weinig mogelijk te draaien" style="font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px">
+        <option value="noord">noord (0°)</option>
+        <option value="zuid">zuid (180°)</option>
+      </select>
     </div>
-    <div style="color:#bdbdbd;font-size:14px;margin-top:8px;line-height:1.45"><b>PstRotator:</b> zet in PstRotator <b>Setup → UDP Control</b> aan; adres 127.0.0.1 (zelfde pc), poort 12000. PstRotator blijft je rotor gewoon besturen, EasyDX geeft alleen de richting door.<br><b>Hamlib rotctld:</b> standaardpoort 4533 (ook PstRotator kan zo'n server zijn).<br><b>COM-poort (GS-232):</b> rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.<br>Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (+ wat stappen); niet afstemmen tijdens het zoeken.</div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:8px;line-height:1.45"><b>PstRotator:</b> zet in PstRotator <b>Setup → UDP Control</b> aan; adres 127.0.0.1 (zelfde pc), poort 12000. PstRotator blijft je rotor gewoon besturen, EasyDX geeft alleen de richting door.<br><b>Hamlib rotctld:</b> standaardpoort 4533 (ook PstRotator kan zo'n server zijn).<br><b>COM-poort (GS-232):</b> rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.<br><b>Aanslag:</b> waar je rotor begint en eindigt (meter helemaal links of rechts); bij veel Yaesu-rotors (zoals de G-400) is dat zuid.<br>Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (+ wat stappen); niet afstemmen tijdens het zoeken.</div>
   </div>
 </div>
 
@@ -1844,7 +1849,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     $('rotorIjk').title = zr == null ? 'Stem eerst af op een zender waarvan de richting op de ZENDER-regel staat' : '';
     const offTxt = (r.offset > 0 ? '+' : '') + String(r.offset).replace('.', ',') + '°';
     $('rotorOffset').textContent = 'correctie ' + offTxt;
-    if (!rotorAntGezet){ $('rotorAnt').value = r.antenne || 'loop'; rotorAntGezet = true; }
+    if (!rotorAntGezet){ $('rotorAnt').value = r.antenne || 'loop'; $('rotorAanslag').value = r.aanslag || 'noord'; rotorAntGezet = true; }
     // uitslag van het zoeken + verloop in het kompas
     const u = r.uitslag;
     if (u && u.fout){ $('rotorUitslag').textContent = u.fout; $('rotorVerloop').setAttribute('d', ''); }
@@ -1982,6 +1987,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   $('rotorIjk').onclick = () => { const zr = zenderRichting(); if (zr != null) rotorPost('ijk', {richting: zr, antenne: $('rotorAnt').value}); };
   $('rotorOffsetZet').onclick = () => { const v = parseFloat($('rotorOffsetIn').value.replace(',', '.')); if (isFinite(v)) rotorPost('offset', {waarde: v}); };
   $('rotorOffsetWis').onclick = () => rotorPost('offset', {waarde: 0});
+  $('rotorAanslag').onchange = () => rotorPost('aanslag', {waarde: $('rotorAanslag').value});
   $('dongleSluit').onclick = () => dicht('dongleScherm');
   $('dongleKal').onclick = () => stuur('kalibreer');
   $('dongleIq').onclick = () => stuur('iq_opname');

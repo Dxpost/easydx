@@ -161,6 +161,11 @@
     '(staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond; bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).':
       '(shown on the STATION line, from your DX log or the transmitter list) and click NORTH CALIBRATION. The antenna turns once; with a loop EasyDX looks for the sharp null (which is at right angles to the station), with a beam for the maximum. The difference is remembered as a correction and applies to all bearings in EasyDX (the rotator itself stays the same).',
     'Verbinding': 'Connection', 'Geen rotorbesturing': 'No rotator control',
+    'aanslag': 'end stop', 'noord (0°)': 'north (0°)', 'zuid (180°)': 'south (180°)', 'Aanslag:': 'End stop:',
+    'waar je rotor begint en eindigt (meter helemaal links of rechts); bij veel Yaesu-rotors (zoals de G-400) is dat zuid.':
+      'where your rotator starts and ends (meter fully left or right); on many Yaesu rotators (such as the G-400) that is south.',
+    'Waar zit de aanslag (het begin- en eindpunt) van je rotor? Bijv. Yaesu G-400 vaak op zuid. Nodig om bij ZOEKEN en NOORD IJKEN zo weinig mogelijk te draaien':
+      'Where is the end stop (start and end point) of your rotator? E.g. Yaesu G-400 often at south. Needed to turn as little as possible when searching and during north calibration',
     'Rechtstreeks via COM-poort (GS-232, bijv. ERC)': 'Directly via COM port (GS-232, e.g. ERC)',
     'Demo-rotor (proberen zonder rotor)': 'Demo rotator (try without a rotator)',
     'zet in PstRotator': 'in PstRotator switch', 'Setup → UDP Control': 'Setup → UDP Control',

@@ -27,7 +27,8 @@ import socket
 import threading
 import time
 
-STANDAARD = {"soort": "uit", "adres": "127.0.0.1", "poort": 12000, "offset": 0.0, "antenne": "loop"}
+STANDAARD = {"soort": "uit", "adres": "127.0.0.1", "poort": 12000, "offset": 0.0, "antenne": "loop",
+             "aanslag": "noord"}
 POORT_STANDAARD = {"pst": 12000, "rotctld": 4533, "gs232": 9600, "demo": 0, "uit": 0}
 ADRES_STANDAARD = {"pst": "127.0.0.1", "rotctld": "127.0.0.1", "gs232": "COM3"}
 SOORTEN = ("uit", "pst", "rotctld", "gs232", "demo")
@@ -50,7 +51,8 @@ class DemoRotor:
     naam = "demo-rotor"
 
     def __init__(self, cfg):
-        self.az, self.doel, self.t = 180.0, None, time.time()
+        self.zuid = cfg.get("aanslag") == "zuid"           # aanslag op zuid: intern bereik 180..540
+        self.az, self.doel, self.t = (360.0 if self.zuid else 180.0), None, time.time()
 
     def stap(self):
         nu = time.time(); dt, self.t = nu - self.t, nu
@@ -64,10 +66,15 @@ class DemoRotor:
 
     def lees(self):
         self.stap()
-        return self.az
+        return hoek(self.az) if self.zuid else self.az
 
     def draai(self, az):
-        self.stap(); self.doel = max(0.0, min(360.0, az))
+        self.stap()
+        if self.zuid:
+            az = hoek(az)
+            self.doel = az + 360.0 if az < 180.0 else az
+        else:
+            self.doel = max(0.0, min(360.0, az))
 
     def stop(self):
         self.stap(); self.doel = None
@@ -188,7 +195,7 @@ class Gs232:
         if poort.lower().startswith("com"):
             poort = poort.upper()
         try:
-            self.s = serial.Serial(poort, int(cfg["poort"] or 9600), timeout=0.6, write_timeout=1.0)
+            self.s = serial.Serial(poort, int(cfg["poort"] or 9600), timeout=0.4, write_timeout=1.0)
         except Exception as e:
             raise RuntimeError(f"{poort} kan niet geopend worden – juiste COM-poort, en geen ander rotorprogramma open? ({e})")
         self.naam = f"GS-232 op {poort}"
@@ -199,13 +206,26 @@ class Gs232:
         self.s.write((tekst + "\r").encode("ascii"))
 
     def lees(self):
-        self.s.reset_input_buffer()
-        self._schrijf("C")
-        antw = self.s.read_until(b"\r").decode("ascii", "ignore")
-        m = re.search(r"(?:AZ\s*=\s*|\+)(\d{1,4}(?:\.\d+)?)", antw) or re.search(r"(\d{1,3}(?:\.\d+)?)", antw)
-        if not m:
-            raise RuntimeError("Geen (bruikbaar) antwoord van de rotorinterface – juiste COM-poort en baudrate?")
-        return float(m.group(1))
+        """Stand opvragen. Een interface kan even traag of niet antwoorden (bijv. de ERC vlak na een
+        draai-opdracht, of een late reactie op M/S die voor het antwoord op C binnenkomt): dan tot 3 keer
+        opnieuw, en losse regels zonder stand overslaan."""
+        for poging in range(3):
+            self.s.reset_input_buffer()
+            self._schrijf("C")
+            eind, buf = time.time() + 1.2, ""
+            while time.time() < eind:
+                stuk = self.s.read_until(b"\r").decode("ascii", "ignore")
+                if not stuk:
+                    break
+                buf += stuk
+                m = re.search(r"(?:AZ\s*=\s*|\+)(\d{1,4}(?:\.\d+)?)", buf)
+                if m:
+                    return float(m.group(1))
+                m = re.fullmatch(r"[\s\r\n]*(\d{1,3}(?:\.\d+)?)\s*\r?\n?", stuk)
+                if m:
+                    return float(m.group(1))
+            time.sleep(0.2)
+        raise RuntimeError("Geen (bruikbaar) antwoord van de rotorinterface – juiste COM-poort en baudrate?")
 
     def draai(self, az):
         self._schrijf(f"M{int(round(az)) % 360:03d}")
@@ -253,6 +273,7 @@ class Rotor:
         self._opdracht = []             # wachtrij (draai/stop/zoek) voor de rotordraad
         self._nieuw = True              # verbinding (opnieuw) openen
         self._t_fout = 0.0
+        self._leesfout = 0              # leesfouten op rij (pas na een paar op rij: verbinding weg)
         threading.Thread(target=self._loop, daemon=True, name="rotor").start()
 
     # ----- vanuit het paneel
@@ -277,6 +298,13 @@ class Rotor:
         except OSError:
             pass
 
+    def zet_aanslag(self, aanslag):
+        with self.lock:
+            self.cfg["aanslag"] = "zuid" if aanslag == "zuid" else "noord"
+            if self.cfg["soort"] == "demo":
+                self._nieuw = True                     # demo-rotor opnieuw, met de andere aanslag
+        self._bewaar()
+
     def zet_offset(self, graden):
         with self.lock:
             self.cfg["offset"] = round(verschil(float(graden), 0.0), 1)
@@ -296,7 +324,7 @@ class Rotor:
                          verloop=[u["verloop"][(i - k) % n] for i in range(n)])
             return {
                 "soort": self.cfg["soort"], "adres": self.cfg["adres"], "poort": self.cfg["poort"],
-                "offset": off, "antenne": self.cfg.get("antenne", "loop"),
+                "offset": off, "antenne": self.cfg.get("antenne", "loop"), "aanslag": self.cfg.get("aanslag", "noord"),
                 "naam": getattr(self.vb, "naam", ""), "verbonden": self.vb is not None and self.az is not None,
                 "az": None if self.az is None else round(hoek(self.az + off), 1),
                 "doel": None if self.doel is None else round(hoek(self.doel + off)),
@@ -338,9 +366,20 @@ class Rotor:
                 self.vb = VERBINDINGEN[cfg["soort"]](cfg)
         if not self.vb:
             return
-        az = self.vb.lees()
-        with self.lock:
-            self.az, self.fout = az, ""
+        try:
+            az = self.vb.lees()
+            self._leesfout = 0
+        except RuntimeError:
+            # één keer geen antwoord (interface even bezig) is geen ramp: vorige stand houden en het zoeken
+            # gewoon laten doorlopen; pas na 4 keer op rij (± 15 s) geldt de verbinding als weggevallen
+            self._leesfout += 1
+            if self._leesfout >= 4:
+                self._leesfout = 0
+                raise
+            az = None
+        if az is not None:
+            with self.lock:
+                self.az, self.fout = az, ""
         for actie, kw in opdr:
             if actie == "draai":                           # ware richting → ruwe stand van de rotor
                 self.zoek = None
@@ -372,7 +411,7 @@ class Rotor:
         st = self.meting() or {}
         if self.az is None:
             return
-        stappen = zoekplan(self.az)
+        stappen = zoekplan(self.az, self.cfg.get("aanslag", "noord"))
         self.zoek = {"wat": "dbm" if wat == "dbm" else "sn", "stappen": stappen, "stap": 0, "punten": [],
                      "f": st.get("f"), "mode": st.get("mode"), "t_stap": time.time(), "az_vorig": self.az,
                      "t_beweeg": time.time(), "doel": round(stappen[0]), "extra": 0, "ijk": ijk}
@@ -442,18 +481,25 @@ def ijk_offset(richting, gevonden_ruw, antenne, oud):
     return round(beste, 1)
 
 
-def zoekplan(az):
-    """Route voor één rondje meten met zo weinig mogelijk draaien. De meeste rotors hebben hun aanslag op
-    noord (0/360): eerst naar het dichtstbijzijnde uiteinde, dan in één keer naar het andere uiteinde.
-    Het meten stopt zodra alle richtingen gemeten zijn. Stappen van max. 90°, zodat ook een rotor met de
-    aanslag op zuid (PstRotator) netjes de korte weg neemt."""
-    az = hoek(az)
+def zoekplan(az, aanslag="noord"):
+    """Route voor één rondje meten met zo weinig mogelijk draaien: eerst naar het dichtstbijzijnde uiteinde,
+    dan in één keer naar het andere uiteinde. Het meten stopt zodra alle richtingen gemeten zijn. Stappen
+    van max. 90°, zodat de rotor(interface) steeds de bedoelde kant op draait.
+    aanslag "noord" (0/360, de meeste rotors) of "zuid" (bijv. Yaesu G-400 met aanslag op 180°): bij zuid
+    wordt hetzelfde plan 180° gedraaid, met de uiteinden 5° van de aanslag af (175° en 185°), zodat een
+    interface met een overlap van een paar graden rond de aanslag (ERC: 178..540) ze niet kan verwarren."""
+    if aanslag == "zuid":
+        return [hoek(x + 180.0) for x in _plan(hoek(az - 180.0), 5.0, 355.0)]
+    return _plan(hoek(az), 2.0, 358.0)
+
+
+def _plan(az, laag, hoog):
     if az < 180:
-        heen = [az - d for d in range(90, int(az), 90)] + [2.0]
-        terug = [90.0, 180.0, 270.0, 358.0]
+        heen = [az - d for d in range(90, int(az), 90)] + [laag]
+        terug = [90.0, 180.0, 270.0, hoog]
     else:
-        heen = [az + d for d in range(90, int(358 - az), 90)] + [358.0]
-        terug = [270.0, 180.0, 90.0, 2.0]
+        heen = [az + d for d in range(90, int(hoog - az), 90)] + [hoog]
+        terug = [270.0, 180.0, 90.0, laag]
     return [hoek(x) for x in heen + terug]
 
 

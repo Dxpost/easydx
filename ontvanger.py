@@ -42,7 +42,7 @@ import eigen
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.78"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.79"                     # ook subtiel op het paneel (rechts naast het logo)
 INSTELLINGEN = os.path.join(HIER, "instellingen.json")
 ROTOR = None                       # rotorbesturing (rotor.py), gemaakt bij het starten
 TROPO = None                       # tropo-verwachting (tropo.py), gemaakt bij het starten
@@ -1762,6 +1762,8 @@ async def rotor_actie(req):
             ROTOR.zet_offset(float(str(c.get("waarde") or 0).replace(",", ".")))
         except ValueError:
             return web.json_response({"fout": "Ongeldige correctie"}, status=400)
+    elif a == "aanslag":
+        ROTOR.zet_aanslag(c.get("waarde"))
     elif a == "poorten":
         return web.json_response(rotor.com_poorten())
     return web.json_response(ROTOR.status())
