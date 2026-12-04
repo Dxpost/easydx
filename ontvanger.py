@@ -43,7 +43,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.82"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.83"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -1755,7 +1755,9 @@ async def rotor_actie(req):
         except (TypeError, ValueError):
             return web.json_response({"fout": "Ongeldige richting"}, status=400)
     elif a in ("stop", "zoek"):
-        ROTOR.opdracht(a, wat=c.get("wat", "sn"))
+        ROTOR.opdracht(a, wat=c.get("wat", "sn"), sleutel=c.get("sleutel"))
+    elif a == "vergeet":
+        ROTOR.vergeet(c.get("sleutel"))
     elif a == "ijk":
         try:
             ROTOR.opdracht("ijk", richting=float(str(c.get("richting")).replace(",", ".")), antenne=c.get("antenne"))

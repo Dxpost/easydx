@@ -28,6 +28,8 @@ import socket
 import threading
 import time
 
+HF_GRENS = 30e6          # onder deze frequentie gedraagt een loop zich als 'kleine loop' (8-patroon)
+
 STANDAARD = {"soort": "uit", "adres": "127.0.0.1", "poort": 12000, "offset": 0.0, "antenne": "loop",
              "aanslag": "noord"}
 POORT_STANDAARD = {"pst": 12000, "rotctld": 4533, "gs232": 9600, "demo": 0, "uit": 0}
@@ -299,6 +301,11 @@ class Rotor:
         except OSError:
             pass
 
+    def vergeet(self, sleutel):
+        with self.lock:
+            (self.cfg.get("geleerd") or {}).pop(str(sleutel), None)
+        self._bewaar()
+
     def zet_aanslag(self, aanslag):
         with self.lock:
             self.cfg["aanslag"] = "zuid" if aanslag == "zuid" else "noord"
@@ -334,6 +341,8 @@ class Rotor:
                                             "van": len(z["stappen"]), "punten": len(z["punten"]),
                                             "ijk": z.get("ijk") is not None},
                 "uitslag": u,
+                "geleerd": {k: {"az": round(hoek(v["az"] + off), 1), "sn": v.get("sn"), "loop": v.get("loop"), "t": v.get("t")}
+                            for k, v in (self.cfg.get("geleerd") or {}).items()},
             }
 
     # ----- rotordraad
@@ -389,13 +398,19 @@ class Rotor:
                 self.zoek, self.doel = None, None
                 self.vb.stop()
             elif actie == "zoek":
-                self._zoek_start(kw.get("wat", "sn"))
+                self._zoek_start(kw.get("wat", "sn"), sleutel=kw.get("sleutel"))
             elif actie == "ijk":                           # noord ijken op een zender met bekende richting
                 ant = "richt" if kw.get("antenne") == "richt" else "loop"
-                with self.lock:
-                    self.cfg["antenne"] = ant
-                self._bewaar()
-                self._zoek_start("sn" if ant == "richt" else "dbm", ijk=float(kw["richting"]) % 360)
+                f = (self.meting() or {}).get("f") or 0
+                if ant == "loop" and not 0 < f < HF_GRENS:
+                    # boven 30 MHz is de loop geen 'kleine loop' meer: geen voorspelbaar nulpunt → niet ijken
+                    self.uitslag = {"fout": "Noord ijken met een loop kan alleen op middengolf/kortegolf (onder 30 MHz): "
+                                            "stem af op een sterke MG- of KG-zender waarvan de richting bekend is."}
+                else:
+                    with self.lock:
+                        self.cfg["antenne"] = ant
+                    self._bewaar()
+                    self._zoek_start("sn" if ant == "richt" else "dbm", ijk=float(kw["richting"]) % 360)
         if az is None:
             return
         if self.doel is not None and abs(verschil(az, self.doel)) <= 2.5:
@@ -408,16 +423,20 @@ class Rotor:
         self.vb.draai(self.doel)
 
     # ----- zoeken
-    def _zoek_start(self, wat, ijk=None):
+    def _zoek_start(self, wat, ijk=None, sleutel=None):
         st = self.meting() or {}
         if self.az is None:
             return
-        loop = self.cfg.get("antenne", "loop") == "loop"
+        # loop onder 30 MHz: voor en achter gelijk → halve slag; daarboven (FM, VHF) is het patroon van een loop
+        # van ± 1 m onvoorspelbaar (meerdere lobben, polarisatie, reflecties) → altijd een hele slag
+        f = st.get("f") or 0
+        loop = self.cfg.get("antenne", "loop") == "loop" and 0 < f < HF_GRENS
         aanslag = self.cfg.get("aanslag", "noord")
         stappen = zoekplan_loop(self.az, aanslag) if loop else zoekplan(self.az, aanslag)
         self.zoek = {"loop": loop, "aanslag": aanslag, "wat": "dbm" if wat == "dbm" else "sn", "stappen": stappen, "stap": 0, "punten": [],
                      "f": st.get("f"), "mode": st.get("mode"), "t_stap": time.time(), "az_vorig": self.az,
-                     "t_beweeg": time.time(), "doel": round(stappen[0]), "extra": 0, "ijk": ijk}
+                     "t_beweeg": time.time(), "doel": round(stappen[0]), "extra": 0, "ijk": ijk,
+                     "sleutel": sleutel if wat != "dbm" else None}
         self.uitslag = None
         self._draai(stappen[0])
 
@@ -460,6 +479,7 @@ class Rotor:
     def _zoek_klaar(self):
         z, self.zoek = self.zoek, None
         u = uitslag(z["punten"], z["wat"])
+        u["loop"] = bool(z.get("loop"))                    # halve slag, voor/achter gelijk (alleen loop onder 30 MHz)
         if z.get("ijk") is not None and u.get("beste") is not None:
             oud = float(self.cfg.get("offset") or 0.0)
             nieuw = ijk_offset(z["ijk"], u["beste"], self.cfg.get("antenne", "loop"), oud)
@@ -468,6 +488,19 @@ class Rotor:
             with self.lock:
                 self.cfg["offset"] = nieuw
             self._bewaar()
+        if (z.get("sleutel") and u.get("beste") is not None and z.get("ijk") is None
+                and (u.get("beste_w") or 0) - (u.get("slechtste_w") or 0) >= 3.0):   # alleen een duidelijk verschil
+            # beste richting onthouden voor deze zender: DRAAI NAAR ZENDER gebruikt hem voortaan (ruwe stand,
+            # dus een latere noordcorrectie verandert de fysieke richting niet)
+            with self.lock:
+                g = self.cfg.setdefault("geleerd", {})
+                g[str(z["sleutel"])[:80]] = {"az": round(u["beste"], 1), "sn": u.get("beste_w"),
+                                            "loop": bool(z.get("loop")), "t": time.strftime("%Y-%m-%d %H:%M")}
+                if len(g) > 300:                           # oudste weg
+                    for k in sorted(g, key=lambda k: g[k].get("t", ""))[:len(g) - 300]:
+                        del g[k]
+            self._bewaar()
+            u["geleerd"] = True
         self.uitslag = u
         if u.get("beste") is not None:
             doel = u["beste"]

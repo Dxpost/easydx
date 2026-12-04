@@ -147,7 +147,14 @@ Welke knop wanneer?
   zetten dan recht op de zender te wijzen. Dat vindt hij vanzelf.
 - Een bepaalde stoorzender weg hebben: stem af op de stoorzender,
   ZOEK NULPUNT, en stem daarna terug.
-Zoeken duurt een paar minuten (een loop de helft): niet afstemmen. Fadet
+- ZOEK BESTE RICHTING onthoudt de gevonden richting voor die zender (als
+  het verschil minstens 3 dB is). DRAAI NAAR ZENDER gebruikt daarna die
+  gemeten richting ("gemeten" op de knop); VERGEET GEMETEN zet hem terug.
+- Op FM/VHF (boven 30 MHz) gedraagt een loop zich anders: meerdere lobben,
+  polarisatie en weerkaatsingen. De beste richting ligt daar vaak niet
+  richting de zendmast. Zoeken gaat dan altijd een hele slag rond, en noord
+  ijken met een loop kan alleen op middengolf/kortegolf.
+Zoeken duurt een paar minuten (een loop op MG/KG de helft): niet afstemmen. Fadet
 het signaal sterk, dan kan de uitslag verschuiven; doe het dan nog eens.
 
 Een loop ontvangt van voren en van achteren even goed. Daarom toont de

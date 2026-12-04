@@ -151,7 +151,14 @@ Which button when?
   than pointing straight at the station. It finds that by itself.
 - To get rid of one particular interfering station: tune to it, FIND
   NULL, then tune back.
-Searching takes a few minutes (a loop half that): do not tune meanwhile. If the signal
+- FIND BEST BEARING remembers the bearing it found for that station (if
+  the difference is at least 3 dB). TURN TO STATION then uses that measured
+  bearing ("measured" on the button); FORGET MEASURED undoes it.
+- On FM/VHF (above 30 MHz) a loop behaves differently: several lobes,
+  polarisation and reflections. The best bearing there is often not towards
+  the transmitter. Searching then always takes a full turn, and north
+  calibration with a loop only works on medium wave/shortwave.
+Searching takes a few minutes (a loop on MW/SW half that): do not tune meanwhile. If the signal
 fades strongly the result may shift; just do it again.
 
 A loop receives equally well from the front and the back. That is why the

@@ -395,6 +395,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
         <div id="rotorMelding" style="font-size:16px;margin-bottom:10px;color:#bdbdbd">–</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
           <button class="lknop" id="rotorNaarZender" title="Draai naar de richting die op de ZENDER-regel staat (uit je DX-logboek of de zendmastlijst)">DRAAI NAAR ZENDER</button>
+          <button class="lknop" id="rotorVergeet" style="display:none" title="De gemeten beste richting voor deze zender vergeten; DRAAI NAAR ZENDER gebruikt dan weer de richting naar de zender">VERGEET GEMETEN</button>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
           <span style="font-size:16px">Richting</span>
@@ -403,8 +404,8 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
           <button class="lknop" id="rotorStop" style="background:#5a1a17">STOP</button>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="lknop" id="rotorZoekSn" title="De antenne gaat in stappen één keer rond (een loop een halve slag) en meet onderweg de S/N; daarna draait hij naar de richting met de hoogste S/N">ZOEK BESTE RICHTING</button>
-          <button class="lknop" id="rotorZoekNul" title="Stem af op de stoorzender: de antenne gaat één keer rond (een loop een halve slag) en draait daarna naar de richting met het zwakste signaal (nulpunt)">ZOEK NULPUNT</button>
+          <button class="lknop" id="rotorZoekSn" title="De antenne gaat in stappen één keer rond (een loop op MG/KG een halve slag) en meet onderweg de S/N; daarna draait hij naar de richting met de hoogste S/N en onthoudt die voor DRAAI NAAR ZENDER">ZOEK BESTE RICHTING</button>
+          <button class="lknop" id="rotorZoekNul" title="Stem af op de stoorzender: de antenne gaat één keer rond (een loop op MG/KG een halve slag) en draait daarna naar de richting met het zwakste signaal (nulpunt)">ZOEK NULPUNT</button>
         </div>
         <div id="rotorUitslag" style="font-size:15px;margin-top:10px;color:#9fd8ff;line-height:1.45"></div>
       </div>
@@ -420,7 +421,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       <button class="lknop" id="rotorOffsetZet">ZET</button>
       <button class="lknop" id="rotorOffsetWis">WISSEN</button>
     </div>
-    <div style="color:#bdbdbd;font-size:14px;margin-top:6px;line-height:1.45">Staat je rotor niet precies op het noorden? Stem af op een <b>sterke zender waarvan de richting bekend is</b> (staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond (een loop een halve slag); bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).</div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:6px;line-height:1.45">Staat je rotor niet precies op het noorden? Stem af op een <b>sterke zender waarvan de richting bekend is</b> (staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond (een loop een halve slag; met een loop alleen op MG/KG); bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).</div>
     <h3 style="margin:18px 0 6px;font-size:18px;font-weight:600">Verbinding</h3>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <select id="rotorSoort" style="font-size:16px;background:#111;color:#f2f2f2;border:1px solid #555;border-radius:4px;padding:4px">
@@ -439,7 +440,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
         <option value="zuid">zuid (180°)</option>
       </select>
     </div>
-    <div style="color:#bdbdbd;font-size:14px;margin-top:8px;line-height:1.45"><b>PstRotator:</b> zet in PstRotator <b>Setup → UDP Control</b> aan; adres 127.0.0.1 (zelfde pc), poort 12000. PstRotator blijft je rotor gewoon besturen, EasyDX geeft alleen de richting door.<br><b>Hamlib rotctld:</b> standaardpoort 4533 (ook PstRotator kan zo'n server zijn).<br><b>COM-poort (GS-232):</b> rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.<br><b>Aanslag:</b> waar je rotor begint en eindigt (meter helemaal links of rechts); bij veel Yaesu-rotors (zoals de G-400) is dat zuid.<br>Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (bij een loop een halve slag); niet afstemmen tijdens het zoeken.</div>
+    <div style="color:#bdbdbd;font-size:14px;margin-top:8px;line-height:1.45"><b>PstRotator:</b> zet in PstRotator <b>Setup → UDP Control</b> aan; adres 127.0.0.1 (zelfde pc), poort 12000. PstRotator blijft je rotor gewoon besturen, EasyDX geeft alleen de richting door.<br><b>Hamlib rotctld:</b> standaardpoort 4533 (ook PstRotator kan zo'n server zijn).<br><b>COM-poort (GS-232):</b> rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.<br><b>Aanslag:</b> waar je rotor begint en eindigt (meter helemaal links of rechts); bij veel Yaesu-rotors (zoals de G-400) is dat zuid.<br>Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (bij een loop op MG/KG een halve slag); niet afstemmen tijdens het zoeken.</div>
   </div>
 </div>
 
@@ -657,7 +658,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   function logRotorKeuze(){
     const a = (st.logtx && st.logtx.alle) || [], r = st.rotor;
     if (a.length < 2 || !r || r.soort === 'uit' || r.az == null || r.zoek || r.doel != null) return null;
-    const loop = (r.antenne || 'loop') === 'loop';
+    const loop = (r.antenne || 'loop') === 'loop' && st.f < 30e6;
     const L = [];
     for (const t of a){
       const g = logGraden(t); if (g == null) return null;
@@ -1832,6 +1833,21 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     }
     g.innerHTML = h;
   })();
+  // sleutel voor een onthouden (gemeten) beste richting: frequentie + RDS-PI of zendernaam uit het logboek
+  function zenderSleutel(){
+    if (!st.f) return null;
+    const fk = st.f < 30e6 ? Math.round(st.f / 1000) + 'k' : (st.f / 1e6).toFixed(2) + 'M';
+    const lt = st.logtx ? logToon() : null;
+    return fk + '|' + ((st.rds && st.rds.pi) || (lt && lt.station) || '');
+  }
+  // gemeten beste richting (met ZOEK BESTE RICHTING) voor de zender waar je nu op staat, of null
+  function geleerdeRichting(){
+    const g = (st.rotor && st.rotor.geleerd) || {}, k = zenderSleutel();
+    if (!k) return null;
+    if (g[k]) return Object.assign({sleutel: k}, g[k]);
+    const fk = k.split('|')[0] + '|', L = Object.keys(g).filter(x => x.startsWith(fk));
+    return L.length === 1 ? Object.assign({sleutel: L[0]}, g[L[0]]) : null;   // PI nog niet binnen: enige op deze frequentie
+  }
   // richting op de ZENDER-regel (DX-logboek of zendmastlijst) in graden, of null
   function zenderRichting(){
     if (st.tx && st.tx.richting != null) return Math.round(+st.tx.richting);
@@ -1869,13 +1885,20 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     else m = `Verbonden (${r.naam}) · stand ${Math.round(r.az)}°`;
     $('rotorMelding').textContent = m;
     $('rotorMelding').style.color = r.fout ? '#ffb347' : '#bdbdbd';
-    const zr = zenderRichting();
-    $('rotorNaarZender').textContent = zr == null ? 'DRAAI NAAR ZENDER' : `DRAAI NAAR ZENDER (${zr}°)`;
-    $('rotorNaarZender').disabled = zr == null || r.az == null;
+    const zr = zenderRichting(), gl = geleerdeRichting(), vhf = st.f >= 30e6;
+    const doelZ = gl ? Math.round(gl.az) : zr;
+    $('rotorNaarZender').textContent = doelZ == null ? 'DRAAI NAAR ZENDER' : (gl ? `DRAAI NAAR ZENDER (${doelZ}°, gemeten)` : `DRAAI NAAR ZENDER (${doelZ}°)`);
+    $('rotorNaarZender').disabled = doelZ == null || r.az == null;
+    $('rotorNaarZender').title = gl
+      ? `Draait naar de beste richting die ZOEK BESTE RICHTING voor deze zender heeft gemeten (${gl.t || ''}${gl.sn != null ? ', S/N ' + gl.sn + ' dB' : ''})` + (zr != null ? `; de richting naar de zender zelf is ${zr}°` : '')
+      : 'Draai naar de richting die op de ZENDER-regel staat (uit je DX-logboek of de zendmastlijst)' + (vhf ? '. Op FM/VHF is de beste richting vaak anders: gebruik ZOEK BESTE RICHTING, dan onthoudt EasyDX die voor deze zender' : '');
+    $('rotorVergeet').style.display = gl ? '' : 'none';
     ['rotorDraai','rotorZoekSn','rotorZoekNul'].forEach(id => $(id).disabled = r.az == null || !!r.zoek);
     $('rotorIjk').textContent = zr == null ? 'NOORD IJKEN OP DEZE ZENDER' : `NOORD IJKEN OP DEZE ZENDER (${zr}°)`;
-    $('rotorIjk').disabled = zr == null || r.az == null || !!r.zoek;
-    $('rotorIjk').title = zr == null ? 'Stem eerst af op een zender waarvan de richting op de ZENDER-regel staat' : '';
+    const lusVhf = $('rotorAnt').value === 'loop' && vhf;     // loop boven 30 MHz: geen voorspelbaar nulpunt
+    $('rotorIjk').disabled = zr == null || r.az == null || !!r.zoek || lusVhf;
+    $('rotorIjk').title = lusVhf ? 'Noord ijken met een loop kan alleen op middengolf/kortegolf (onder 30 MHz): stem af op een sterke MG- of KG-zender waarvan de richting bekend is'
+      : (zr == null ? 'Stem eerst af op een zender waarvan de richting op de ZENDER-regel staat' : '');
     const offTxt = (r.offset > 0 ? '+' : '') + String(r.offset).replace('.', ',') + '°';
     $('rotorOffset').textContent = 'correctie ' + offTxt;
     if (!rotorAntGezet){ $('rotorAnt').value = r.antenne || 'loop'; $('rotorAanslag').value = r.aanslag || 'noord'; rotorAntGezet = true; }
@@ -1885,12 +1908,12 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     else if (u){
       const een = u.wat === 'dbm' ? ' dBm' : ' dB';
       // loop: voor en achter gelijk → beide richtingen tonen (bijv. 104° / 284°)
-      const lp = (r.antenne || 'loop') === 'loop';
+      const lp = u.loop != null ? !!u.loop : (r.antenne || 'loop') === 'loop';
       const tw = g => lp ? `${Math.round(g) % 360}° / ${(Math.round(g) + 180) % 360}°` : `${Math.round(g)}°`;
       const lpUitleg = lp ? ' <span style="color:#bdbdbd">(loop: voor en achter gelijk)</span>' : '';
       $('rotorUitslag').innerHTML = u.wat === 'dbm'
         ? `Nulpunt (zwakste signaal): <b>${tw(u.beste)}</b> (${u.beste_w}${een}) · sterkst: ${tw(u.slechtste)} (${u.slechtste_w}${een}) · verschil ${(u.slechtste_w - u.beste_w).toFixed(1)} dB` + lpUitleg
-        : `Beste richting: <b>${tw(u.beste)}</b> (S/N ${u.beste_w}${een}) · slechtste: ${tw(u.slechtste)} (S/N ${u.slechtste_w}${een}) · verschil ${(u.beste_w - u.slechtste_w).toFixed(1)} dB` + lpUitleg;
+        : `Beste richting: <b>${tw(u.beste)}</b> (S/N ${u.beste_w}${een}) · slechtste: ${tw(u.slechtste)} (S/N ${u.slechtste_w}${een}) · verschil ${(u.beste_w - u.slechtste_w).toFixed(1)} dB` + lpUitleg + (u.geleerd ? ' · onthouden voor DRAAI NAAR ZENDER' : (u.beste_w - u.slechtste_w < 3 ? ' · verschil te klein, niet onthouden' : ''));
       if (u.ijk){
         const v = (u.ijk.verschil > 0 ? '+' : '') + String(u.ijk.verschil).replace('.', ',');
         $('rotorUitslag').innerHTML = `Noord geijkt op een zender op ${u.ijk.richting}°: ${u.ijk.antenne === 'loop' ? 'nulpunt' : 'maximum'} gevonden. ` +
@@ -2014,8 +2037,15 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   $('rotorDraai').onclick = () => draaiNaar(parseFloat($('rotorAz').value.replace(',', '.')));
   $('rotorAz').addEventListener('keydown', e => { if (e.key === 'Enter') $('rotorDraai').click(); });
   $('rotorStop').onclick = () => rotorPost('stop');
-  $('rotorNaarZender').onclick = () => draaiNaar(zenderRichting());
-  $('rotorZoekSn').onclick = () => rotorPost('zoek', {wat:'sn'});
+  $('rotorNaarZender').onclick = () => {
+    const gl = geleerdeRichting(), r = st.rotor || {};
+    if (!gl) return draaiNaar(zenderRichting());
+    let d = gl.az;                                  // loop (MG/KG): voor en achter gelijk → de dichtstbijzijnde van de twee
+    if (gl.loop && r.az != null){ const t = (d + 180) % 360, af = x => Math.abs(((x - r.az) % 360 + 540) % 360 - 180); if (af(t) < af(d)) d = t; }
+    draaiNaar(d);
+  };
+  $('rotorVergeet').onclick = () => { const gl = geleerdeRichting(); if (gl) rotorPost('vergeet', {sleutel: gl.sleutel}); };
+  $('rotorZoekSn').onclick = () => rotorPost('zoek', {wat:'sn', sleutel: zenderSleutel()});
   $('rotorZoekNul').onclick = () => rotorPost('zoek', {wat:'dbm'});
   $('rotorIjk').onclick = () => { const zr = zenderRichting(); if (zr != null) rotorPost('ijk', {richting: zr, antenne: $('rotorAnt').value}); };
   $('rotorOffsetZet').onclick = () => { const v = parseFloat($('rotorOffsetIn').value.replace(',', '.')); if (isFinite(v)) rotorPost('offset', {waarde: v}); };

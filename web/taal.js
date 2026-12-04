@@ -158,8 +158,8 @@
     'Richtantenne (maximum naar de zender)': 'Beam antenna (maximum towards the station)',
     'Staat je rotor niet precies op het noorden? Stem af op een': 'Is your rotator not exactly aligned to north? Tune to a',
     'sterke zender waarvan de richting bekend is': 'strong station with a known bearing',
-    '(staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond (een loop een halve slag); bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).':
-      '(shown on the STATION line, from your DX log or the transmitter list) and click NORTH CALIBRATION. The antenna turns once (a loop half a turn); with a loop EasyDX looks for the sharp null (which is at right angles to the station), with a beam for the maximum. The difference is remembered as a correction and applies to all bearings in EasyDX (the rotator itself stays the same).',
+    '(staat op de ZENDER-regel, uit je DX-logboek of de zendmastlijst) en klik op NOORD IJKEN. De antenne gaat één keer rond (een loop een halve slag; met een loop alleen op MG/KG); bij een loop zoekt EasyDX het scherpe nulpunt (dat ligt dwars op de zender), bij een richtantenne het maximum. Het verschil wordt als correctie onthouden en geldt voor alle graden in EasyDX (de rotor zelf blijft hetzelfde).':
+      '(shown on the STATION line, from your DX log or the transmitter list) and click NORTH CALIBRATION. The antenna turns once (a loop half a turn; with a loop only on MW/SW); with a loop EasyDX looks for the sharp null (which is at right angles to the station), with a beam for the maximum. The difference is remembered as a correction and applies to all bearings in EasyDX (the rotator itself stays the same).',
     'Verbinding': 'Connection', 'Geen rotorbesturing': 'No rotator control',
     'aanslag': 'end stop', 'noord (0°)': 'north (0°)', 'zuid (180°)': 'south (180°)', 'Aanslag:': 'End stop:',
     'waar je rotor begint en eindigt (meter helemaal links of rechts); bij veel Yaesu-rotors (zoals de G-400) is dat zuid.':
@@ -175,8 +175,8 @@
     'Rechtstreeks:': 'Direct:',
     'rotorinterface rechtstreeks aan de pc (bijv. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); kies de COM-poort en de baudrate (meestal 9600). Geen ander rotorprogramma tegelijk open.':
       'rotator interface connected directly to the PC (e.g. ERC-M, ERC-DUO, ARS-USB, K3NG-Arduino); choose the COM port and the baud rate (usually 9600). No other rotator program open at the same time.',
-    'Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (bij een loop een halve slag); niet afstemmen tijdens het zoeken.':
-      'Searching takes about as long as your rotator needs for one full turn (half a turn with a loop); do not tune while searching.',
+    'Zoeken duurt ongeveer zo lang als je rotor nodig heeft voor één slag (bij een loop op MG/KG een halve slag); niet afstemmen tijdens het zoeken.':
+      'Searching takes about as long as your rotator needs for one full turn (half a turn with a loop on MW/SW); do not tune while searching.',
     'ZOEK BESTE RICHTING': 'FIND BEST BEARING', 'ZOEK NULPUNT': 'FIND NULL', 'NOORD IJKEN': 'NORTH CALIBRATION',
     'Geen rotorbesturing ingesteld – kies hieronder een verbinding.': 'No rotator control set up – choose a connection below.',
     'Verbinden met': 'Connecting to', 'Verbinden…': 'Connecting…',
@@ -280,11 +280,15 @@
     'DX LUISTERPOST …': 'DX LISTENING POST …',
     'Weggeklikte tropo-meldingen in de lichtkrant weer tonen': 'Show dismissed tropo messages in the ticker again',
     'Draai naar de richting die op de ZENDER-regel staat (uit je DX-logboek of de zendmastlijst)': 'Turn to the bearing shown on the STATION line (from your DX log or the transmitter list)',
-    'De antenne gaat in stappen één keer rond (een loop een halve slag) en meet onderweg de S/N; daarna draait hij naar de richting met de hoogste S/N': 'The antenna turns once in steps (a loop half a turn) and measures the S/N on the way; then it turns to the bearing with the highest S/N',
-    'Stem af op de stoorzender: de antenne gaat één keer rond (een loop een halve slag) en draait daarna naar de richting met het zwakste signaal (nulpunt)': 'Tune to the interfering station: the antenna turns once (a loop half a turn) and then turns to the bearing with the weakest signal (null)',
+    'De antenne gaat in stappen één keer rond (een loop op MG/KG een halve slag) en meet onderweg de S/N; daarna draait hij naar de richting met de hoogste S/N en onthoudt die voor DRAAI NAAR ZENDER': 'The antenna turns once in steps (a loop on MW/SW half a turn) and measures the S/N on the way; then it turns to the bearing with the highest S/N and remembers it for TURN TO STATION',
+    'Stem af op de stoorzender: de antenne gaat één keer rond (een loop op MG/KG een halve slag) en draait daarna naar de richting met het zwakste signaal (nulpunt)': 'Tune to the interfering station: the antenna turns once (a loop on MW/SW half a turn) and then turns to the bearing with the weakest signal (null)',
     // NVDA-lijst (labels)
     'Aan of uit': 'On or off', 'Klik: stereo / mono': 'Click: stereo / mono', 'niet': 'do not', 'uit': 'unticked', 'laten.': '.',
-    'DRAAI NAAR ZENDER': 'TURN TO STATION', 'NOORD IJKEN OP DEZE ZENDER': 'NORTH CALIBRATION ON THIS STATION',
+    'DRAAI NAAR ZENDER': 'TURN TO STATION', 'VERGEET GEMETEN': 'FORGET MEASURED',
+    'De gemeten beste richting voor deze zender vergeten; DRAAI NAAR ZENDER gebruikt dan weer de richting naar de zender': 'Forget the measured best bearing for this station; TURN TO STATION then uses the bearing to the station again',
+    'Draai naar de richting die op de ZENDER-regel staat (uit je DX-logboek of de zendmastlijst). Op FM/VHF is de beste richting vaak anders: gebruik ZOEK BESTE RICHTING, dan onthoudt EasyDX die voor deze zender': 'Turn to the bearing shown on the STATION line (from your DX log or the transmitter list). On FM/VHF the best bearing is often different: use FIND BEST BEARING and EasyDX will remember it for this station',
+    'Noord ijken met een loop kan alleen op middengolf/kortegolf (onder 30 MHz): stem af op een sterke MG- of KG-zender waarvan de richting bekend is': 'North calibration with a loop only works on medium wave/shortwave (below 30 MHz): tune to a strong MW or SW station whose bearing is known',
+    'Noord ijken met een loop kan alleen op middengolf/kortegolf (onder 30 MHz): stem af op een sterke MG- of KG-zender waarvan de richting bekend is.': 'North calibration with a loop only works on medium wave/shortwave (below 30 MHz): tune to a strong MW or SW station whose bearing is known.', 'NOORD IJKEN OP DEZE ZENDER': 'NORTH CALIBRATION ON THIS STATION',
     'DX LUISTERPOST': 'DX LISTENING POST', 'DAB ensemble': 'DAB ensemble', 'DAB zender': 'DAB station', 'PI-code': 'PI code', 'RDS zender': 'RDS station',
     'Ontvanger: uit': 'Receiver: off',
     'NB aan': 'NB on', 'NB uit': 'NB off', 'NR aan': 'NR on', 'NR uit': 'NR off', 'NOTCH aan': 'NOTCH on', 'NOTCH uit': 'NOTCH off',
@@ -359,7 +363,12 @@
     ['Zoeken… stap {} van {} (naar {}) · {} metingen – niet afstemmen', 'Searching… step {} of {} (to {}) · {} measurements – do not tune'],
     ['Draait naar {}…', 'Turning to {}…'],
     ['Verbonden ({}) · stand {}', 'Connected ({}) · position {}'],
+    ['DRAAI NAAR ZENDER ({}°, gemeten)', 'TURN TO STATION ({}°, measured)'],
     ['DRAAI NAAR ZENDER ({})', 'TURN TO STATION ({})'],
+    ['Draait naar de beste richting die ZOEK BESTE RICHTING voor deze zender heeft gemeten ({}); de richting naar de zender zelf is {}°', 'Turns to the best bearing that FIND BEST BEARING measured for this station ({}); the bearing to the station itself is {}°'],
+    ['Draait naar de beste richting die ZOEK BESTE RICHTING voor deze zender heeft gemeten ({})', 'Turns to the best bearing that FIND BEST BEARING measured for this station ({})'],
+    ['Beste richting: {} · onthouden voor DRAAI NAAR ZENDER', 'Best bearing: {} · remembered for TURN TO STATION'],
+    ['Beste richting: {} · verschil te klein, niet onthouden', 'Best bearing: {} · difference too small, not remembered'],
     ['NOORD IJKEN OP DEZE ZENDER ({})', 'NORTH CALIBRATION ON THIS STATION ({})'],
     ['({}) · sterkst: {} ({}) · verschil {} dB', '({}) · strongest: {} ({}) · difference {} dB'],
     ['(S/N {}) · slechtste: {} (S/N {}) · verschil {} dB', '(S/N {}) · worst: {} (S/N {}) · difference {} dB'],
