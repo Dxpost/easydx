@@ -43,7 +43,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.83"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.84"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -1832,7 +1832,10 @@ async def banden_lijst(request):
 
 async def dxlog_plaats(req):
     naam = req.query.get("naam", "")
-    return web.json_response(await asyncio.get_running_loop().run_in_executor(None, dxlog.zoek_plaats, naam))
+    f_hz = dxlog.freq_hz(req.query.get("freq", "")) or None
+    zdb = getattr(req.app["motor"], "zdb", None)
+    return web.json_response(await asyncio.get_running_loop().run_in_executor(
+        None, lambda: dxlog.zoek_plaats(naam, f_hz=f_hz, zdb=zdb)))
 
 
 async def eigen_lees(req):

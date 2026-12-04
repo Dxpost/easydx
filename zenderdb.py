@@ -140,6 +140,33 @@ class ZenderDb:
         if not self.index:
             print(t("Zenderdatabase (maps.fmdx.org) niet bereikbaar - zendmastlocatie bij FM niet beschikbaar.", "Transmitter database (maps.fmdx.org) not reachable - transmitter location for FM not available."))
 
+    # -- zendmast op plaatsnaam (DX-logboek op FM/VHF)
+    def zoek_locatie(self, naam, f_hz=None):
+        """Zendmastlocatie uit de lijst met deze plaatsnaam: (lat, lon, naam, land) of None.
+        Een mast die ook op deze frequentie uitzendt gaat voor; anders de dichtstbijzijnde met die naam."""
+        n = " ".join((naam or "").lower().replace(",", " ").split())
+        if len(n) < 3 or not self.index:
+            return None
+        kf = int(round(f_hz / 1e4)) if f_hz else None
+        gezien, beste, sc_beste = set(), None, None
+        for (k, _pi), lijst in self.index.items():
+            for loc, _st in lijst:
+                ln = " ".join(str(loc.get("name") or "").lower().replace(",", " ").split())
+                if not ln or not (ln == n or ln.startswith(n + " ") or n.startswith(ln + " ")):
+                    continue
+                try:
+                    lat, lon = float(loc["lat"]), float(loc["lon"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                km, _ = afstand_richting(self.qth[0], self.qth[1], lat, lon)
+                sc = (0 if kf is not None and k == kf else 1, km)      # zelfde frequentie eerst, dan dichtbij
+                if (lat, lon, k) in gezien:
+                    continue
+                gezien.add((lat, lon, k))
+                if sc_beste is None or sc < sc_beste:
+                    sc_beste, beste = sc, (lat, lon, str(loc.get("name") or naam), str(loc.get("itu") or ""))
+        return beste
+
     # -- zoeken
     def zoek(self, f_hz, pi, ps=""):
         """Geeft de waarschijnlijkste zendmast voor deze frequentie + PI-code, of None."""

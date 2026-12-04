@@ -541,16 +541,28 @@ def koers(lat1, lon1, lat2, lon2):
     return (math.degrees(math.atan2(dl, dpsi)) + 360) % 360
 
 
-def zoek_plaats(naam, qth=None, vraag=None):
-    """Richting en afstand naar een plaats die nog niet in het logboek staat."""
+def zoek_plaats(naam, qth=None, vraag=None, f_hz=None, zdb=None):
+    """Richting en afstand naar een plaats die nog niet in het logboek staat.
+    FM/VHF (f_hz vanaf 30 MHz): eerst de zendmastlijst (maps.fmdx.org) – een zendmast met die naam is
+    betrouwbaarder dan een willekeurige plaats met dezelfde naam op de kaart. Daarna OpenStreetMap; zijn er
+    meer plaatsen met die naam, dan op FM de dichtstbijzijnde (FM komt zelden van ver) en altijd twijfel."""
     import zenderdb
     naam = " ".join((naam or "").split())
     if len(naam) < 2 or "?" in naam:
         return {"fout": "Geen plaatsnaam."}
     qth = qth or zenderdb.lees_qth()
+    vhf = bool(f_hz and f_hz >= 30e6)
+    if vhf and zdb is not None:
+        m = zdb.zoek_locatie(naam, f_hz)
+        if m:
+            km, _ = zenderdb.afstand_richting(qth[0], qth[1], m[0], m[1])
+            graden = koers(qth[0], qth[1], m[0], m[1])
+            return {"richting": richting_txt(graden), "km": str(round(km)), "bron": "zendmast",
+                    "gevonden": m[2] + (f" {m[3]}" if m[3] and m[3] != "HOL" else "") + " (zendmast uit de zendmastlijst)",
+                    "twijfel": False}
     bewaard = _osm_bewaard()
     hit = bewaard.get(naam.lower())
-    if not hit or hit.get("v") != 2:                  # v2: alleen echte plaatsen tellen voor "meer plaatsen"
+    if not hit or hit.get("v") != 3:                  # v3: ook de andere kandidaten bewaard
         try:
             lijst = (vraag or _osm_vraag)(naam)
             if not lijst and vraag is None:
@@ -562,8 +574,9 @@ def zoek_plaats(naam, qth=None, vraag=None):
         if not lijst:
             return {"fout": f"\"{naam}\" niet gevonden op de kaart. Vul richting en afstand zelf in."}
         lat, lon, plaats, prov, land = lijst[0]
-        hit = {"v": 2, "lat": round(lat, 5), "lon": round(lon, 5), "plaats": plaats, "provincie": prov, "land": land,
-               "andere": any(zenderdb.afstand_richting(lat, lon, x[0], x[1])[0] > 15 for x in lijst[1:])}
+        hit = {"v": 3, "lat": round(lat, 5), "lon": round(lon, 5), "plaats": plaats, "provincie": prov, "land": land,
+               "andere": any(zenderdb.afstand_richting(lat, lon, x[0], x[1])[0] > 15 for x in lijst[1:]),
+               "alle": [[round(x[0], 5), round(x[1], 5), x[2], x[3], x[4]] for x in lijst[:5]]}
         bewaard[naam.lower()] = hit
         try:
             os.makedirs(MAP, exist_ok=True)
@@ -571,13 +584,19 @@ def zoek_plaats(naam, qth=None, vraag=None):
                 json.dump(bewaard, fh, ensure_ascii=False, indent=1)
         except OSError:
             pass
-    km, _ = zenderdb.afstand_richting(qth[0], qth[1], hit["lat"], hit["lon"])
-    graden = koers(qth[0], qth[1], hit["lat"], hit["lon"])
-    waar = hit["plaats"] + (f" ({hit['provincie']})" if hit.get("provincie") else "")
-    if hit.get("land") and hit["land"] != "NL":
-        waar += " " + hit["land"]
-    return {"richting": richting_txt(graden), "km": str(round(km)), "gevonden": waar,
-            "twijfel": bool(hit.get("andere"))}
+    lat, lon, plaats, prov, land = hit["lat"], hit["lon"], hit["plaats"], hit.get("provincie", ""), hit.get("land", "")
+    if vhf and hit.get("andere") and hit.get("alle"):
+        # FM: van de plaatsen met deze naam de dichtstbijzijnde
+        lat, lon, plaats, prov, land = min(hit["alle"], key=lambda x: zenderdb.afstand_richting(qth[0], qth[1], x[0], x[1])[0])
+    km, _ = zenderdb.afstand_richting(qth[0], qth[1], lat, lon)
+    graden = koers(qth[0], qth[1], lat, lon)
+    waar = plaats + (f" ({prov})" if prov else "")
+    if land and land != "NL":
+        waar += " " + land
+    uit = {"richting": richting_txt(graden), "km": str(round(km)), "gevonden": waar, "twijfel": bool(hit.get("andere"))}
+    if vhf and km > 300:
+        uit["ver"] = True                              # FM van meer dan 300 km: kan (tropo), maar even nakijken
+    return uit
 
 
 # ---------- zender uit het eigen logboek tonen op het display

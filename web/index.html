@@ -1210,6 +1210,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   const DX_VELDEN = [['Datum','Datum'],['Tijd','Tijd'],['Freq','Freq'],['dBµV','dBµV'],['Station','Station'],
     ['Locatie','Locatie'],['Coördinaten van uit luisterpost','Richting'],['Afstand in km','Afstand km'],['SINPO','SINPO'],['Operator','Operator'],['Opmerking','Opmerking']];
   let dxRegel = {}, dxPlaatsen = {}, dxZoekt = null, dxLaatsteLoc = '', dxLijstRegels = [], dxAlle = false, dxBewerkRegel = null;
+  let dxTwijfel = '', dxTwijfelOk = 0;     // plaats onzeker: OPSLAAN vraagt eerst om bevestiging
   function dxVeld(k){ return document.querySelector(`#dxVelden [data-k="${k}"]`); }
   async function openDx(){
     open('dxScherm'); $('dxMelding').textContent = '';
@@ -1226,17 +1227,25 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     dxVeld('Locatie').addEventListener('change', e => { if (e.target.value.trim() === dxLaatsteLoc) return; dxLaatsteLoc = e.target.value.trim(); dxZoekt = dxZoekPlaats(e); });
     async function dxZoekPlaats(e){
       const naam = e.target.value.trim(), b = dxPlaatsen[naam.toLowerCase()], m = $('dxMelding');
-      if (b){ dxVeld('Coördinaten van uit luisterpost').value = b.richting; dxVeld('Afstand in km').value = b.km; return; }
+      const freq = dxVeld('Freq').value.trim(), fv = parseFloat(freq.replace(',', '.')), vhf = fv > 0 && fv < 500;
+      dxTwijfel = ''; dxTwijfelOk = 0;
+      // MG/KG: een plaats die al in je logboek staat gaat voor. FM/VHF: eerst de zendmastlijst vragen
+      // (een zendmast met die naam is betrouwbaarder dan een eerdere, mogelijk verkeerd opgezochte plaats)
+      if (b && !vhf){ dxVeld('Coördinaten van uit luisterpost').value = b.richting; dxVeld('Afstand in km').value = b.km; return; }
       if (naam.length < 2 || naam.includes('?')) return;
-      m.style.color = '#bdbdbd'; m.textContent = `"${naam}" opzoeken op de kaart (OpenStreetMap) …`;
+      m.style.color = '#bdbdbd'; m.textContent = vhf ? `"${naam}" opzoeken in de zendmastlijst …` : `"${naam}" opzoeken op de kaart (OpenStreetMap) …`;
       try {
-        const d = await (await fetch('/dxlog/plaats?naam=' + encodeURIComponent(naam))).json();
+        const d = await (await fetch('/dxlog/plaats?naam=' + encodeURIComponent(naam) + '&freq=' + encodeURIComponent(freq))).json();
         if (dxVeld('Locatie').value.trim() !== naam) return;          // intussen iets anders getypt
+        if (b && d.bron !== 'zendmast'){ dxVeld('Coördinaten van uit luisterpost').value = b.richting; dxVeld('Afstand in km').value = b.km; m.textContent = ''; return; }
         if (d.fout){ m.style.color = '#ffb347'; m.textContent = d.fout; return; }
         dxVeld('Coördinaten van uit luisterpost').value = d.richting; dxVeld('Afstand in km').value = d.km;
-        m.style.color = d.twijfel ? '#ffb347' : '#7fd17f';
-        m.textContent = `Gevonden: ${d.gevonden} · ${d.richting} · ${d.km} km` +
-          (d.twijfel ? ' – er zijn meer plaatsen met deze naam; klopt dit niet, typ er de provincie achter (bijv. "Noordwolde Friesland").' : '');
+        const twijfel = d.twijfel || d.ver;
+        m.style.color = twijfel ? '#ffb347' : '#7fd17f';
+        m.textContent = (twijfel ? '⚠ ' : '') + `Gevonden: ${d.gevonden} · ${d.richting} · ${d.km} km` +
+          (d.twijfel ? ' – er zijn meer plaatsen met deze naam; klopt dit niet, typ er de provincie of een plaats in de buurt achter (bijv. "Noordwolde Friesland").' : '') +
+          (d.ver ? ' – dat is ver voor FM; klopt de plaats?' : '');
+        if (twijfel) dxTwijfel = naam;
       } catch (err) { m.style.color = '#ffb347'; m.textContent = 'Opzoeken lukte niet. Vul richting en afstand zelf in.'; }
     }
     (dxVeld('Station').value ? dxVeld('Locatie') : dxVeld('Station')).focus();
@@ -1279,6 +1288,16 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   $('dxOpslaan').onclick = async () => {
     dxVeld('Locatie').dispatchEvent(new Event('change'));          // nieuwe plaats nog niet opgezocht? dan nu
     if (dxZoekt) { const z = dxZoekt; dxZoekt = null; await z; }   // eerst plaats opzoeken, dan opslaan
+    // onzekere plaats: eerst bevestigen (tweede klik binnen 6 s)
+    const knopTekst = dxBewerkRegel ? 'WIJZIGING OPSLAAN' : 'OPSLAAN';
+    if (dxTwijfel && dxTwijfel === dxVeld('Locatie').value.trim() && Date.now() > dxTwijfelOk){
+      dxTwijfelOk = Date.now() + 6000;
+      const knop = $('dxOpslaan');
+      knop.textContent = 'PLAATS ONZEKER – NOG EEN KLIK = TOCH OPSLAAN'; knop.style.color = '#ffb347';
+      setTimeout(() => { if (dxTwijfelOk){ knop.textContent = knopTekst; knop.style.color = ''; dxTwijfelOk = 0; } }, 6000);
+      return;
+    }
+    $('dxOpslaan').textContent = knopTekst; $('dxOpslaan').style.color = ''; dxTwijfel = ''; dxTwijfelOk = 0;
     if (dxBewerkRegel){
       const nieuw = {}; DX_VELDEN.forEach(([k]) => nieuw[k] = dxVeld(k).value.trim());
       const d = await (await fetch('/dxlog/wijzig', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({oud: dxBewerkRegel, nieuw})})).json();
