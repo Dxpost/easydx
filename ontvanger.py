@@ -43,7 +43,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.88"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.89"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -199,6 +199,9 @@ class Staat:
                 return
             if cmd == "scoop":                     # MODULATIESCOOP open/dicht (niet bewaard)
                 self.scoop_open = bool(c.get("aan"))
+                return
+            if cmd == "mpx_spec":                  # venster MPX-SPECTRUM open/dicht (niet bewaard)
+                self.mpx_open = bool(c.get("aan"))
                 return
             if cmd == "iq_opname":
                 self.iq_vraag = True
@@ -880,6 +883,7 @@ class Motor(threading.Thread):
 
     def iq_beheer(self, s):
         self.rx.scoop = bool(getattr(self.staat, "scoop_open", False))
+        self.rx.mpx_spec_aan = bool(getattr(self.staat, "mpx_open", False)) and s["mode"] == "WFM"
         if getattr(self.staat, "iq_vraag", False):
             self.staat.iq_vraag = False
             if s["mode"] != "WFM":
@@ -1602,7 +1606,8 @@ class Motor(threading.Thread):
                 "zwaai": round(float(self.rx.mpx_zwaai), 1),
                 "pilot": round(float(self.rx.mpx_pilot), 1),
                 "rds": round(float(self.rx.mpx_rds), 1),
-                "betrouwbaar": bool(self.rx.sn >= 15)}),
+                "betrouwbaar": bool(self.rx.sn >= 15),
+                "spec": (None if self.rx.mpx_spec is None else [round(float(v), 1) for v in self.rx.mpx_spec])}),
             # AM-modulatiediepte in % (negatieve en positieve piek), alleen AM/SAM
             "ammod": (None if uit or not is_am(s["mode"]) else {
                 "neg": round(float(self.rx.am_neg)), "pos": round(float(self.rx.am_pos)),

@@ -215,6 +215,9 @@ class Ontvanger:
         self.mpx_pilot = self.mpx_rds = self.mpx_zwaai = 0.0
         self.am_neg = self.am_pos = 0.0
         self.scoop = False                   # MODULATIESCOOP open: omhullende bewaren
+        self.mpx_spec_aan = False            # venster MPX-SPECTRUM open: spectrum 0-100 kHz bijhouden
+        self.mpx_spec = None                 # 500 waarden (200 Hz per stap), dB t.o.v. 75 kHz zwaai
+        self._mpx_spec_lin = None
         self.scoop_env = self.scoop_re = None
         self.am_houd = (0, 0)
         self.mpx_houd = 0
@@ -604,6 +607,22 @@ class Ontvanger:
             # Elke RDS-encoder vormt het signaal anders; met een vaste factor klopte het bij sommige zenders
             # niet (DEVA 4,0 tegen 3,15, 17 nov). Ruis ernaast (61,8-66,6 kHz, zelfde breedte) wordt eraf gehaald.
             r_k = self._rds_piek(mpx_m[:M])
+            if self.mpx_spec_aan:
+                # MPX-spectrum 0-100 kHz in stappen van 200 Hz (hoogste waarde per stap, zodat pilot en RDS
+                # als piek zichtbaar blijven), gemiddeld over een paar blokken; schaal: zwaai t.o.v. 75 kHz
+                amp2 = 4.0 * Pm / (M * sw2)                     # (zwaai/75 kHz)^2 per bin
+                stap = 200.0
+                idx = np.minimum((fr / stap).astype(int), 10**9)
+                sel = fr < 100_000
+                bak = np.zeros(500)
+                np.maximum.at(bak, idx[sel], amp2[sel])
+                if self._mpx_spec_lin is None or len(self._mpx_spec_lin) != 500:
+                    self._mpx_spec_lin = bak
+                else:
+                    self._mpx_spec_lin = 0.7 * self._mpx_spec_lin + 0.3 * bak
+                self.mpx_spec = 10 * np.log10(self._mpx_spec_lin + 1e-12)
+            else:
+                self.mpx_spec = self._mpx_spec_lin = None
             self.mpx_pilot += 0.3 * (p_k - self.mpx_pilot)
             self.mpx_rds += 0.3 * (r_k - self.mpx_rds)
         # totale zwaai: piek (99,9%) van het multiplexsignaal, 1 s vastgehouden en daarna rustig zakkend

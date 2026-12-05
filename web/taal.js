@@ -284,7 +284,7 @@
     'Stem af op de stoorzender: de antenne gaat één keer rond (een loop op MG/KG een halve slag) en draait daarna naar de richting met het zwakste signaal (nulpunt)': 'Tune to the interfering station: the antenna turns once (a loop on MW/SW half a turn) and then turns to the bearing with the weakest signal (null)',
     // NVDA-lijst (labels)
     'Aan of uit': 'On or off', 'Klik: stereo / mono': 'Click: stereo / mono', 'niet': 'do not', 'uit': 'unticked', 'laten.': '.',
-    'DRAAI NAAR ZENDER': 'TURN TO STATION', 'VERGEET GEMETEN': 'FORGET MEASURED', 'KOPIEER ALLES': 'COPY ALL', 'PLAATS ONZEKER – NOG EEN KLIK = TOCH OPSLAAN': 'PLACE UNCERTAIN – CLICK AGAIN = SAVE ANYWAY',
+    'DRAAI NAAR ZENDER': 'TURN TO STATION', 'VERGEET GEMETEN': 'FORGET MEASURED', 'MPX-SPECTRUM': 'MPX SPECTRUM', 'even wachten …': 'one moment …', 'alleen in WFM (FM-omroep, 3,5m)': 'WFM only (FM broadcast, 3.5m)', 'MPX-spectrum openen: wat er in de FM-zender zit (pilot, stereo, RDS)': 'Open MPX spectrum: what is inside the FM signal (pilot, stereo, RDS)', 'Wat er in een FM-zender zit, van 0 tot 100 kHz. Mono-geluid (L+R) tot 15 kHz · pilottoon op 19 kHz (stereo aan) · stereo-informatie (L−R) van 23 tot 53 kHz · RDS op 57 kHz · daarboven soms extra datadiensten. Hoogte: zwaai ten opzichte van 75 kHz (0 dB = 75 kHz). Gemeten op het brede signaal; bij een zwakke zender zie je vooral ruis, een sterke buurzender kan meekomen. Alleen in WFM.': 'What is inside an FM signal, from 0 to 100 kHz. Mono audio (L+R) up to 15 kHz · pilot tone at 19 kHz (stereo on) · stereo information (L−R) from 23 to 53 kHz · RDS at 57 kHz · above that sometimes extra data services. Height: deviation relative to 75 kHz (0 dB = 75 kHz). Measured on the wide signal; with a weak station you mostly see noise, a strong neighbour may show up. WFM only.', 'KOPIEER ALLES': 'COPY ALL', 'PLAATS ONZEKER – NOG EEN KLIK = TOCH OPSLAAN': 'PLACE UNCERTAIN – CLICK AGAIN = SAVE ANYWAY',
     'De gemeten beste richting voor deze zender vergeten; DRAAI NAAR ZENDER gebruikt dan weer de richting naar de zender': 'Forget the measured best bearing for this station; TURN TO STATION then uses the bearing to the station again',
     'Draai naar de richting die op de ZENDER-regel staat (uit je DX-logboek of de zendmastlijst). Op FM/VHF is de beste richting vaak anders: gebruik ZOEK BESTE RICHTING, dan onthoudt EasyDX die voor deze zender': 'Turn to the bearing shown on the STATION line (from your DX log or the transmitter list). On FM/VHF the best bearing is often different: use FIND BEST BEARING and EasyDX will remember it for this station',
     'Noord ijken met een loop kan alleen op middengolf/kortegolf (onder 30 MHz): stem af op een sterke MG- of KG-zender waarvan de richting bekend is': 'North calibration with a loop only works on medium wave/shortwave (below 30 MHz): tune to a strong MW or SW station whose bearing is known',
@@ -386,6 +386,8 @@
     ['EasyDX ontvangst, versie {}', 'EasyDX reception, version {}'],
     ['{} zenders op deze frequentie{}', '{} stations on this frequency{}'],
     ['Misschien: {}', 'Maybe: {}'],
+    ['zwaai {} kHz · pilot {} kHz · RDS {} kHz', 'deviation {} kHz · pilot {} kHz · RDS {} kHz'],
+    ['zwaai {} kHz · pilot {} kHz · RDS {} kHz · zwak signaal: ruis telt mee', 'deviation {} kHz · pilot {} kHz · RDS {} kHz · weak signal: noise counts'],
     ['KOPIEER ALLES {}', 'COPY ALL {}'],
     ['ALLES VAN {} KOPIËREN? NOG EEN KLIK', 'COPY ALL OF {}? CLICK AGAIN'],
     ['Nog niets gelogd in {}.', 'Nothing logged in {} yet.'],

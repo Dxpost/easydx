@@ -214,6 +214,17 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   </div>
 </div>
 
+<div class="scherm2" id="mpxScherm" role="dialog" aria-labelledby="mpxTitel" style="background:transparent;pointer-events:none;align-items:flex-start;padding-top:4vh">
+  <div class="venster2" style="pointer-events:auto;width:min(900px,96vw);padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="mpxTitel">MPX-SPECTRUM</h2><span id="mpxInfo" style="font-size:16px;color:#7fd17f"></span>
+      <span style="flex:1"></span>
+      <button class="lknop" id="mpxSluit">SLUITEN</button>
+    </div>
+    <canvas id="mpxDoek" width="860" height="300" style="width:100%;height:300px;margin-top:10px;background:#000;border:1px solid #333"></canvas>
+    <div style="font-size:12px;color:#9a9a9a;margin-top:6px">Wat er in een FM-zender zit, van 0 tot 100 kHz. Mono-geluid (L+R) tot 15 kHz · pilottoon op 19 kHz (stereo aan) · stereo-informatie (L−R) van 23 tot 53 kHz · RDS op 57 kHz · daarboven soms extra datadiensten. Hoogte: zwaai ten opzichte van 75 kHz (0 dB = 75 kHz). Gemeten op het brede signaal; bij een zwakke zender zie je vooral ruis, een sterke buurzender kan meekomen. Alleen in WFM.</div>
+  </div>
+</div>
 <div class="scherm2" id="scoopScherm" role="dialog" aria-labelledby="scoopTitel" style="background:transparent;pointer-events:none;align-items:flex-start;padding-top:4vh">
   <div class="venster2" style="pointer-events:auto;width:min(800px,96vw);padding:12px 16px">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -949,7 +960,9 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       // WFM: modulatiemeter zoals op de TEF – totale zwaai (75 kHz = 100%), pilot en RDS in kHz
       const m = st.mpx, k = v => v.toFixed(1).replace('.', ',');
       $('dNzLab').textContent = 'ZWAAI:';
-      nzHoogte(12); $('nzSegs2').style.display = 'none'; $('scoopKnop').style.display = 'none';
+      nzHoogte(12); $('nzSegs2').style.display = 'none';
+      $('scoopKnop').style.display = ''; $('scoopKnop').textContent = 'MPX'; $('scoopKnop').title = 'MPX-spectrum openen: wat er in de FM-zender zit (pilot, stereo, RDS)';
+      if (mpxOpen) tekenMpx(m);
       vul(nzSegs, Math.max(0, Math.min(30, Math.round(m.zwaai / 100 * 30))), i => i < 22 ? '#7fd17f' : '#ff5a4f');
       const delen = [k(m.zwaai) + ' kHz'];
       if (m.pilot !== null) delen.push('P ' + k(m.pilot));
@@ -964,7 +977,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       // AM: modulatiediepte in % (klik op de regel = terug naar de storingsmeter)
       const a = st.ammod, balk = v => Math.max(0, Math.min(30, Math.round(v / 140 * 30)));
       $('dNzLab').textContent = 'MODULATIE:';
-      nzHoogte(5); $('nzSegs2').style.display = 'flex'; $('scoopKnop').style.display = '';
+      nzHoogte(5); $('nzSegs2').style.display = 'flex'; $('scoopKnop').style.display = ''; $('scoopKnop').textContent = 'SCOOP'; $('scoopKnop').title = 'Modulatiescoop openen';
       const kl = i => !a.bruikbaar ? '#4a4a4a' : i < 21 ? '#7fd17f' : '#ff5a4f';   // te zwak: grijs
       vul(nzSegs, balk(a.neg), kl);     // boven: negatief (schaal 0-140%)
       vul(nzSegs2, balk(a.pos), kl);    // onder: positief
@@ -2231,7 +2244,43 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     stuur('scoop', {aan});
     if (aan && !(st && st.ammod)) $('scoopInfo').textContent = 'alleen in AM en SAM';
   }
-  $('scoopKnop').addEventListener('click', e => { e.stopPropagation(); scoopZet(true); });
+  $('scoopKnop').addEventListener('click', e => { e.stopPropagation(); if (st && st.mpx) mpxZet(true); else scoopZet(true); });
+  // ---------- MPX-SPECTRUM (WFM): 0-100 kHz, dB t.o.v. 75 kHz zwaai
+  let mpxOpen = false;
+  function mpxZet(aan){
+    mpxOpen = aan; $('mpxScherm').style.display = aan ? 'flex' : 'none';
+    stuur('mpx_spec', {aan});
+    if (aan) $('mpxInfo').textContent = (st && st.mpx) ? 'even wachten …' : 'alleen in WFM (FM-omroep, 3,5m)';
+  }
+  $('mpxSluit').onclick = () => mpxZet(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && mpxOpen) mpxZet(false); });
+  function tekenMpx(m){
+    const k = v => v.toFixed(1).replace('.', ',');
+    $('mpxInfo').textContent = `zwaai ${k(m.zwaai)} kHz · pilot ${k(m.pilot)} kHz · RDS ${k(m.rds)} kHz` + (m.betrouwbaar ? '' : ' · zwak signaal: ruis telt mee');
+    $('mpxInfo').style.color = m.betrouwbaar ? '#7fd17f' : '#ffb347';
+    const sp = m.spec; if (!sp) return;
+    const c = $('mpxDoek').getContext('2d'), W = 860, H = 300, L = 44, B = 22, top = 8;
+    const DMIN = -80, DMAX = 0, X = f => L + f / 100 * (W - L - 8), Y = d => top + (DMAX - Math.max(DMIN, Math.min(DMAX, d))) / (DMAX - DMIN) * (H - top - B);
+    c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    // vlakken: mono, stereo, RDS
+    const vlak = (a, b, kl, t) => { c.fillStyle = kl; c.fillRect(X(a), top, X(b) - X(a), H - top - B); c.fillStyle = '#9a9a9a'; c.font = '12px Bahnschrift,sans-serif'; c.fillText(t, X(a) + 3, top + 13); };
+    vlak(0, 15, 'rgba(127,209,127,.07)', 'MONO');
+    vlak(23, 53, 'rgba(120,170,255,.07)', 'STEREO (L−R)');
+    vlak(54.6, 59.4, 'rgba(255,210,127,.10)', 'RDS');
+    // raster
+    c.strokeStyle = '#222'; c.lineWidth = 1; c.fillStyle = '#7a7a7a'; c.font = '11px Bahnschrift,sans-serif';
+    for (let d = DMIN; d <= DMAX; d += 20){ c.beginPath(); c.moveTo(L, Y(d)); c.lineTo(W - 8, Y(d)); c.stroke(); c.fillText(d + ' dB', 4, Y(d) + 4); }
+    for (let f = 0; f <= 100; f += 10){ c.beginPath(); c.moveTo(X(f), top); c.lineTo(X(f), H - B); c.stroke(); c.fillText(f + (f === 100 ? ' kHz' : ''), X(f) - (f === 100 ? 40 : 6), H - 6); }
+    // markeringen pilot 19 en RDS 57
+    c.setLineDash([4, 4]); c.strokeStyle = '#ffd27f';
+    for (const f of [19, 38, 57]){ c.beginPath(); c.moveTo(X(f), top); c.lineTo(X(f), H - B); c.stroke(); }
+    c.setLineDash([]);
+    // spectrum
+    c.beginPath();
+    sp.forEach((d, i) => { const x = X((i + 0.5) * 0.2), y = Y(d); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.strokeStyle = m.betrouwbaar ? '#7fd17f' : '#7a7a7a'; c.lineWidth = 1.2; c.stroke();
+    c.lineTo(X(100), H - B); c.lineTo(X(0), H - B); c.closePath(); c.fillStyle = m.betrouwbaar ? 'rgba(127,209,127,.15)' : 'rgba(120,120,120,.12)'; c.fill();
+  }
   $('scoopSluit').onclick = () => scoopZet(false);
   function tekenScoop(a){
     $('scoopInfo').textContent = !a.bruikbaar ? 'te zwak: S/N onder 10 dB, je ziet vooral ruis'
