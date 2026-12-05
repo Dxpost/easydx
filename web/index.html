@@ -940,7 +940,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       $('dBron').style.color = st.hapert ? '#ffb347' : '#ffd27f';
     }
     else { $('dBron').textContent = st.bron || '–'; $('dBron').title = ''; $('dBron').style.color = st.hapert ? '#ffb347' : '#f2f2f2'; }
-    $('dBronLab').textContent = ((st.tx || (st.logtx && !D)) && !vid && !(vidMelding && Date.now() < vidMeldingTot) && !st.melding && !D) ? 'ZENDER:' : 'BRON:';
+    $('dBronLab').textContent = ((st.tx || st.logtx) && !(vidMelding && Date.now() < vidMeldingTot) && !st.melding && !D) ? 'ZENDER:' : 'BRON:';
     // S-meter: S1=-121 dBm ... S9=-73, +40=-33 ; 34 segmenten over -127..-33
     const sN = Math.max(0, Math.min(34, Math.round((st.dbm + 127) / 94 * 34)));
     vul(sSegs, sN, i => i < 23 ? '#7fd17f' : '#ff5a4f');
