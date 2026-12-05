@@ -386,6 +386,7 @@
     ['EasyDX ontvangst, versie {}', 'EasyDX reception, version {}'],
     ['{} zenders op deze frequentie{}', '{} stations on this frequency{}'],
     ['Misschien: {}', 'Maybe: {}'],
+    ['{} regel(s) zonder richting aangevuld uit bekende plaatsen (reservekopie in de map dxlog).', '{} line(s) without a bearing completed from known places (backup in the dxlog folder).'],
     ['Regels uit {} · klik op een kolomkop om te sorteren', 'Entries from {} · click a column header to sort'],
     ['Regels uit alle banden · klik op een kolomkop om te sorteren', 'Entries from all bands · click a column header to sort'],
     ['Klik = sorteren op {} (nog een keer klikken = andersom)', 'Click = sort by {} (click again = reverse)'],

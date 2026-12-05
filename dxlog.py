@@ -27,7 +27,9 @@ import urllib.parse
 import urllib.request
 import zipfile
 from xml.etree import ElementTree as ET
-from io import BytesIO
+from io import BytesIO, StringIO
+import difflib
+import unicodedata
 
 from paden import BASIS as HIER
 MAP = os.path.join(HIER, "dxlog")
@@ -73,6 +75,44 @@ def bestandsnaam(band):
     return os.path.join(MAP, f"dxlog_{veilig}.csv")
 
 
+def _sleutelnaam(h):
+    h = unicodedata.normalize("NFKD", h or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]", "", h)
+
+
+_KOP_SL = {_sleutelnaam(k): k for k in KOP}
+
+
+def _kop_netjes(ruw):
+    """Kolomnamen zoals EasyDX ze kent. Excel (of een andere tekenset) kan bijv. 'Coördinaten' of 'dBµV'
+    verminken; zonder deze stap raakte die kolom bij het herschrijven van het bestand leeg."""
+    uit, gebruikt = [], set()
+    for h in ruw:
+        sl = _sleutelnaam(h)
+        k = _KOP_SL.get(sl)
+        if k is None and sl:
+            m = difflib.get_close_matches(sl, list(_KOP_SL), n=1, cutoff=0.8)
+            k = _KOP_SL[m[0]] if m else None
+        if k is None or k in gebruikt:
+            k = h
+        gebruikt.add(k)
+        uit.append(k)
+    return uit
+
+
+def _lees(pad):
+    """(kolommen, rijen, ruwe kop) van een dxlog-bestand. UTF-8, anders Windows-tekenset (Excel 'CSV')."""
+    with open(pad, "rb") as fh:
+        data = fh.read()
+    try:
+        tekst = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        tekst = data.decode("cp1252", errors="replace")
+    lezer = csv.reader(StringIO(tekst, newline=""), delimiter=";")
+    ruw = next(lezer, [])
+    return _kop_netjes(ruw), list(lezer), ruw
+
+
 def alle_regels():
     regels = []
     if not os.path.isdir(MAP):
@@ -80,10 +120,11 @@ def alle_regels():
     for naam in sorted(os.listdir(MAP)):
         if naam.startswith("dxlog_") and naam.endswith(".csv") and not naam.endswith(".oud.csv"):
             try:
-                with open(os.path.join(MAP, naam), encoding="utf-8-sig", newline="") as fh:
-                    for i, r in enumerate(csv.DictReader(fh, delimiter=";")):
-                        r["_bestand"], r["_nr"] = naam, i
-                        regels.append(r)
+                kop, rijen, _ruw = _lees(os.path.join(MAP, naam))
+                for i, rij in enumerate(rijen):
+                    r = dict(zip(kop, rij))
+                    r["_bestand"], r["_nr"] = naam, i
+                    regels.append(r)
             except (OSError, csv.Error):
                 pass
     return regels
@@ -161,7 +202,7 @@ def sinpo(meting, f_hz, mode):
 
 def voorstel(status, mem_naam="", meting=None):
     """Vooringevulde regel op basis van wat de ontvanger nu hoort."""
-    normaliseer()                                      # na bewerken in Excel: eerst weer één notatie
+    hersteld = normaliseer()                           # na bewerken in Excel: eerst weer één notatie
     rds = status.get("rds") or {}
     dab = status.get("dab") or {}
     tx = status.get("tx") or {}
@@ -190,6 +231,8 @@ def voorstel(status, mem_naam="", meting=None):
     if not r["Locatie"]:
         r["_plaatsen"] = {k: {"richting": v[0], "km": v[1]} for k, v in bekende_plaatsen().items()}
     r["_stations"] = bekende_stations()
+    if hersteld.get("richting"):
+        r["_melding"] = f"{hersteld['richting']} regel(s) zonder richting aangevuld uit bekende plaatsen (reservekopie in de map dxlog)."
     return r
 
 
@@ -247,21 +290,39 @@ def _netjes(r):
     return (r.get("Datum"), r.get("Tijd"), r.get("Freq")) != oud
 
 
+def _richting_bronnen():
+    """Plaats -> (richting, km) uit de Excel-plaatsen, regels met een richting en eerder opgezochte plaatsen."""
+    import zenderdb
+    bron = {k: (v["richting"], v["km"]) for k, v in excel_plaatsen().items()}
+    for r in alle_regels():
+        plek = (r.get("Locatie") or "").strip().lower()
+        if plek and r.get("Coördinaten van uit luisterpost"):
+            bron[plek] = (r["Coördinaten van uit luisterpost"], r.get("Afstand in km", ""))
+    try:
+        qth = zenderdb.lees_qth()
+        for naam, hit in _osm_bewaard().items():
+            if naam not in bron and hit.get("lat") is not None:
+                km, _ = zenderdb.afstand_richting(qth[0], qth[1], hit["lat"], hit["lon"])
+                bron[naam] = (richting_txt(koers(qth[0], qth[1], hit["lat"], hit["lon"])), str(round(km)))
+    except Exception:  # noqa: BLE001 – geen eigen locatie of kapotte cache: dan alleen de andere bronnen
+        pass
+    return bron
+
+
 def normaliseer():
-    """Alle dxlog-bestanden in één notatie (zie boven). Alleen bestanden waarin iets verandert worden
-    herschreven, eerst met een reservekopie. 'Al gekopieerd naar Excel' blijft kloppen."""
+    """Alle dxlog-bestanden in één notatie (zie boven), kolomnamen hersteld en een lege richting aangevuld
+    als de plaats bekend is. Alleen bestanden waarin iets verandert worden herschreven, eerst met een
+    reservekopie. 'Al gekopieerd naar Excel' blijft kloppen. Geeft {"notatie": n, "richting": n}."""
+    uit = {"notatie": 0, "richting": 0}
     if not os.path.isdir(MAP):
-        return 0
-    aantal, hernoem = 0, {}
+        return uit
+    aantal, hernoem, bron = 0, {}, None
     for naam in sorted(os.listdir(MAP)):
         if not (naam.startswith("dxlog_") and naam.endswith(".csv")) or naam.endswith(".oud.csv"):
             continue
         pad = os.path.join(MAP, naam)
         try:
-            with open(pad, encoding="utf-8-sig", newline="") as fh:
-                lezer = csv.reader(fh, delimiter=";")
-                kop = next(lezer, [])
-                rijen = list(lezer)
+            kop, rijen, ruw = _lees(pad)
             if not kop:
                 continue
             nieuw_rijen, veranderd = [], 0
@@ -271,8 +332,18 @@ def normaliseer():
                 if _netjes(r):
                     veranderd += 1
                     hernoem[oudsleutel] = _sleutel(dict(r, _bestand=naam))
+                plek = (r.get("Locatie") or "").strip().lower()
+                if plek and "?" not in plek and not r.get("Coördinaten van uit luisterpost") and "Coördinaten van uit luisterpost" in kop:
+                    if bron is None:
+                        bron = _richting_bronnen()
+                    if plek in bron and bron[plek][0]:
+                        r["Coördinaten van uit luisterpost"] = bron[plek][0]
+                        if not r.get("Afstand in km"):
+                            r["Afstand in km"] = bron[plek][1]
+                        veranderd += 1
+                        uit["richting"] += 1
                 nieuw_rijen.append([r.get(k, "") for k in kop] + rij[len(kop):])
-            if not veranderd:
+            if not veranderd and ruw == kop:
                 continue
             reserve = os.path.join(MAP, naam[:-4] + time.strftime(".%Y%m%d-%H%M%S") + ".oud.csv")
             with open(pad, "rb") as a, open(reserve, "wb") as b:
@@ -290,7 +361,8 @@ def normaliseer():
         al = _gekopieerd()
         al |= {hernoem[k] for k in al if k in hernoem}
         _bewaar_gekopieerd(al)
-    return aantal
+    uit["notatie"] = aantal - uit["richting"]
+    return uit
 
 
 def opslaan(regel):
@@ -321,15 +393,19 @@ def _bijwerken(pad):
     if not os.path.exists(pad):
         return
     try:
-        with open(pad, encoding="utf-8-sig", newline="") as fh:
-            lezer = csv.reader(fh, delimiter=";")
-            kop = next(lezer, [])
-            if kop == KOP:
-                return
-            regels = [dict(zip(kop, rij)) for rij in lezer]
-        reserve = pad[:-4] + ".oud.csv"
-        if not os.path.exists(reserve):
-            os.replace(pad, reserve)
+        kop, rijen, ruw = _lees(pad)
+        with open(pad, "rb") as fh:
+            utf8 = True
+            try:
+                fh.read().decode("utf-8-sig")
+            except UnicodeDecodeError:
+                utf8 = False                           # door Excel als 'CSV' (Windows-tekenset) opgeslagen
+        if ruw == KOP and utf8:
+            return
+        regels = [dict(zip(kop, rij)) for rij in rijen]       # kolommen op (herstelde) naam: niets raakt kwijt
+        reserve = pad[:-4] + time.strftime(".%Y%m%d-%H%M%S") + ".oud.csv"
+        with open(pad, "rb") as a, open(reserve, "wb") as b:   # altijd een reservekopie van precies dit bestand
+            b.write(a.read())
         with open(pad, "w", encoding="utf-8-sig", newline="") as fh:
             w = csv.writer(fh, delimiter=";")
             w.writerow(KOP)
@@ -359,10 +435,9 @@ def wijzig(bestand, nr, controle, nieuw):
         return {"fout": "Onbekend bestand."}
     pad = os.path.join(MAP, bestand)
     try:
-        with open(pad, encoding="utf-8-sig", newline="") as fh:
-            lezer = csv.reader(fh, delimiter=";")
-            kop = next(lezer)
-            rijen = list(lezer)
+        kop, rijen, _ruw = _lees(pad)
+        if not kop:
+            return {"fout": "Bestand is leeg."}
         nr = int(nr)
         if not 0 <= nr < len(rijen):
             return {"fout": "Regel niet gevonden (al verwijderd?)."}
@@ -401,10 +476,9 @@ def verwijder(bestand, nr, controle, reden=""):
         return {"fout": "Onbekend bestand."}
     pad = os.path.join(MAP, bestand)
     try:
-        with open(pad, encoding="utf-8-sig", newline="") as fh:
-            lezer = csv.reader(fh, delimiter=";")
-            kop = next(lezer)
-            rijen = list(lezer)
+        kop, rijen, _ruw = _lees(pad)
+        if not kop:
+            return {"fout": "Bestand is leeg."}
         nr = int(nr)
         if not 0 <= nr < len(rijen):
             return {"fout": "Regel niet gevonden (al verwijderd?)."}
