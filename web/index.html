@@ -460,7 +460,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     <datalist id="dxPlaatsen"></datalist>
     <datalist id="dxStations"></datalist>
     <div id="dxMelding" style="min-height:22px;margin:10px 0;color:#7fd17f"></div>
-    <div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><span id="dxLijstTitel" style="color:#bdbdbd;font-size:14px"></span><span style="flex:1"></span><button class="lknop" id="dxNieuw" title="Alle regels van deze band die nog niet naar je Excel-lijst zijn gekopieerd in één keer op het klembord zetten (oudste eerst). Daarna in Excel op de eerste lege rij: Ctrl+V.">KOPIEER NIEUWE REGELS</button><button class="lknop" id="dxFilter">ALLE BANDEN</button></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><span id="dxLijstTitel" style="color:#bdbdbd;font-size:14px"></span><span style="flex:1"></span><button class="lknop" id="dxNieuw" title="Alle regels van deze band die nog niet naar je Excel-lijst zijn gekopieerd in één keer op het klembord zetten (oudste eerst). Daarna in Excel op de eerste lege rij: Ctrl+V.">KOPIEER NIEUWE REGELS</button><button class="lknop" id="dxAlles" title="Alle regels van deze band in één keer op het klembord (oudste eerst), om een apart Excel-logboek voor EasyDX helemaal gelijk te trekken. In Excel: op het tabblad van deze band alles onder de kopregel weghalen en dan Ctrl+V. Daarna telt alles als gekopieerd.">KOPIEER ALLES</button><button class="lknop" id="dxFilter">ALLE BANDEN</button></div>
     <div style="max-height:34vh;overflow:auto"><table class="tabel"><thead><tr id="dxKoppen"><th data-s="Datum">Datum</th><th data-s="Tijd">Tijd</th><th data-s="Freq">Freq</th><th data-s="dBµV">dBµV</th><th data-s="Station">Station</th><th data-s="Locatie">Locatie</th><th data-s="Richting">Richting</th><th data-s="km">km</th><th data-s="SINPO">SINPO</th><th data-s="Operator">Operator</th><th></th></tr></thead><tbody id="dxLijst"></tbody></table></div>
   </div>
 </div>
@@ -1281,6 +1281,8 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     fetch('/dxlog/nieuw' + (band ? '?band=' + encodeURIComponent(band) : '')).then(r => r.json()).then(n => {
       $('dxNieuw').textContent = 'KOPIEER NIEUWE REGELS' + (band ? ' ' + band : '') + ` (${n.aantal})`;
       $('dxNieuw').disabled = !n.aantal; $('dxNieuw').style.opacity = n.aantal ? '' : '.5';
+      $('dxAlles').textContent = 'KOPIEER ALLES' + (band ? ' ' + band : '');
+      $('dxAlles').style.display = band && !dxAlle ? '' : 'none';      // alleen per band (één tabblad in Excel)
     }).catch(() => {});
     $('dxLijst').innerHTML = d.regels.length ? d.regels.map((r, i) => `<tr data-i="${i}" class="dxRij" title="Klik = afstemmen op deze zender" style="cursor:pointer"><td style="white-space:nowrap">${esc(r.Datum||'')}</td><td>${esc(r.Tijd||'')}</td><td>${esc(r.Freq||'')}</td><td>${esc(r['dBµV']||'')}</td><td><b>${esc(r.Station||'')}</b></td><td>${esc(r.Locatie||'')}</td><td>${esc(r['Coördinaten van uit luisterpost']||'')}</td><td style="white-space:nowrap">${esc(r['Afstand in km'] ? String(r['Afstand in km']).replace(/\s*km$/i, '') + ' km' : '')}</td><td>${esc(r.SINPO||'')}</td><td>${esc(r.Operator||'')}</td><td style="white-space:nowrap"><button class="dxKopRegel" data-i="${i}" title="Deze regel kopiëren voor Excel (daarna Ctrl+V)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">⧉</button><button class="dxKopWa" data-i="${i}" title="Deze regel kopiëren als tekst voor WhatsApp of Facebook (met km, MHz/kHz en dBµV)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">💬</button><button class="dxBewerk" data-i="${i}" title="Deze regel aanpassen" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">✎</button><button class="dxWeg" data-i="${i}" title="Deze regel verwijderen (twee keer klikken)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px">✕</button></td></tr>`).join('')
       : `<tr><td colspan="11" style="color:#9a9a9a">${alle ? 'Nog niets gelogd.' : 'Nog niets gelogd in ' + esc(band) + '.'}</td></tr>`;
@@ -1432,6 +1434,25 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     await fetch('/dxlog/nieuw/klaar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({sleutels: n.sleutels})});
     m.style.color = '#7fd17f';
     m.textContent = `${n.aantal} ${n.aantal === 1 ? 'regel' : 'regels'} gekopieerd` + (band ? ` (${band})` : '') + ': ga in je Excel-lijst naar het tabblad van deze band, klik op de eerste lege rij en druk op Ctrl+V.';
+    laadDxLijst();
+  };
+  let dxAllesOk = 0;
+  $('dxAlles').onclick = async () => {
+    const band = dxRegel.Band || '', m = $('dxMelding'), knop = $('dxAlles');
+    if (!band) return;
+    if (Date.now() > dxAllesOk){                    // eerst bevestigen: het gaat om de hele band
+      dxAllesOk = Date.now() + 6000;
+      knop.textContent = `ALLES VAN ${band} KOPIËREN? NOG EEN KLIK`; knop.style.color = '#ffb347';
+      setTimeout(() => { if (dxAllesOk){ knop.textContent = 'KOPIEER ALLES ' + band; knop.style.color = ''; dxAllesOk = 0; } }, 6000);
+      return;
+    }
+    dxAllesOk = 0; knop.textContent = 'KOPIEER ALLES ' + band; knop.style.color = '';
+    const n = await (await fetch('/dxlog/alles?band=' + encodeURIComponent(band))).json();
+    if (!n.aantal){ m.style.color = '#bdbdbd'; m.textContent = `Nog niets gelogd in ${band}.`; return; }
+    if (!(await kopieer(n.tekst))){ m.style.color = '#ffb347'; m.textContent = 'Kopiëren naar het klembord lukte niet.'; return; }
+    await fetch('/dxlog/nieuw/klaar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({sleutels: n.sleutels})});
+    m.style.color = '#7fd17f';
+    m.textContent = `Alle ${n.aantal} ${n.aantal === 1 ? 'regel' : 'regels'} van ${band} gekopieerd (oudste eerst). In je EasyDX-Excel-logboek: tabblad ${band} → alles onder de kopregel weghalen → in de eerste lege cel onder "Datum" klikken → Ctrl+V.`;
     laadDxLijst();
   };
   $('dxExcel').onclick = () => { $('dxExcelBestand').value = ''; $('dxExcelBestand').click(); };

@@ -43,7 +43,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.87"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.88"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -1896,6 +1896,10 @@ async def dxlog_nieuw(req):
     return web.json_response(dxlog.nieuwe_regels(band=req.query.get("band") or None, band_van=band_naam))
 
 
+async def dxlog_alles(req):
+    return web.json_response(dxlog.alle_regels_tekst(band=req.query.get("band") or None, band_van=band_naam))
+
+
 async def dxlog_nieuw_klaar(req):
     try:
         d = await req.json()
@@ -2193,6 +2197,7 @@ def main():
     app.router.add_post("/dxlog/verwijder", dxlog_verwijder)
     app.router.add_post("/dxlog/wijzig", dxlog_wijzig)
     app.router.add_get("/dxlog/nieuw", dxlog_nieuw)
+    app.router.add_get("/dxlog/alles", dxlog_alles)
     app.router.add_post("/dxlog/nieuw/klaar", dxlog_nieuw_klaar)
     app.router.add_post("/mem", mem_actie)
     app.router.add_post("/rotor", rotor_actie)

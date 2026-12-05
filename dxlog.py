@@ -848,6 +848,14 @@ def nieuwe_regels(band=None, band_van=None):
             "tekst": "\r\n".join(excel_tekst(r) for r in regels)}
 
 
+def alle_regels_tekst(band=None, band_van=None):
+    """Alle regels van een band (oudste eerst) als tekst voor Excel: om een apart Excel-logboek in één keer
+    gelijk te trekken met EasyDX."""
+    regels = list(reversed(laatste(n=10 ** 6, band=band, band_van=band_van)))
+    return {"aantal": len(regels), "sleutels": [_sleutel(r) for r in regels],
+            "tekst": "\r\n".join(excel_tekst(r) for r in regels)}
+
+
 def markeer_gekopieerd(sleutels):
     al = _gekopieerd()
     al.update(sleutels or [])
