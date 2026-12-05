@@ -161,6 +161,7 @@ def sinpo(meting, f_hz, mode):
 
 def voorstel(status, mem_naam="", meting=None):
     """Vooringevulde regel op basis van wat de ontvanger nu hoort."""
+    normaliseer()                                      # na bewerken in Excel: eerst weer één notatie
     rds = status.get("rds") or {}
     dab = status.get("dab") or {}
     tx = status.get("tx") or {}
@@ -202,8 +203,99 @@ def bekende_stations():
     return sorted(namen.values(), key=str.lower)
 
 
+# ---------- één notatie: datum jaar-maand-dag (sorteert goed), tijd uu:mm, frequentie zoals EasyDX hem schrijft.
+# Wordt een dxlog-bestand in Excel geopend en opgeslagen, dan maakt Excel er vaak 4-12-2026 en 6160 van;
+# normaliseer() zet dat terug (met een reservekopie als .oud.csv).
+_DATUM_DMJ = re.compile(r"^\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\s*$")
+_DATUM_JMD = re.compile(r"^\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})")
+
+
+def iso_datum(t):
+    t = (t or "").strip()
+    m = _DATUM_DMJ.match(t)
+    if m:
+        d, mnd, j = (int(x) for x in m.groups())
+        if 1 <= d <= 31 and 1 <= mnd <= 12:
+            return f"{j:04d}-{mnd:02d}-{d:02d}"
+    m = _DATUM_JMD.match(t)
+    if m:
+        j, mnd, d = (int(x) for x in m.groups())
+        if 1 <= d <= 31 and 1 <= mnd <= 12:
+            return f"{j:04d}-{mnd:02d}-{d:02d}"
+    return t
+
+
+def nette_tijd(t):
+    m = re.match(r"^\s*(\d{1,2}):(\d{2})", t or "")
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m else (t or "").strip()
+
+
+def nette_freq(t):
+    f = freq_hz(t)
+    return freq_txt(f) if f else (t or "").strip()
+
+
+def _netjes(r):
+    """Zet Datum, Tijd en Freq van een regel (dict) in de EasyDX-notatie; geeft True als er iets veranderde."""
+    oud = (r.get("Datum"), r.get("Tijd"), r.get("Freq"))
+    if r.get("Datum"):
+        r["Datum"] = iso_datum(r["Datum"])
+    if r.get("Tijd"):
+        r["Tijd"] = nette_tijd(r["Tijd"])
+    if r.get("Freq"):
+        r["Freq"] = nette_freq(r["Freq"])
+    return (r.get("Datum"), r.get("Tijd"), r.get("Freq")) != oud
+
+
+def normaliseer():
+    """Alle dxlog-bestanden in één notatie (zie boven). Alleen bestanden waarin iets verandert worden
+    herschreven, eerst met een reservekopie. 'Al gekopieerd naar Excel' blijft kloppen."""
+    if not os.path.isdir(MAP):
+        return 0
+    aantal, hernoem = 0, {}
+    for naam in sorted(os.listdir(MAP)):
+        if not (naam.startswith("dxlog_") and naam.endswith(".csv")) or naam.endswith(".oud.csv"):
+            continue
+        pad = os.path.join(MAP, naam)
+        try:
+            with open(pad, encoding="utf-8-sig", newline="") as fh:
+                lezer = csv.reader(fh, delimiter=";")
+                kop = next(lezer, [])
+                rijen = list(lezer)
+            if not kop:
+                continue
+            nieuw_rijen, veranderd = [], 0
+            for rij in rijen:
+                r = dict(zip(kop, rij))
+                oudsleutel = _sleutel(dict(r, _bestand=naam))
+                if _netjes(r):
+                    veranderd += 1
+                    hernoem[oudsleutel] = _sleutel(dict(r, _bestand=naam))
+                nieuw_rijen.append([r.get(k, "") for k in kop] + rij[len(kop):])
+            if not veranderd:
+                continue
+            reserve = os.path.join(MAP, naam[:-4] + time.strftime(".%Y%m%d-%H%M%S") + ".oud.csv")
+            with open(pad, "rb") as a, open(reserve, "wb") as b:
+                b.write(a.read())
+            tijdelijk = pad + ".nieuw"
+            with open(tijdelijk, "w", encoding="utf-8-sig", newline="") as fh:
+                w = csv.writer(fh, delimiter=";")
+                w.writerow(kop)
+                w.writerows(nieuw_rijen)
+            os.replace(tijdelijk, pad)
+            aantal += veranderd
+        except (OSError, csv.Error):
+            continue                                   # bijv. bestand staat open in Excel: volgende keer
+    if hernoem and os.path.exists(GEKOPIEERD):
+        al = _gekopieerd()
+        al |= {hernoem[k] for k in al if k in hernoem}
+        _bewaar_gekopieerd(al)
+    return aantal
+
+
 def opslaan(regel):
     r = {k: str(regel.get(k, "") or "").replace("\n", " ").strip() for k in KOP}
+    _netjes(r)
     # plaats al eerder gelogd en nog geen richting? dan die gegevens overnemen
     if r["Locatie"] and not r["Coördinaten van uit luisterpost"]:
         bekend = bekende_plaatsen().get(r["Locatie"].lower())
@@ -281,6 +373,7 @@ def wijzig(bestand, nr, controle, nieuw):
         for k in KOP:
             if k in nieuw:
                 r[k] = str(nieuw.get(k) or "").replace("\n", " ").strip()
+        _netjes(r)
         if os.path.basename(bestandsnaam(r["Band"])) == bestand and kop == KOP:
             rijen[nr] = [r[k] for k in KOP]
             tijdelijk = pad + ".nieuw"
