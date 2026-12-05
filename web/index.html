@@ -461,7 +461,7 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     <datalist id="dxStations"></datalist>
     <div id="dxMelding" style="min-height:22px;margin:10px 0;color:#7fd17f"></div>
     <div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><span id="dxLijstTitel" style="color:#bdbdbd;font-size:14px"></span><span style="flex:1"></span><button class="lknop" id="dxNieuw" title="Alle regels van deze band die nog niet naar je Excel-lijst zijn gekopieerd in één keer op het klembord zetten (oudste eerst). Daarna in Excel op de eerste lege rij: Ctrl+V.">KOPIEER NIEUWE REGELS</button><button class="lknop" id="dxFilter">ALLE BANDEN</button></div>
-    <div style="max-height:34vh;overflow:auto"><table class="tabel"><thead><tr><th>Datum</th><th>Tijd</th><th>Freq</th><th>dBµV</th><th>Station</th><th>Locatie</th><th>Richting</th><th>km</th><th>SINPO</th><th>Operator</th><th></th></tr></thead><tbody id="dxLijst"></tbody></table></div>
+    <div style="max-height:34vh;overflow:auto"><table class="tabel"><thead><tr id="dxKoppen"><th data-s="Datum">Datum</th><th data-s="Tijd">Tijd</th><th data-s="Freq">Freq</th><th data-s="dBµV">dBµV</th><th data-s="Station">Station</th><th data-s="Locatie">Locatie</th><th data-s="Richting">Richting</th><th data-s="km">km</th><th data-s="SINPO">SINPO</th><th data-s="Operator">Operator</th><th></th></tr></thead><tbody id="dxLijst"></tbody></table></div>
   </div>
 </div>
 
@@ -1272,9 +1272,11 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     const band = dxRegel.Band || '', alle = dxAlle || !band;
     $('dxFilter').textContent = alle ? (band ? 'ALLEEN ' + band : 'ALLE BANDEN') : 'ALLE BANDEN';
     $('dxFilter').style.display = band ? '' : 'none';
-    $('dxLijstTitel').textContent = alle ? 'Laatste regels uit alle banden' : 'Laatste regels uit ' + band;
+    $('dxLijstTitel').textContent = (alle ? 'Regels uit alle banden' : 'Regels uit ' + band) + ' · klik op een kolomkop om te sorteren';
     const d = await (await fetch('/dxlog/laatste' + (alle ? '' : '?band=' + encodeURIComponent(band)))).json();
-    dxLijstRegels = d.regels;
+    dxLijstRegels = dxSorteer(d.regels);
+    dxKoppenTonen();
+    d.regels = dxLijstRegels;
     fetch('/dxlog/nieuw' + (band ? '?band=' + encodeURIComponent(band) : '')).then(r => r.json()).then(n => {
       $('dxNieuw').textContent = 'KOPIEER NIEUWE REGELS' + (band ? ' ' + band : '') + ` (${n.aantal})`;
       $('dxNieuw').disabled = !n.aantal; $('dxNieuw').style.opacity = n.aantal ? '' : '.5';
@@ -1282,6 +1284,43 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
     $('dxLijst').innerHTML = d.regels.length ? d.regels.map((r, i) => `<tr data-i="${i}" class="dxRij" title="Klik = afstemmen op deze zender" style="cursor:pointer"><td>${esc(r.Datum||'')}</td><td>${esc(r.Tijd||'')}</td><td>${esc(r.Freq||'')}</td><td>${esc(r['dBµV']||'')}</td><td><b>${esc(r.Station||'')}</b></td><td>${esc(r.Locatie||'')}</td><td>${esc(r['Coördinaten van uit luisterpost']||'')}</td><td style="white-space:nowrap">${esc(r['Afstand in km'] ? String(r['Afstand in km']).replace(/\s*km$/i, '') + ' km' : '')}</td><td>${esc(r.SINPO||'')}</td><td>${esc(r.Operator||'')}</td><td style="white-space:nowrap"><button class="dxKopRegel" data-i="${i}" title="Deze regel kopiëren voor Excel (daarna Ctrl+V)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">⧉</button><button class="dxKopWa" data-i="${i}" title="Deze regel kopiëren als tekst voor WhatsApp of Facebook (met km, MHz/kHz en dBµV)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">💬</button><button class="dxBewerk" data-i="${i}" title="Deze regel aanpassen" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px;margin-right:4px">✎</button><button class="dxWeg" data-i="${i}" title="Deze regel verwijderen (twee keer klikken)" style="background:none;border:1px solid #555;color:#bdbdbd;border-radius:4px;cursor:pointer;font-size:12px;padding:1px 6px">✕</button></td></tr>`).join('')
       : `<tr><td colspan="11" style="color:#9a9a9a">${alle ? 'Nog niets gelogd.' : 'Nog niets gelogd in ' + esc(band) + '.'}</td></tr>`;
   }
+  // ---------- lijst sorteren: klik op een kolomkop (nog een keer = andersom); keuze onthouden
+  let dxSort = {k: 'Datum', op: false};
+  try { const v = JSON.parse(localStorage.getItem('dxSort') || 'null'); if (v && v.k) dxSort = v; } catch (e) {}
+  const dxGetal = x => { const v = parseFloat(String(x || '').replace(',', '.')); return isNaN(v) ? null : v; };
+  const dxHz = x => { const v = dxGetal(x); return v == null ? null : (v >= 500 ? v * 1e3 : v * 1e6); };
+  const DX_SORT = {
+    Datum: r => (r.Datum || '') + ' ' + (r.Tijd || ''), Tijd: r => r.Tijd || '',
+    Freq: r => dxHz(r.Freq), 'dBµV': r => dxGetal(r['dBµV']), Station: r => (r.Station || '').toLowerCase(),
+    Locatie: r => (r.Locatie || '').toLowerCase(), Richting: r => dxGetal(r['Coördinaten van uit luisterpost']),
+    km: r => dxGetal(r['Afstand in km']), SINPO: r => dxGetal(r.SINPO), Operator: r => (r.Operator || '').toLowerCase(),
+  };
+  function dxSorteer(regels){
+    const f = DX_SORT[dxSort.k] || DX_SORT.Datum, rij = dxSort.op ? 1 : -1;
+    return regels.slice().sort((a, b) => {
+      const x = f(a), y = f(b);
+      if (x == null || x === '') return (y == null || y === '') ? 0 : 1;      // lege waarden altijd onderaan
+      if (y == null || y === '') return -1;
+      return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'nl', {numeric: true})) * rij
+        || ((a.Datum || '') + (a.Tijd || '') < (b.Datum || '') + (b.Tijd || '') ? 1 : -1);   // gelijk: nieuwste eerst
+    });
+  }
+  function dxKoppenTonen(){
+    document.querySelectorAll('#dxKoppen th[data-s]').forEach(th => {
+      const k = th.dataset.s;
+      th.textContent = k + (k === dxSort.k ? (dxSort.op ? ' ▲' : ' ▼') : '');
+      th.style.cursor = 'pointer'; th.style.color = k === dxSort.k ? '#ffd27f' : '';
+      th.title = 'Klik = sorteren op ' + k + ' (nog een keer klikken = andersom)';
+    });
+  }
+  $('dxKoppen').addEventListener('click', e => {
+    const th = e.target.closest('th[data-s]'); if (!th) return;
+    const k = th.dataset.s;
+    // nieuwe kolom: tekst A→Z, getallen en datum groot→klein (nieuwste, sterkste, verste eerst)
+    dxSort = dxSort.k === k ? {k, op: !dxSort.op} : {k, op: ['Station', 'Locatie', 'Operator', 'Freq', 'Richting', 'Tijd'].includes(k)};
+    try { localStorage.setItem('dxSort', JSON.stringify(dxSort)); } catch (e2) {}
+    laadDxLijst();
+  });
   async function kopieer(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
   $('dxKnop').onclick = openDx;
   $('dxSluit').onclick = () => dicht('dxScherm');

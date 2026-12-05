@@ -43,7 +43,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.85"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.86"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -1913,7 +1913,7 @@ async def dxlog_verwijder(req):
 
 
 async def dxlog_laatste(req):
-    return web.json_response({"kop": dxlog.KOP, "regels": dxlog.laatste(band=req.query.get("band") or None, band_van=band_naam)})
+    return web.json_response({"kop": dxlog.KOP, "regels": dxlog.laatste(n=2000, band=req.query.get("band") or None, band_van=band_naam)})
 
 
 async def waterval_handler(req):
