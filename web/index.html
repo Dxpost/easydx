@@ -656,8 +656,23 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
   // onderste displayregel in AM/SAM: storingsmeter of modulatiemeter (klik = wisselen)
   let amMeter = (() => { try { return localStorage.getItem('amMeter') || 'storing'; } catch(e){ return 'storing'; } })();
   // welke gelogde zender nu op de ZENDER-regel staat (wisselt om de 3 s als er meer op deze frequentie zijn)
+  // RDS gaat voor: past PS of radiotekst bij een gelogde zender, dan die; past niets, dan 'anders' (andere zender dan in je logboek)
+  const rdsNorm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function logRds(){
+    const r = st.rds, a = (st.logtx && (st.logtx.alle && st.logtx.alle.length ? st.logtx.alle : [st.logtx])) || [];
+    const ps = rdsNorm(r && r.ps), rt = rdsNorm(r && r.rt);
+    if (!r || ps.length < 3 || !a.length) return null;
+    const past = t => {
+      const n = rdsNorm(t.station); if (n.length < 3) return false;
+      if (n.includes(ps) || ps.includes(n) || (rt && rt.includes(n))) return true;
+      return String(t.station || '').toLowerCase().split(/[^a-z0-9]+/).some(w => w.length >= 4 && !/^(radio|fm)$/.test(w) && (ps.includes(w) || rt.includes(w)));
+    };
+    const goed = a.filter(past);
+    return goed.length ? {t: goed[0]} : {anders: r.ps.trim().replace(/\*+$/, '').trim()};
+  }
   function logToon(){
     const a = (st.logtx && st.logtx.alle) || [];
+    const kr = logRds(); if (kr && kr.t) return kr.t;
     const k = logRotorKeuze();
     if (k) return k.t;                     // rotor wijst duidelijk naar één van de zenders: die blijft staan
     return a.length > 1 ? a[Math.floor(Date.now() / 3000) % a.length] : st.logtx;
@@ -934,10 +949,17 @@ body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif
       $('dBron').title = `${t.zender} – zendmast ${t.plaats} (bron: maps.fmdx.org)` + (t.kandidaten > 1 ? ` · ${t.kandidaten} mogelijke masten, de waarschijnlijkste getoond` : '') + '\n' + (st.bron || '');
       $('dBron').style.color = st.hapert ? '#ffb347' : '#9fd8ff';
     }
+    else if (st.logtx && logRds() && logRds().anders){
+      // RDS-naam past bij geen enkele zender die je op deze frequentie hebt gelogd: RDS gaat voor
+      const ps = logRds().anders;
+      $('dBron').textContent = `${ps} · niet in logboek`;
+      $('dBron').title = `RDS zegt ${ps}. Op deze frequentie heb je gelogd: ` + ((st.logtx.alle && st.logtx.alle.length ? st.logtx.alle : [st.logtx]).map(a => a.station).join(', ')) + '\n' + (st.bron || '');
+      $('dBron').style.color = st.hapert ? '#ffb347' : '#b0b0b0';
+    }
     else if (st.logtx){
       // eerder gelogd op deze frequentie: naam, locatie, afstand en richting uit je eigen DX-logboek
       // meer zenders op deze frequentie gelogd: om de 3 s de volgende, met '?' (het programma weet niet wie er nu uitzendt)
-      const t = logToon(), meer = (st.logtx.alle || []).length > 1, rk0 = meer ? logRotorKeuze() : null;
+      const kr = logRds(), t = logToon(), meer = (st.logtx.alle || []).length > 1 && !(kr && kr.t), rk0 = meer ? logRotorKeuze() : null;
       // richting kort (hele graden, voor de rotor) en vóór de plaats: past een lange plaatsnaam niet, dan valt alleen die weg
       const m = String(t.richting || '').match(/([\d.,]+)\s*°\s*\(?\s*([A-Z]{1,3})?/);
       const rk = m ? Math.round(parseFloat(m[1].replace(',', '.'))) + '°' + (m[2] ? ' ' + m[2] : '') : (t.richting || '');
