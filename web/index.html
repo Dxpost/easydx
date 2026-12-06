@@ -11,6 +11,8 @@
 @font-face{font-family:Paneel;src:local("Bahnschrift"),local("Bahnschrift SemiCondensed");}
 html,body{margin:0;height:100%;background:#e6e6e3;overflow:hidden}
 body{font-family:Bahnschrift,"Barlow Semi Condensed","Segoe UI",Arial,sans-serif;user-select:none}
+/* alle cijfers even breed (zoals op een echt display): tekst verspringt niet als waarden veranderen */
+body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 #schaal{position:absolute;left:50%;top:50%;width:1240px;height:600px;transform-origin:center center}
 .paneel{position:absolute;left:0;top:0;width:1240px;height:570px;border-radius:10px;box-sizing:border-box;
  background:linear-gradient(100deg,rgba(255,255,255,0) 10%,rgba(255,255,255,.35) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.18) 82%,rgba(255,255,255,0) 95%),
