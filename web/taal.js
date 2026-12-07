@@ -389,6 +389,7 @@
     ['zwaai {} kHz · pilot {} kHz · RDS {} kHz', 'deviation {} kHz · pilot {} kHz · RDS {} kHz'],
     ['zwaai {} kHz · pilot {} kHz · RDS {} kHz · zwak signaal: ruis telt mee', 'deviation {} kHz · pilot {} kHz · RDS {} kHz · weak signal: noise counts'],
     ['KOPIEER ALLES {}', 'COPY ALL {}'],
+    ['fading {} dB (S/N in de dips {} dB)', 'fading {} dB (S/N in the dips {} dB)'],
     ['{} · niet in logboek', '{} · not in log'],
     ['RDS zegt {}. Op deze frequentie heb je gelogd: {}', 'RDS says {}. Logged on this frequency: {}'],
     ['ALLES VAN {} KOPIËREN? NOG EEN KLIK', 'COPY ALL OF {}? CLICK AGAIN'],
