@@ -26,7 +26,8 @@ WHAT DO YOU NEED?
 STEP 1. UNZIP
 
 Right-click EasyDX_Windows.zip and choose Extract All.
-Choose for example C:\ as the destination. You then get the folder C:\EasyDX.
+Choose your Documents folder as the destination. You then get the folder
+Documents\EasyDX. (Windows does not allow writing directly to C:\ on some PCs.)
 Keep all files and the _internal folder together.
 
 
@@ -225,7 +226,7 @@ Stations are a few kHz off the correct frequency.
 
 Updating to a new version?
   Close the black window. Unzip the new zip to the SAME place
-  (e.g. C:\) and choose "replace". Your settings, memories and logs
+  (e.g. Documents) and choose "replace". Your settings, memories and logs
   are kept.
 
 Does anything go to the internet?

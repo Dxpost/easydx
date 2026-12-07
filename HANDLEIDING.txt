@@ -26,7 +26,8 @@ WAT HEB JE NODIG?
 STAP 1. UITPAKKEN
 
 Klik met de rechtermuisknop op EasyDX_Windows.zip en kies Alles uitpakken.
-Kies als doel bijvoorbeeld C:\ . Je krijgt dan de map C:\EasyDX.
+Kies als doel je map Documenten. Je krijgt dan de map Documenten\EasyDX.
+(Direct op C:\ mag op sommige pc's niet van Windows.)
 Laat alle bestanden en de map _internal bij elkaar staan.
 
 
@@ -222,7 +223,7 @@ Zenders staan een paar kHz naast de juiste frequentie.
 
 Bijwerken naar een nieuwe versie?
   Sluit het zwarte venster. Pak de nieuwe zip uit naar DEZELFDE plek
-  (bijv. C:\) en kies "vervangen". Je instellingen, geheugens en logboeken
+  (bijv. Documenten) en kies "vervangen". Je instellingen, geheugens en logboeken
   blijven bewaard.
 
 Gaat er iets naar internet?
