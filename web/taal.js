@@ -389,6 +389,8 @@
     ['zwaai {} kHz · pilot {} kHz · RDS {} kHz', 'deviation {} kHz · pilot {} kHz · RDS {} kHz'],
     ['zwaai {} kHz · pilot {} kHz · RDS {} kHz · zwak signaal: ruis telt mee', 'deviation {} kHz · pilot {} kHz · RDS {} kHz · weak signal: noise counts'],
     ['KOPIEER ALLES {}', 'COPY ALL {}'],
+    ['{} · niet in logboek', '{} · not in log'],
+    ['RDS zegt {}. Op deze frequentie heb je gelogd: {}', 'RDS says {}. Logged on this frequency: {}'],
     ['ALLES VAN {} KOPIËREN? NOG EEN KLIK', 'COPY ALL OF {}? CLICK AGAIN'],
     ['Nog niets gelogd in {}.', 'Nothing logged in {} yet.'],
     ['Alle {} regels van {} gekopieerd (oudste eerst). In je EasyDX-Excel-logboek: tabblad {} → alles onder de kopregel weghalen → in de eerste lege cel onder "Datum" klikken → Ctrl+V.', 'All {} lines of {} copied (oldest first). In your EasyDX Excel log: sheet {} → remove everything below the header row → click the first empty cell under "Datum" → Ctrl+V.'],

@@ -114,8 +114,25 @@ BEDIENING IN HET KORT
 - REC: geluid opnemen. VID: video van het paneel met geluid (voor WhatsApp).
 - Klik op de sterkte naast S/N: dBm, dBµV of S-punten.
 - Op FM: RDS (zendernaam, radiotekst) en de zendmast met afstand en richting.
+  Staat een frequentie in je DX-logboek, dan toont de ZENDER-regel die zender.
+  Geeft RDS een andere naam, dan gaat RDS voor ("... niet in logboek").
+- Op FM: klik op MPX in de ZWAAI-regel voor het spectrum van het FM-signaal
+  (mono, pilot 19 kHz, stereo en RDS op 57 kHz).
 
 Met de muis even op een knop of regel blijven staan geeft vaak extra uitleg.
+
+
+DX-LOGBOEK (KNOP DX)
+
+- Vooraf ingevuld met wat de ontvanger hoort; typ een plaats en richting en
+  afstand komen vanzelf. OPSLAAN zet de regel ook op het klembord voor Excel.
+- In de lijst: klik op een kolomkop om te sorteren (datum, frequentie,
+  station, afstand ...); nog een keer klikken = andersom.
+- Klik op een regel = afstemmen. ✎ = aanpassen, ⧉ = kopiëren voor Excel,
+  💬 = kopiëren voor WhatsApp/Facebook, ✕ = verwijderen.
+- KOPIEER NIEUWE REGELS: alles wat nog niet naar Excel ging in één keer.
+  KOPIEER ALLES: de hele lijst van een band (voor een nieuwe start in Excel).
+- Datums staan altijd als jaar-maand-dag, zodat sorteren goed gaat.
 
 
 ROTORBESTURING (ALLEEN ALS JE ROTOR AAN DE PC HANGT)
@@ -218,6 +235,10 @@ Er gaat iets mis.
   Alles wat in het zwarte venster komt, wordt ook bewaard in de map logboek
   (bestand zwartvenster_ met de datum). Stuur dat mee als je hulp vraagt.
   Het versienummer staat klein op het paneel, rechts naast het logo.
+
+Er staat "aangepast" naast het versienummer.
+  Dan is EasyDX door iemand anders veranderd. Vragen over zo'n versie graag
+  aan de maker van die versie. Download de originele versie van de website.
 
 Waar kan ik terecht met vragen of ideeën?
   In de Facebookgroep EasyDX: https://www.facebook.com/groups/easydx

@@ -114,12 +114,28 @@ OPERATION IN SHORT
 - REC: record audio. VID: video of the panel with audio (for WhatsApp).
 - Click the strength next to S/N: dBm, dBµV or S-units.
 - On FM: RDS (station name, radio text) and the transmitter site with distance
-  and bearing.
+  and bearing. If a frequency is in your DX log, the STATION line shows that
+  station. If RDS gives a different name, RDS wins ("... not in log").
+- On FM: click MPX in the DEVIATION line for the spectrum of the FM signal
+  (mono, pilot 19 kHz, stereo and RDS at 57 kHz).
 
 Keeping the mouse on a button or line for a moment often gives extra help.
 
 Note: numbers on the panel use a decimal comma (100,7 MHz), as is usual in
 the Netherlands. You may type a point or a comma.
+
+
+DX LOG (BUTTON DX)
+
+- Pre-filled with what the receiver hears; type a place and bearing and
+  distance are filled in. SAVE also puts the line on the clipboard for Excel.
+- In the list: click a column header to sort (date, frequency, station,
+  distance ...); click again = reverse.
+- Click a line = tune to it. ✎ = edit, ⧉ = copy for Excel,
+  💬 = copy for WhatsApp/Facebook, ✕ = delete.
+- COPY NEW LINES: everything not yet copied to Excel in one go.
+  COPY ALL: the whole list of a band (for a fresh start in Excel).
+- Dates are always year-month-day, so sorting works.
 
 
 ROTATOR CONTROL (ONLY IF YOUR ROTATOR IS CONNECTED TO THE PC)
