@@ -172,7 +172,10 @@ def sinpo(meting, f_hz, mode):
     I  interferentie: sterkste buurzender t.o.v. de eigen zender (MG/KG ±9/10 kHz, FM ±100 kHz):
        35 dB of meer zwakker = 5, 25 = 4, 15 = 3, 5 = 2, sterker = 1
     N  ruis: mediaan S/N  (30 dB of meer = 5)
-    P  fading: spreiding van het signaal (90e - 10e percentiel)
+    P  fading: hoe diep zakt het signaal? Spreiding (90e - 10e percentiel) tot 3 dB = 5, 6 = 4, 10 = 3,
+       15 = 2. Maar fading die het signaal niet in de ruis trekt hoor je nauwelijks (AGC/SAM vangen het op,
+       op kortegolf heel gewoon): daarom telt ook de S/N in de dips (10e percentiel): 20 dB of meer = 5,
+       14 = 4, 9 = 3, 5 = 2. De gunstigste van de twee geldt.
     O  totaal: gemiddelde, maar nooit hoger dan de slechtste van I, N en P"""
     dbm, sn, buur = meting.get("dbm") or [], meting.get("sn") or [], meting.get("buur") or []
     if len(dbm) < 4:
@@ -189,12 +192,15 @@ def sinpo(meting, f_hz, mode):
         b, I = None, 5
     v = sorted(dbm)
     spreiding = v[int(0.9 * (len(v) - 1))] - v[int(0.1 * (len(v) - 1))]
-    P = _cijfer(-spreiding, [-3, -6, -10, -15])                   # tot 3 dB = 5
+    P_spreiding = _cijfer(-spreiding, [-3, -6, -10, -15])         # tot 3 dB = 5
+    vs = sorted(sn)
+    dip = vs[int(0.1 * (len(vs) - 1))] if vs else None              # S/N in de diepste momenten
+    P = max(P_spreiding, _cijfer(dip, [20, 14, 9, 5]) if dip is not None else 1)
     O = min(round((S + I + N + P) / 4), I, N, P)
     duur = meting.get("duur", 0)
     tekst = [f"S {komma(s_dbm, 0)} dBm", f"S/N {komma(sn_m, 0)} dB",
              f"buur {komma(b, 0)} dB" if b is not None and b > -59 else "geen buurzender",
-             f"fading {komma(spreiding, 0)} dB", f"{duur} s"]
+             f"fading {komma(spreiding, 0)} dB" + (f" (S/N in de dips {komma(dip, 0)} dB)" if dip is not None else ""), f"{duur} s"]
     if duur < 15:
         tekst.append("kort gemeten")
     return f"{S}{I}{N}{P}{O}", " · ".join(tekst)
