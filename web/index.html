@@ -109,13 +109,34 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
             <span class="dchip" id="dBand" style="border-color:#7fd17f;color:#7fd17f">MG</span>
           </div>
           <div style="display:flex;gap:10px;padding:2px 10px 0;flex:1">
-            <div style="width:210px;display:flex;flex-direction:column;gap:4px">
+            <div id="meterBalk" style="width:210px;display:flex;flex-direction:column;gap:4px;cursor:pointer" title="Klik: wisselen tussen balken en wijzermeter">
               <div style="font-size:15px;color:#bdbdbd">S-METER</div>
               <div class="segs" id="sSegs" style="height:16px"></div>
               <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600"><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span>+10</span><span>+40</span></div>
               <div style="font-size:15px;color:#bdbdbd;margin-top:6px">S/N</div>
               <div class="segs" id="snSegs" style="height:12px"></div>
               <div style="display:flex;justify-content:space-between;font-size:14px"><span>0</span><span>10</span><span>20</span><span>30 dB</span></div>
+            </div>
+            <div id="meterAnaloog" style="width:210px;display:none;cursor:pointer;padding-top:2px" title="Klik: wisselen tussen balken en wijzermeter" role="img" aria-label="Wijzermeter S-meter">
+              <svg viewBox="0 0 210 140" width="210" height="140" aria-hidden="true" style="display:block">
+                <defs><radialGradient id="mtLicht" cx="50%" cy="85%" r="85%"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#d9c48e"/></radialGradient>
+                <linearGradient id="mtGlas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                <clipPath id="mtClip"><rect x="3" y="3" width="204" height="134" rx="5"/></clipPath></defs>
+                <rect x="1" y="1" width="208" height="138" rx="6" fill="#1a1a1a"/>
+                <rect x="3" y="3" width="204" height="134" rx="5" fill="url(#mtLicht)"/>
+                <g clip-path="url(#mtClip)">
+                <path d="M11.3,60.8 A150,150 0 0 1 131.3,30.3" fill="none" stroke="#2a2418" stroke-width="1.6"/>
+                <path d="M131.3,30.3 A150,150 0 0 1 198.7,60.8" fill="none" stroke="#b0281c" stroke-width="3"/>
+                <line x1="17.6" y1="68.6" x2="11.3" y2="60.8" stroke="#2a2418" stroke-width="1.6"/><line x1="31.8" y1="63.4" x2="24.3" y2="51.6" stroke="#2a2418" stroke-width="1.1"/><line x1="42.6" y1="52.7" x2="38.2" y2="43.7" stroke="#2a2418" stroke-width="1.6"/><line x1="57.7" y1="50.5" x2="52.8" y2="37.4" stroke="#2a2418" stroke-width="1.1"/><line x1="70.5" y1="42.3" x2="68.0" y2="32.6" stroke="#2a2418" stroke-width="1.6"/><line x1="85.6" y1="43.4" x2="83.6" y2="29.5" stroke="#2a2418" stroke-width="1.1"/><line x1="99.9" y1="38.1" x2="99.5" y2="28.1" stroke="#2a2418" stroke-width="1.6"/><line x1="114.5" y1="42.3" x2="115.4" y2="28.4" stroke="#2a2418" stroke-width="1.1"/><line x1="129.5" y1="40.2" x2="131.3" y2="30.3" stroke="#2a2418" stroke-width="1.6"/><line x1="141.6" y1="39.8" x2="143.4" y2="33.0" stroke="#b0281c" stroke-width="1.1"/><line x1="152.0" y1="46.1" x2="155.3" y2="36.7" stroke="#b0281c" stroke-width="1.6"/><line x1="164.0" y1="47.7" x2="166.9" y2="41.4" stroke="#b0281c" stroke-width="1.1"/><line x1="173.1" y1="55.7" x2="178.0" y2="47.0" stroke="#b0281c" stroke-width="1.6"/><line x1="184.7" y1="59.3" x2="188.6" y2="53.5" stroke="#b0281c" stroke-width="1.1"/><line x1="192.4" y1="68.6" x2="198.7" y2="60.8" stroke="#b0281c" stroke-width="1.6"/>
+                <g font-family="Bahnschrift,'Segoe UI',sans-serif" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="middle"><text x="26.3" y="79.6" fill="#2a2418">1</text><text x="48.9" y="65.2" fill="#2a2418">3</text><text x="73.9" y="55.9" fill="#2a2418">5</text><text x="100.4" y="52.1" fill="#2a2418">7</text><text x="127.1" y="53.9" fill="#2a2418">9</text><text x="147.3" y="59.3" fill="#b0281c" font-size="12">+20</text><text x="166.3" y="67.9" fill="#b0281c" font-size="12">+40</text><text x="183.7" y="79.6" fill="#b0281c" font-size="12">+60</text></g>
+                <text x="18" y="124" font-family="Bahnschrift,'Segoe UI',sans-serif" font-size="13" font-weight="700" fill="#2a2418">S</text>
+                <text x="192" y="124" font-family="Bahnschrift,'Segoe UI',sans-serif" font-size="11" font-weight="600" fill="#b0281c" text-anchor="end">dB</text>
+                <text x="105" y="104" font-family="Bahnschrift,'Segoe UI',sans-serif" font-size="9" letter-spacing="1.5" fill="#5a4e36" text-anchor="middle">S-METER</text>
+                <line id="mtNaald" x1="105" y1="178" x2="105" y2="24" stroke="#111" stroke-width="1.8" stroke-linecap="round" transform="rotate(-42 105 178)"/>
+                <rect x="3" y="3" width="204" height="134" fill="url(#mtGlas)"/>
+                </g>
+                <rect x="60" y="128" width="90" height="12" rx="3" fill="#1a1a1a"/>
+              </svg>
             </div>
             <div style="flex:1;display:flex;flex-direction:column;align-items:flex-end;justify-content:center">
               <div style="align-self:stretch;display:flex;align-items:center"><span id="dKlok" style="font:500 14px Bahnschrift,'Segoe UI',sans-serif;margin-left:6px;margin-right:auto;color:#9a9a9a;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap" title="Datum en tijd (staan ook in je video's). Klik: wisselen tussen eigen tijd en UTC"></span>
@@ -609,6 +630,26 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   const nzSegs2 = maakSegs('nzSegs2', 30, '', () => 5); nzSegs2.forEach(s => s.style.flex = '1');
   const nzHoogte = h => nzSegs.forEach(x => x.style.height = h + 'px');
   function vul(segs, n, kleurFn){ segs.forEach((s,i) => s.style.background = i < n ? kleurFn(i) : '#262626'); }
+  // ---------- analoge wijzermeter (klik op de S-meter = wisselen; keuze onthouden)
+  // S1 = -121 dBm … S9 = -73 dBm (6 dB per S-punt), daarboven tot S9+60 dB; naald met traagheid als een echte meter
+  let mtDoel = -130, mtHoek = -42, mtTijd = 0;
+  const mtFrac = db => db <= -73 ? 0.04 + (db + 121) / 48 * 0.58 : 0.62 + (db + 73) / 60 * 0.34;
+  function mtStand(analoog){
+    $('meterBalk').style.display = analoog ? 'none' : 'flex';
+    $('meterAnaloog').style.display = analoog ? 'block' : 'none';
+    try { localStorage.setItem('easydx_meter', analoog ? 'analoog' : 'balk'); } catch (e) {}
+  }
+  $('meterBalk').onclick = () => mtStand(true);
+  $('meterAnaloog').onclick = () => mtStand(false);
+  try { if (localStorage.getItem('easydx_meter') === 'analoog') mtStand(true); } catch (e) {}
+  (function mtLoop(t){
+    const dt = Math.min(0.1, (t - (mtTijd || t)) / 1000); mtTijd = t;
+    const doel = -42 + 84 * Math.max(0, Math.min(1, mtFrac(Math.max(-130, Math.min(-10, mtDoel)))));
+    const tau = doel > mtHoek ? 0.12 : 0.45;           // snel omhoog, rustig terug
+    mtHoek += (doel - mtHoek) * (1 - Math.exp(-dt / tau));
+    if ($('meterAnaloog').style.display !== 'none') $('mtNaald').setAttribute('transform', `rotate(${mtHoek.toFixed(2)} 105 178)`);
+    requestAnimationFrame(mtLoop);
+  })(0);
 
   // ---------- verbinding
   // Zwart venster dicht = programma gestopt: na 3 s zonder verbinding sluit dit tabblad zichzelf
@@ -980,6 +1021,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     const sN = Math.max(0, Math.min(34, Math.round((st.dbm + 127) / 94 * 34)));
     vul(sSegs, sN, i => i < 23 ? '#7fd17f' : '#ff5a4f');
     vul(snSegs, Math.max(0, Math.min(24, Math.round(st.sn/30*24))), () => '#7fd17f');
+    mtDoel = st.dbm;
     if (st.mpx){
       // WFM: modulatiemeter zoals op de TEF – totale zwaai (75 kHz = 100%), pilot en RDS in kHz
       const m = st.mpx, k = v => v.toFixed(1).replace('.', ',');
