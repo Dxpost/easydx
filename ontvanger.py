@@ -43,7 +43,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.93"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.94"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -271,6 +271,9 @@ class Staat:
                 d["f"] = CB_KANALEN[nk]
             elif cmd == "tune":
                 stap = d["stap"]
+                if c.get("_scanner"):         # scanner: niet kruipen met een fijne STAP (die blijft voor bijstemmen)
+                    stap = max(stap, 1000 if d["mode"] in ("USB", "LSB", "CW") else
+                               (5000 if d["mode"] in ("AM", "SAM", "SAM-L", "SAM-U") else 0))
                 f = d["f"] + int(c.get("dir", 1)) * stap
                 if 1000 <= stap < 10000:      # netjes op het raster
                     f = int(round(f / stap) * stap)
