@@ -176,7 +176,9 @@ def sinpo(meting, f_hz, mode):
        15 = 2. Maar fading die het signaal niet in de ruis trekt hoor je nauwelijks (AGC/SAM vangen het op,
        op kortegolf heel gewoon): daarom telt ook de S/N in de dips (10e percentiel): 20 dB of meer = 5,
        14 = 4, 9 = 3, 5 = 2. De gunstigste van de twee geldt.
-    O  totaal: gemiddelde, maar nooit hoger dan de slechtste van I, N en P"""
+    O  totaal: gemiddelde, maar hooguit één hoger dan de slechtste van I, N en P (de oude regel 'nooit hoger'
+       was te streng: een goed te volgen uitzending met diepe fading kreeg een 1 of 2). Verstaanbaarheid kan een
+       programma niet horen – het SINPO-vak blijft aanpasbaar."""
     dbm, sn, buur = meting.get("dbm") or [], meting.get("sn") or [], meting.get("buur") or []
     if len(dbm) < 4:
         return "", "te kort gemeten (minder dan 2 s op deze frequentie)"
@@ -196,7 +198,7 @@ def sinpo(meting, f_hz, mode):
     vs = sorted(sn)
     dip = vs[int(0.1 * (len(vs) - 1))] if vs else None              # S/N in de diepste momenten
     P = max(P_spreiding, _cijfer(dip, [20, 14, 9, 5]) if dip is not None else 1)
-    O = min(round((S + I + N + P) / 4), I, N, P)
+    O = min(round((S + I + N + P) / 4), min(I, N, P) + 1)        # hooguit één boven het laagste cijfer
     duur = meting.get("duur", 0)
     tekst = [f"S {komma(s_dbm, 0)} dBm", f"S/N {komma(sn_m, 0)} dB",
              f"buur {komma(b, 0)} dB" if b is not None and b > -59 else "geen buurzender",
