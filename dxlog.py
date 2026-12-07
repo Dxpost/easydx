@@ -233,6 +233,9 @@ def voorstel(status, mem_naam="", meting=None):
     r["_stations"] = bekende_stations()
     if hersteld.get("richting"):
         r["_melding"] = f"{hersteld['richting']} regel(s) zonder richting aangevuld uit bekende plaatsen (reservekopie in de map dxlog)."
+    if hersteld.get("grootcirkel"):
+        r["_melding"] = (r.get("_melding", "") + " " if r.get("_melding") else "") + \
+            f"{hersteld['grootcirkel']} regel(s): richting verbeterd naar de grootcirkel (de echte richting voor de antenne; reservekopie in de map dxlog)."
     return r
 
 
@@ -313,10 +316,10 @@ def normaliseer():
     """Alle dxlog-bestanden in één notatie (zie boven), kolomnamen hersteld en een lege richting aangevuld
     als de plaats bekend is. Alleen bestanden waarin iets verandert worden herschreven, eerst met een
     reservekopie. 'Al gekopieerd naar Excel' blijft kloppen. Geeft {"notatie": n, "richting": n}."""
-    uit = {"notatie": 0, "richting": 0}
+    uit = {"notatie": 0, "richting": 0, "grootcirkel": 0}
     if not os.path.isdir(MAP):
         return uit
-    aantal, hernoem, bron = 0, {}, None
+    aantal, hernoem, bron, gc = 0, {}, None, None
     for naam in sorted(os.listdir(MAP)):
         if not (naam.startswith("dxlog_") and naam.endswith(".csv")) or naam.endswith(".oud.csv"):
             continue
@@ -342,6 +345,18 @@ def normaliseer():
                             r["Afstand in km"] = bron[plek][1]
                         veranderd += 1
                         uit["richting"] += 1
+                # richting die EasyDX vroeger als vaste kompaskoers (loxodroom) uitrekende -> grootcirkel
+                oud = _graden(r.get("Coördinaten van uit luisterpost"))
+                if plek and oud is not None:
+                    if gc is None:
+                        gc = _grootcirkel_bronnen()
+                    if plek in gc:
+                        lox, goed = gc[plek]
+                        afw = lambda a, b: abs((a - b + 180) % 360 - 180)
+                        if afw(oud, lox) < 0.02 and afw(goed, lox) >= 0.05:
+                            r["Coördinaten van uit luisterpost"] = richting_txt(goed)
+                            veranderd += 1
+                            uit["grootcirkel"] += 1
                 nieuw_rijen.append([r.get(k, "") for k in kop] + rij[len(kop):])
             if not veranderd and ruw == kop:
                 continue
@@ -361,7 +376,7 @@ def normaliseer():
         al = _gekopieerd()
         al |= {hernoem[k] for k in al if k in hernoem}
         _bewaar_gekopieerd(al)
-    uit["notatie"] = aantal - uit["richting"]
+    uit["notatie"] = aantal - uit["richting"] - uit["grootcirkel"]
     return uit
 
 
@@ -699,13 +714,41 @@ def _komma(naam):
 
 
 def koers(lat1, lon1, lat2, lon2):
-    """Richting zoals distance.to die geeft (vaste kompaskoers / loxodroom). Op afstanden in
-    Nederland scheelt dat hooguit een halve graad met de grootcirkel."""
+    """Richting langs de grootcirkel: de kortste weg, die radiogolven ook nemen – de juiste richting
+    voor de antenne/rotor. (Tot 1.15.94: vaste kompaskoers/loxodroom zoals distance.to; in Nederland
+    scheelt dat hooguit een halve graad, op kortegolf-afstanden tientallen graden.)"""
+    import zenderdb
+    return zenderdb.afstand_richting(lat1, lon1, lat2, lon2)[1]
+
+
+def _loxodroom(lat1, lon1, lat2, lon2):
+    """Oude berekening (vaste kompaskoers); alleen om oude regels te herkennen en te verbeteren."""
     import math
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lon2 - lon1)
+    if abs(dl) > math.pi:
+        dl -= math.copysign(2 * math.pi, dl)
     dpsi = math.log(math.tan(math.pi / 4 + p2 / 2) / math.tan(math.pi / 4 + p1 / 2))
     return (math.degrees(math.atan2(dl, dpsi)) + 360) % 360
+
+
+def _graden(txt):
+    m = re.search(r"(-?\d+(?:[.,]\d+)?)\s*°", txt or "")
+    return float(m.group(1).replace(",", ".")) if m else None
+
+
+def _grootcirkel_bronnen():
+    """Plaats -> (oude loxodroom-richting, grootcirkel-richting) voor eerder opgezochte plaatsen (OpenStreetMap)."""
+    import zenderdb
+    uit = {}
+    try:
+        qth = zenderdb.lees_qth()
+        for naam, hit in _osm_bewaard().items():
+            if hit.get("lat") is not None and not hit.get("andere"):
+                uit[naam] = (_loxodroom(qth[0], qth[1], hit["lat"], hit["lon"]), koers(qth[0], qth[1], hit["lat"], hit["lon"]))
+    except Exception:  # noqa: BLE001
+        pass
+    return uit
 
 
 def zoek_plaats(naam, qth=None, vraag=None, f_hz=None, zdb=None):
