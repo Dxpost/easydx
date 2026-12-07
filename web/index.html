@@ -2505,6 +2505,22 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       if (e.target.closest('button,input,select,textarea,a,label')) return;
       pos = {x:0, y:0}; zet(); bewaar(sleutel, pos);
     });
+    // wordt het venster groter (lange lijst) of het browservenster kleiner: kop terug in beeld schuiven,
+    // anders valt hij boven of naast het scherm weg en kun je hem niet meer pakken
+    const inBeeld = () => {
+      if (start) return;
+      const r = v.getBoundingClientRect();
+      if (!r.width || !r.height) return;                    // venster dicht
+      let dx = 0, dy = 0;
+      if (r.top < 0) dy = -r.top;
+      else if (r.top > window.innerHeight - 50) dy = window.innerHeight - 50 - r.top;
+      if (r.bottom + dy > window.innerHeight && !start) dy = Math.max(-r.top, window.innerHeight - r.bottom);  // liefst helemaal in beeld, kop gaat voor
+      if (r.right < 120) dx = 120 - r.right;
+      else if (r.left > window.innerWidth - 120) dx = window.innerWidth - 120 - r.left;
+      if (dx || dy){ pos = {x: Math.round(pos.x + dx), y: Math.round(pos.y + dy)}; zet(); bewaar(sleutel, pos); }
+    };
+    try { new ResizeObserver(inBeeld).observe(v); } catch (e) {}
+    window.addEventListener('resize', inBeeld);
   });
 })();
 </script>
