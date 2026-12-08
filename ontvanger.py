@@ -43,7 +43,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.98"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.15.99"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -275,7 +275,7 @@ class Staat:
                     stap = max(stap, 1000 if d["mode"] in ("USB", "LSB", "CW") else
                                (5000 if d["mode"] in ("AM", "SAM", "SAM-L", "SAM-U") else 0))
                 f = d["f"] + int(c.get("dir", 1)) * stap
-                if 1000 <= stap < 10000:      # netjes op het raster
+                if stap >= 1000:              # netjes terug op het raster (ook na fijn bijstemmen, ook FM/VHF)
                     f = int(round(f / stap) * stap)
                 d["f"] = min(max(f, F_MIN), F_MAX)
             elif cmd == "fijn":               # klik op afstemindicator
