@@ -16,7 +16,8 @@ WAT HEB JE NODIG?
 
 - Een pc of laptop met Windows 10 of 11.
 - Een RTL-SDR-dongle. Het best werkt de RTL-SDR Blog V4 (of V4L):
-  die ontvangt van middengolf tot 1,7 GHz met één aansluiting.
+  die ontvangt van langegolf tot 1,7 GHz met één aansluiting. Onder 500 kHz
+  (langegolf, band LG) is de V4 minder gevoelig: alleen sterke zenders.
   Een ander RTL-SDR-stickje werkt ook, maar zonder middengolf en kortegolf,
   tenzij het een kastje met een aparte HF-ingang is (zie ANTENNES).
 - Een antenne die past bij de band waar je naar luistert.

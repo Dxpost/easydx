@@ -1,6 +1,6 @@
 # EasyDX
 
-**Wideband SDR receiver for Windows and the RTL-SDR dongle – 0.5 MHz to 1.7 GHz.**
+**Wideband SDR receiver for Windows and the RTL-SDR dongle – 0.15 MHz to 1.7 GHz.**
 DX the way it should be: tune, listen, log.
 
 ![The EasyDX front panel](screenshot.jpg)
@@ -48,7 +48,7 @@ Made by DX Luisterpost (a Dutch listening post), together with Claude (AI).
 
 ## Nederlands
 
-**EasyDX** is een gratis ontvangstprogramma voor Windows en de RTL-SDR-dongle, van 0,5 MHz tot 1,7 GHz. Het ziet eruit als een echte ontvanger: draaien, luisteren, loggen. Het programma is er in het Nederlands en Engels.
+**EasyDX** is een gratis ontvangstprogramma voor Windows en de RTL-SDR-dongle, van 0,15 MHz tot 1,7 GHz. Het ziet eruit als een echte ontvanger: draaien, luisteren, loggen. Het programma is er in het Nederlands en Engels.
 
 - Kant-en-klare versie: staat onder [Releases](../../releases/latest) (EasyDX_Windows.zip). Lees **HANDLEIDING.txt**.
 - Zelf uit de broncode draaien: zie **LEESMIJ.txt**.

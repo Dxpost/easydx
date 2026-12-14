@@ -81,7 +81,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     <div class="screw" style="left:24px;top:24px"></div><div class="screw" style="right:24px;top:24px"></div>
     <div class="screw" style="left:24px;bottom:24px"></div><div class="screw" style="right:24px;bottom:24px"></div>
 
-    <div class="engrave" id="kop" style="position:absolute;left:84px;top:34px;width:584px;text-align:center;font-size:30px">SDR V4 · 0,5 MHz – 1,7 GHz</div>
+    <div class="engrave" id="kop" style="position:absolute;left:84px;top:34px;width:584px;text-align:center;font-size:30px">SDR V4 · 0,15 MHz – 1,7 GHz</div>
 
     <div style="position:absolute;left:84px;top:84px;width:584px;height:330px;border-radius:6px;background:linear-gradient(180deg,#5d6063,#9a9da0);padding:7px;box-sizing:border-box;box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.8)">
       <div class="scherm" id="scherm">
@@ -695,7 +695,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
         BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,9000,10000,12500,25000,50000,100000];
   const stapTxt = s => s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
-  const OMROEP = ['MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MARIFOON','PMR446'];
+  const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MARIFOON','PMR446'];
   const rot = (id, deg) => $(id).style.transform = `rotate(${deg}deg)`;
   // signaalsterkte in dBm, dBµV of S-punten; keuze bewaard in de browser
   const EENHEDEN = ['dbm', 'dbuv', 's'];
@@ -1203,7 +1203,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         return `<button class="lknop kiesKnop" data-naar="${m}" ${uit ? 'disabled title="WFM alleen boven 64 MHz (FM, 3,5m)" style="opacity:.35;cursor:default"' : ''}${m === st.mode ? ' style="background:#2b6cb0;border-color:#9cc3f0"' : ''}>${m}</button>`; }).join('');
       kies.innerHTML = `<div style="margin-bottom:8px;color:#9a9a9a">MODE kiezen</div><div style="display:flex;flex-wrap:wrap;gap:6px">${knoppen}</div>`;
     } else {
-      const groepen = [['Omroep MG / KG', b => b.tot <= 30e6 && !b.naam.includes('HAM') && b.naam !== 'CB'],
+      const groepen = [['Omroep LG / MG / KG', b => b.tot <= 30e6 && !b.naam.includes('HAM') && b.naam !== 'CB'],
                        ['Amateur', b => b.naam.includes('HAM')],
                        ['CB, VHF en UHF', b => (b.tot > 30e6 || b.naam === 'CB') && !b.naam.includes('HAM')]];
       kies.innerHTML = '<div style="margin-bottom:6px;color:#9a9a9a">BAND kiezen</div>' + groepen.map(([titel, f]) =>

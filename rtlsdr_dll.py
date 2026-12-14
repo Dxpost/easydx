@@ -255,7 +255,7 @@ class RtlSdr:
     def bereik(self):
         """Voor het opschrift op het paneel."""
         if self.is_v4:
-            return "SDR V4 · 0,5 MHz – 1,7 GHz"
+            return "SDR V4 · 0,15 MHz – 1,7 GHz"
         return "SDR · 0,5 MHz – 1,7 GHz" if self.hf_ingang else "SDR · 24 MHz – 1,7 GHz"
 
     def zet_frequentie(self, f):

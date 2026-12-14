@@ -16,7 +16,8 @@ WHAT DO YOU NEED?
 
 - A PC or laptop with Windows 10 or 11.
 - An RTL-SDR dongle. The RTL-SDR Blog V4 (or V4L) works best:
-  it receives from medium wave up to 1.7 GHz with one connector.
+  it receives from long wave up to 1.7 GHz with one connector. Below 500 kHz
+  (long wave, band LW) the V4 is less sensitive: strong stations only.
   Other RTL-SDR sticks also work, but without medium and short wave,
   unless it is a box with a separate HF input (see ANTENNAS).
 - An antenna that suits the band you listen to.

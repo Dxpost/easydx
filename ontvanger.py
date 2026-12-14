@@ -44,7 +44,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.2"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.3"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -60,6 +60,7 @@ POORT = 8073
 
 # naam, laag, hoog, startfrequentie, stap, standaardmode (None = AM/SAM houden)
 BANDEN = [
+    ("LG", 148_500, 283_500, 198_000, 9000, None),       # langegolf: onder de officiële grens van de V4 (500 kHz); werkt, maar minder gevoelig (14 dec: 225 kHz Polen hoorbaar)
     ("MG", 522_000, 1_800_000, 1_008_000, 9000, None),   # t/m 1800 kHz: veel MG-piraten zitten boven 1710
     ("160m HAM", 1_810_000, 2_000_000, 1_843_000, 100, "LSB"),
     ("120m", 2_300_000, 2_495_000, 2_390_000, 5000, None),
@@ -132,7 +133,7 @@ def cb_kanaal(f):
 STANDAARD_BW = {"AM": 6000, "SAM": 6000, "SAM-L": 6000, "SAM-U": 6000, "FM": 9000, "WFM": 0,
                 "LSB": 2400, "USB": 2400, "CW": 500, "DAB": 1536000}
 DAB_IF = 1_700_000                    # IF-filter in de tuner voor DAB
-F_MIN, F_MAX = 500_000, 1_766_000_000
+F_MIN, F_MAX = 148_500, 1_766_000_000   # V4 officieel vanaf 500 kHz; daaronder (langegolf) werkt het zwakker
 HF_GRENS = 28_800_000
 # S-meter-ijking V4 op MG/KG (15 nov 2026): vergeleken met de TEF (DP-666) aan dezelfde antenne,
 # 693 / 1287 / 1512 kHz -> de dongle gaf 17,7 / 16,7 / 15,7 dB te weinig aan; gemiddeld 16,7 dB.
@@ -1524,7 +1525,7 @@ class Motor(threading.Thread):
         dev = self.dev
         if DEMO:
             return {"naam": "DEMO", "sleutel": "DEMO", "ppm": getattr(dev, "ppm", 0) if dev else 0,
-                    "v4": True, "hf_ingang": None, "lijst": [], "kop": "SDR V4 · 0,5 MHz – 1,7 GHz"}
+                    "v4": True, "hf_ingang": None, "lijst": [], "kop": "SDR V4 · 0,15 MHz – 1,7 GHz"}
         if dev is None:
             return None
         return {"naam": f"{dev.product or dev.naam} · tuner {TUNERS.get(dev.tuner, dev.tuner)}"

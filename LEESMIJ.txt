@@ -1,5 +1,5 @@
-EASYDX  –  SDR-ontvanger · 0,5 MHz – 1,7 GHz
-Versie 1.16.2
+EASYDX  –  SDR-ontvanger · 0,15 MHz – 1,7 GHz
+Versie 1.16.3
 =====================================================================
 
 EENMALIG INSTALLEREN
@@ -48,6 +48,8 @@ BAND      klik = volgende band, rechtsklik = vorige, of muiswiel.
           Net als een echte bandschakelaar stopt hij bij de eerste (MG) en
           de laatste band (PMR446). Draai je langs DAB, dan schakelt de
           dongle pas om als de knop een seconde stilstaat.
+          LG (langegolf, 148,5-283,5 kHz): onder 500 kHz is de V4 minder
+          gevoelig; sterke zenders (bijv. 225 kHz Polen) zijn te horen.
           Omroepbanden (groen) en amateurbanden (blauw, "HAM"):
           160m/80m/40m in LSB, 60m/20m/17m/15m/12m/10m in USB, 30m in CW.
           CB (27 MHz, oranje): start op kanaal 19 in FM. Met STAP op
