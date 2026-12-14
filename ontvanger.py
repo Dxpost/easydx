@@ -26,6 +26,7 @@ import dsp
 import logboek
 import scan
 import zenderdb
+import stations
 import dxlog
 import waterval
 import rotor
@@ -43,13 +44,14 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.15.99"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.2"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
 INSTELLINGEN = os.path.join(HIER, "instellingen.json")
 ROTOR = None                       # rotorbesturing (rotor.py), gemaakt bij het starten
 TROPO = None                       # tropo-verwachting (tropo.py), gemaakt bij het starten
+STATIONS = stations.Stations()     # WIE IS DIT? (stations.json) en Engelse FM-zenders op RDS-code
 OPNAMES = os.path.join(HIER, "opnames")
 VIDEOS = os.path.join(HIER, "video")
 GEHEUGENS = os.path.join(HIER, "geheugens.json")
@@ -1620,7 +1622,8 @@ class Motor(threading.Thread):
                            "re": [round(float(v), 3) for v in self.rx.scoop_re]})}),
             "cw": self.rx.cw.info() if s["mode"] == "CW" and not uit else None,
             "auto_mode": s["auto_mode"], "mode_herk": self.rx.mh.laatste if self.rx.auto_mode else None,
-            "tx": (self.zdb.zoek(s["f"], rds_info["pi"], rds_info["ps"]) if rds_info and rds_info["pi"] else None),
+            "tx": ((self.zdb.zoek(s["f"], rds_info["pi"], rds_info["ps"]) or STATIONS.fm_zoek(s["f"], rds_info["pi"], self.zdb.qth))
+                   if rds_info and rds_info["pi"] else None),   # zendmastlijst; anders Engelse zender uit Ofcom
             "logtx": (None if s["mode"] == "DAB" else dxlog.zoek_log(s["f"])),   # zender uit je eigen DX-logboek
             "rotor": ROTOR.status() if ROTOR else None,
             "tropo": TROPO.status() if TROPO else None,
@@ -1924,6 +1927,15 @@ async def dxlog_verwijder(req):
     return web.json_response(dxlog.verwijder(d.get("_bestand"), d.get("_nr"), d))
 
 
+async def wie_handler(req):
+    """WIE IS DIT?: stations op deze frequentie volgens EiBi e.a. (nu in de lucht bovenaan)."""
+    try:
+        f = float(req.query.get("f", ""))
+    except ValueError:
+        f = req.app["staat"].get()["f"]
+    return web.json_response(STATIONS.wie(f))
+
+
 async def dxlog_laatste(req):
     return web.json_response({"kop": dxlog.KOP, "regels": dxlog.laatste(n=2000, band=req.query.get("band") or None, band_van=band_naam)})
 
@@ -2209,6 +2221,7 @@ def main():
     app.router.add_post("/dxlog/nieuw/klaar", dxlog_nieuw_klaar)
     app.router.add_post("/mem", mem_actie)
     app.router.add_post("/rotor", rotor_actie)
+    app.router.add_get("/wie", wie_handler)
     app.router.add_get("/tropo", lambda req: web.json_response(TROPO.uren_lijst() if TROPO else []))
     app.router.add_post("/video/stop", video_stop)
     app.router.add_static("/web/", os.path.join(BRON, "web"))

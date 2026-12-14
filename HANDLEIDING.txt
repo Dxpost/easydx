@@ -136,6 +136,32 @@ DX-LOGBOEK (KNOP DX)
 - Datums staan altijd als jaar-maand-dag, zodat sorteren goed gaat.
 
 
+WIE IS DIT? (KNOP IN HET DX-VENSTER, OF TOETS W)
+
+- Toont welke stations er volgens openbare lijsten op deze frequentie
+  uitzenden (langegolf, middengolf, kortegolf): naam, land, taal,
+  uitzendtijd (UTC), zendlocatie, afstand en richting.
+- Groen bolletje = volgens het schema nu in de lucht; die staan bovenaan.
+  – = geen vaste uitzendtijden bekend. OOK NIET NU toont de rest (grijs).
+  Binnen die groepen staat de sterkst te verwachten zender bovenaan
+  (vermogen en afstand samen; op LG/MG telt de afstand zwaarder, zoals
+  overdag bij de grondgolf). Een schatting: je rotormeting is het bewijs. Zendt hetzelfde station via meer masten uit,
+  dan zie je één regel met de sterkste; "+9 zenders" klapt de rest open.
+- ▶ LUISTER opent de luisterpagina of website van de omroep, ZOEK zoekt een
+  livestream: zo kun je vergelijken met wat je hoort. ↻ draait je rotor
+  (als die aan de pc hangt) naar de zender.
+- Meer online: op kortegolf short-wave.info (typ daar zelf de frequentie
+  in), op middengolf en langegolf MWLIST.
+- Stem je af terwijl het venster open is, dan zoekt hij de nieuwe frequentie.
+- Het is een hulp, geen zekerheid: wie het echt is hoor je aan de uitzending
+  zelf. Er gaat niets vanzelf in je logboek.
+- Gegevens: EiBi (eibispace.de), Wikipedia (langegolf), PE9MJ (Nederlandse
+  LPAM, plaats = plaatscentrum, niet de mast) en Ofcom (VK). Ze zitten in het
+  programma; een nieuwe versie van EasyDX brengt een nieuw schema mee.
+- Op FM: komt er RDS binnen van een Engelse zender die niet in de lijst van
+  maps.fmdx.org staat, dan zoekt EasyDX de zendmast op in de Ofcom-lijst.
+
+
 ROTORBESTURING (ALLEEN ALS JE ROTOR AAN DE PC HANGT)
 
 Heeft je rotor een computeraansluiting (bijv. via een ERC, ARS-USB of

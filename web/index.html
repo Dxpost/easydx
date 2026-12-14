@@ -487,6 +487,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       <button class="lknop" id="dxKopieer" title="Kopieert de regel zo dat je hem direct in je eigen Excel-lijst kunt plakken (Ctrl+V)">KOPIEER VOOR EXCEL</button>
       <button class="lknop" id="dxExcel" title="Eenmalig: plaatsen met richting en afstand uit je eigen Excel-lijst (.xlsx) inlezen. Je Excel-bestand zelf verandert niet.">PLAATSEN UIT EXCEL</button>
       <input type="file" id="dxExcelBestand" accept=".xlsx" style="display:none">
+      <button class="lknop" id="dxWie" title="Welke stations zenden uit op deze frequentie? (EiBi en andere openbare lijsten; nu in de lucht bovenaan). Sneltoets: W">WIE IS DIT?</button>
       <button class="lknop" id="dxSluit">SLUITEN</button>
     </div>
     <div style="color:#bdbdbd;font-size:14px;margin:8px 0 10px">Alles is al ingevuld met wat de ontvanger nu hoort; pas aan wat nodig is. Ken je de locatie van een piraat, typ dan de plaats: richting en afstand komen vanzelf mee (bekende plaats uit je logboek of Excel-lijst, anders opgezocht op de kaart). dBµV is een schatting uit de S-meter van de dongle.</div>
@@ -496,6 +497,19 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     <div id="dxMelding" style="min-height:22px;margin:10px 0;color:#7fd17f"></div>
     <div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><span id="dxLijstTitel" style="color:#bdbdbd;font-size:14px"></span><span style="flex:1"></span><button class="lknop" id="dxNieuw" title="Alle regels van deze band die nog niet naar je Excel-lijst zijn gekopieerd in één keer op het klembord zetten (oudste eerst). Daarna in Excel op de eerste lege rij: Ctrl+V.">KOPIEER NIEUWE REGELS</button><button class="lknop" id="dxAlles" title="Alle regels van deze band in één keer op het klembord (oudste eerst), om een apart Excel-logboek voor EasyDX helemaal gelijk te trekken. In Excel: op het tabblad van deze band alles onder de kopregel weghalen en dan Ctrl+V. Daarna telt alles als gekopieerd.">KOPIEER ALLES</button><button class="lknop" id="dxFilter">ALLE BANDEN</button></div>
     <div style="max-height:34vh;overflow:auto"><table class="tabel"><thead><tr id="dxKoppen"><th data-s="Datum">Datum</th><th data-s="Tijd">Tijd</th><th data-s="Freq">Freq</th><th data-s="dBµV">dBµV</th><th data-s="Station">Station</th><th data-s="Locatie">Locatie</th><th data-s="Richting">Richting</th><th data-s="km">km</th><th data-s="SINPO">SINPO</th><th data-s="Operator">Operator</th><th></th></tr></thead><tbody id="dxLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div class="scherm2" id="wieScherm" role="dialog" aria-modal="true" aria-labelledby="wieTitel">
+  <div class="venster2" style="width:min(1200px,97vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="wieTitel">WIE IS DIT?</h2><span id="wieFreq" style="font-size:18px;color:#7fd17f"></span><span style="flex:1"></span>
+      <button class="lknop" id="wieAlles" title="Ook de stations tonen die volgens het schema nu niet uitzenden">OOK NIET NU</button>
+      <button class="lknop" id="wieSluit">SLUITEN</button>
+    </div>
+    <div id="wieInfo" style="color:#bdbdbd;font-size:14px;margin:8px 0 10px;line-height:1.45"></div>
+    <div style="max-height:52vh;overflow:auto"><table class="tabel"><thead><tr><th></th><th>kHz</th><th>Station</th><th>Land</th><th>Taal</th><th>Tijd (UTC)</th><th>Dagen</th><th>Zendlocatie</th><th>kW</th><th>km</th><th>Richting</th><th></th></tr></thead><tbody id="wieLijst"></tbody></table></div>
+    <div id="wieLinks" style="color:#bdbdbd;font-size:14px;margin-top:10px;line-height:1.45"></div>
   </div>
 </div>
 
@@ -989,7 +1003,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       // FM: zendmast uit de database (PI-code + frequentie), met richting voor de rotor
       const t = st.tx, erp = t.erp >= 1 ? (+t.erp.toFixed(1)).toString().replace('.',',') + ' kW' : (t.erp > 0 ? Math.round(t.erp*1000) + ' W' : '? kW');
       $('dBron').textContent = `${t.plaats}${t.land ? ' (' + t.land + ')' : ''} · ${erp}${t.pol ? ' ' + t.pol : ''} · ${t.km} km · ${t.richting}° ${t.windroos}`;
-      $('dBron').title = `${t.zender} – zendmast ${t.plaats} (bron: maps.fmdx.org)` + (t.kandidaten > 1 ? ` · ${t.kandidaten} mogelijke masten, de waarschijnlijkste getoond` : '') + '\n' + (st.bron || '');
+      $('dBron').title = (t.bron === 'Ofcom' ? `${t.zender} – zendmast ${t.plaats} (bron: Ofcom, Contains Ofcom data)` : `${t.zender} – zendmast ${t.plaats} (bron: maps.fmdx.org)`) + (t.kandidaten > 1 ? ` · ${t.kandidaten} mogelijke masten, de waarschijnlijkste getoond` : '') + '\n' + (st.bron || '');
       $('dBron').style.color = st.hapert ? '#ffb347' : '#9fd8ff';
     }
     else if (st.logtx && logRds() && logRds().anders){
@@ -1404,6 +1418,88 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     laadDxLijst();
   });
   async function kopieer(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
+  // ---------- WIE IS DIT? (stations.py): welke stations zenden uit op deze frequentie (EiBi e.a.)
+  // Alleen een hulp: wie het echt is hoor je aan de uitzending zelf. Niets gaat vanzelf in het logboek.
+  let wieF = null, wieData = null, wieOokNiet = false;
+  async function openWie(){
+    open('wieScherm'); wieF = null; await wieLaad();
+  }
+  async function wieLaad(){
+    if (!st) return;
+    if (wieF !== st.f) wieOpen.clear();
+    wieF = st.f;
+    $('wieFreq').textContent = fTxt(st.f);
+    $('wieInfo').textContent = 'Opzoeken …';
+    try { wieData = await (await fetch('/wie?f=' + st.f)).json(); }
+    catch (e) { $('wieInfo').textContent = 'Opzoeken lukte niet.'; return; }
+    wieToon();
+  }
+  function wieToon(){
+    const d = wieData; if (!d) return;
+    const khz = d.khz, kHzTxt = String(Math.round(khz));
+    const en = window.EASYDX_TAAL === 'en';
+    // short-wave.info: alleen 2000–30000 kHz en geen link met de frequentie erin (zoekformulier) -> frequentie zelf intypen
+    const links = (khz >= 2000
+      ? `${en ? 'More online:' : 'Meer online:'} <a href="https://www.short-wave.info/" target="_blank" rel="noopener" style="color:#9fd8ff">short-wave.info</a> `
+        + (en ? `(type ${kHzTxt} at <i>Find stations broadcasting on</i> and click NOW)` : `(typ ${kHzTxt} in bij <i>Find stations broadcasting on</i> en klik op NOW)`)
+      : `${en ? 'More online:' : 'Meer online:'} <a href="https://www.mwlist.org/" target="_blank" rel="noopener" style="color:#9fd8ff">MWLIST</a> ${en ? '(medium and long wave, free account)' : '(middengolf en langegolf, gratis account)'}`);
+    const bron = en ? `Sources: EiBi (eibispace.de${d.seizoen ? ', schedule ' + d.seizoen : ''}), Wikipedia (longwave), PE9MJ (Dutch LPAM), Ofcom (Contains Ofcom data). Who it really is you can only tell from the broadcast itself (name, language, time signal). Nothing goes into your log automatically.` : `Bronnen: EiBi (eibispace.de${d.seizoen ? ', schema ' + d.seizoen : ''}), Wikipedia (langegolf), PE9MJ (LPAM), Ofcom (Contains Ofcom data). Wie het echt is hoor je alleen aan de uitzending zelf (naam, taal, tijdsein). Niets gaat vanzelf in je logboek.`;
+    $('wieLinks').innerHTML = (d.fm ? '' : links + '<br>') + esc(bron);
+    if (d.fm){
+      $('wieInfo').textContent = 'WIE IS DIT? werkt op langegolf, middengolf en kortegolf. Op FM toont de ZENDER-regel de zendmast via RDS.';
+      $('wieLijst').innerHTML = ''; $('wieAlles').style.display = 'none'; return;
+    }
+    if (d.fout){ $('wieInfo').textContent = d.fout; $('wieLijst').innerHTML = ''; return; }
+    const lijst = d.stations || [], nu = lijst.filter(x => x.nu !== false), niet = lijst.length - nu.length;
+    $('wieAlles').style.display = niet ? '' : 'none';
+    $('wieAlles').textContent = wieOokNiet ? 'ALLEEN NU' : 'OOK NIET NU';
+    // zelfde station meer keren (bijv. een net van zendmasten): één regel met de sterkste, de rest uit te klappen
+    const groepen = [], perSleutel = {};
+    (wieOokNiet ? lijst : nu).forEach(x => {
+      const k = [x.naam, x.tijd, x.dagen, x.nu].join('|');
+      if (perSleutel[k]) perSleutel[k].push(x); else { perSleutel[k] = [x]; groepen.push(perSleutel[k]); }
+    });
+    const toon = [];
+    groepen.forEach((g, gi) => { g.forEach((x, j) => { if (j === 0 || wieOpen.has(g[0].naam + gi)) toon.push(Object.assign({}, x, {_meer: j === 0 ? g.length - 1 : 0, _sub: j > 0, _g: g[0].naam + gi})); }); });
+    $('wieInfo').textContent = !lijst.length
+      ? 'Geen stations op deze frequentie (± 1 kHz) in de lijst. Kijk online (links hieronder) of vul de naam zelf in.'
+      : `${d.aantal} vermelding(en) op deze frequentie (± 1 kHz) · nu ${d.utc} UTC (${window.EASYDX_TAAL === 'en' ? ['Mo','Tu','We','Th','Fr','Sa','Su'][d.dagnr] : d.dag}) · ● = volgens het schema nu in de lucht, – = geen uitzendtijden bekend`
+        + (niet && !wieOokNiet ? ` · ${niet} niet nu (knop OOK NIET NU)` : '');
+    const r = st && st.rotor, rot = r && r.verbonden;
+    $('wieLijst').innerHTML = toon.map((x, i) => {
+      const stip = x.nu === true ? '<span style="color:#7fd17f" title="Volgens het schema nu in de lucht">●</span>'
+                 : (x.nu === null ? '<span style="color:#9a9a9a" title="Geen (vaste) uitzendtijden bekend">–</span>' : '');
+      const luister = x.luister || x.website
+        ? `<a class="minik" href="${esc(x.luister || x.website)}" target="_blank" rel="noopener" title="Luisterpagina of website van de omroep: vergelijk met wat je hoort" style="text-decoration:none">▶ LUISTER</a>`
+        : `<a class="minik" href="https://www.google.com/search?q=${encodeURIComponent(x.naam + ' live stream')}" target="_blank" rel="noopener" title="Zoek een livestream om te vergelijken" style="text-decoration:none">ZOEK</a>`;
+      const draai = rot && x.richting != null ? ` <button class="minik" data-wiedraai="${x.richting}" title="Rotor naar ${x.richting}° (${esc(x.windroos || '')})">↻</button>` : '';
+      const meer = x._meer ? ` <button class="minik" data-wiegroep="${esc(x._g)}" title="Zelfde station via meer zendmasten; bovenaan de sterkste (vermogen en afstand samen)">${wieOpen.has(x._g) ? '−' : '+' + x._meer} zenders</button>` : '';
+      const naamCel = x._sub ? `<span style="color:#9a9a9a;padding-left:14px">↳ ${esc(x.naam)}</span>` : `<b>${esc(x.naam)}</b>${x.soort && x.soort !== 'omroep' ? ` <span style="color:#9a9a9a">(${esc(x.soort)})</span>` : ''}${meer}`;
+      return `<tr style="${x.nu === false ? 'opacity:.5' : ''}"><td>${stip}</td><td>${x.khz.toFixed(x.khz % 1 ? 1 : 0)}</td><td>${naamCel}</td>`
+        + `<td>${esc(x.land || '')}</td><td>${esc(x.taal || '')}</td><td>${esc(x.tijd || '–')}</td><td>${esc(x.dagen || (x.tijd ? 'dagelijks' : ''))}</td>`
+        + `<td${x.soort === 'LPAM' ? ' title="Plaatscentrum van de vergunning, niet de exacte mast"' : ''}>${esc(x.plaats || '')}</td><td>${esc(String(x.kw || ''))}</td><td>${x.km != null ? x.km : ''}</td>`
+        + `<td>${x.richting != null ? x.richting + '° ' + esc(x.windroos || '') : ''}</td><td style="white-space:nowrap">${luister}${draai}</td></tr>`;
+    }).join('');
+  }
+  const wieOpen = new Set();
+  $('wieLijst').addEventListener('click', e => {
+    const g = e.target.closest('[data-wiegroep]');
+    if (g){ const k = g.dataset.wiegroep; if (wieOpen.has(k)) wieOpen.delete(k); else wieOpen.add(k); wieToon(); return; }
+    const b = e.target.closest('[data-wiedraai]'); if (!b || !st || !st.rotor) return;
+    let az = +b.dataset.wiedraai; const r = st.rotor;
+    // loop onder 30 MHz: voor en achter gelijk -> de stand die het dichtst bij de huidige ligt
+    if ((r.antenne || 'loop') === 'loop' && st.f < 30e6 && r.az != null){
+      const afw = a => Math.abs(((a - r.az) % 360 + 540) % 360 - 180);
+      const b2 = (az + 180) % 360; if (afw(b2) < afw(az)) az = b2;
+    }
+    rotorPost('draai', {az});
+  });
+  $('wieAlles').onclick = () => { wieOokNiet = !wieOokNiet; wieToon(); };
+  $('wieSluit').onclick = () => dicht('wieScherm');
+  $('dxWie').onclick = openWie;
+  // venster open en je stemt af: na even stilstaan de nieuwe frequentie opzoeken
+  setInterval(() => { if ($('wieScherm').style.display === 'flex' && st && wieF !== null && st.f !== wieF && Date.now() - (wieLaad.t || 0) > 800){ wieLaad.t = Date.now(); wieLaad(); } }, 1000);
+
   $('dxKnop').onclick = openDx;
   $('dxSluit').onclick = () => dicht('dxScherm');
   $('dxOpslaan').onclick = async () => {
@@ -2414,7 +2510,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     if (kies.style.display !== 'none' && kies.contains(e.target)) return;   // kiesvenster heeft eigen pijltjes
-    const openOverlay = ['logScherm','scanScherm','memScherm','dabScherm','dabLogScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm'].find(id => $(id).style.display === 'flex');
+    const openOverlay = ['logScherm','scanScherm','memScherm','dabScherm','dabLogScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm','wieScherm'].find(id => $(id).style.display === 'flex');
     if (openOverlay){ if (e.key === 'Escape') $(openOverlay).style.display = 'none'; return; }
     if (e.key === 'Escape' && wv.open){ wvOpen(false); return; }
     if (e.key === 'ArrowRight'){ tune(1); e.preventDefault(); }
@@ -2427,6 +2523,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     else if (!e.ctrlKey && !e.altKey && !e.metaKey){
       const toets = e.key.toLowerCase(), cmd = {b: 'band', m: 'mode', f: 'bw', s: 'stap'}[toets];
       if (cmd){ e.preventDefault(); openKies(cmd, document.querySelector(`.knob[data-cmd="${cmd}"]`)); }
+      else if (toets === 'w'){ e.preventDefault(); openWie(); }
       else if (toets === 'i'){ e.preventDefault(); srZeg(srAlles()); }
       else if (toets === 'r'){ e.preventDefault(); srZeg(srRds() || 'Geen RDS'); }
       else if (toets === 'g'){ e.preventDefault(); srZeg(srSignaal()); }

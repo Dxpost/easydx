@@ -139,6 +139,32 @@ DX LOG (BUTTON DX)
 - Dates are always year-month-day, so sorting works.
 
 
+WHO IS THIS? (BUTTON IN THE DX WINDOW, OR KEY W)
+
+- Shows which stations broadcast on this frequency according to public
+  lists (longwave, medium wave, shortwave): name, country, language, time
+  (UTC), transmitter site, distance and bearing.
+- Green dot = on air now according to the schedule; these are at the top.
+  – = no fixed broadcast times known. ALSO NOT NOW shows the rest (grey).
+  Within those groups the strongest expected station is on top (power and
+  distance together; on LW/MW distance counts more, as with the daytime
+  ground wave). An estimate: your rotator measurement is the proof. If the same station uses several transmitters you see
+  one line with the strongest; "+9 transmitters" expands the rest.
+- ▶ LISTEN opens the broadcaster's listening page or website, SEARCH looks
+  for a live stream: compare with what you hear. ↻ turns your rotator (if
+  connected to the PC) towards the station.
+- More online: on shortwave short-wave.info (type the frequency there
+  yourself), on medium and long wave MWLIST.
+- Tune while the window is open and it looks up the new frequency.
+- It is a help, not a certainty: who it really is you hear from the broadcast
+  itself. Nothing goes into your log automatically.
+- Data: EiBi (eibispace.de), Wikipedia (longwave), PE9MJ (Dutch LPAM, place
+  = town centre, not the mast) and Ofcom (UK). They are built into the
+  program; a new version of EasyDX brings a new schedule.
+- On FM: if RDS comes in from a UK station that is not in the maps.fmdx.org
+  list, EasyDX looks up the transmitter in the Ofcom list.
+
+
 ROTATOR CONTROL (ONLY IF YOUR ROTATOR IS CONNECTED TO THE PC)
 
 If your rotator has a computer connection (e.g. via an ERC, ARS-USB or

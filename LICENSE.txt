@@ -22,5 +22,10 @@ The program contains components by others, under their own license:
    Included unchanged. Source: https://github.com/pbatard/libwdi and https://zadig.akeo.ie
  - Looking up places in the DX log: data © OpenStreetMap contributors (ODbL),
    via Nominatim (https://nominatim.openstreetmap.org). Only the place name is sent.
+ - WHO IS THIS? and UK FM stations (stations.json):
+   EiBi schedule by Eike Bierwirth (http://www.eibispace.de), free to use and distribute;
+   Contains Ofcom data (Ofcom TxParams), UK Open Government Licence v3.0;
+   Wikipedia, "List of longwave radio broadcasters" – CC BY-SA 4.0;
+   Dutch LPAM data: PE9MJ (https://pe9mj.nl/indexLPAM.htm), with permission; town centres from the BAG (open data).
 
 The full text of the GNU GPL version 2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

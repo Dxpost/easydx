@@ -22,5 +22,10 @@ In het programma zitten onderdelen van anderen, onder hun eigen licentie:
    Ongewijzigd meegeleverd. Bron: https://github.com/pbatard/libwdi en https://zadig.akeo.ie
  - Plaatsen opzoeken in het DX-logboek: gegevens © OpenStreetMap-bijdragers (ODbL),
    via Nominatim (https://nominatim.openstreetmap.org). Alleen de plaatsnaam wordt verstuurd.
+ - WIE IS DIT? en Engelse FM-zenders (stations.json):
+   EiBi-schema van Eike Bierwirth (http://www.eibispace.de), vrij te gebruiken en te verspreiden;
+   Contains Ofcom data (Ofcom TxParams), UK Open Government Licence v3.0;
+   Wikipedia, "List of longwave radio broadcasters" – CC BY-SA 4.0;
+   LPAM-gegevens: PE9MJ (https://pe9mj.nl/indexLPAM.htm), met toestemming; plaatscentra uit de BAG (open data).
 
 De volledige tekst van de GNU GPL versie 2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
