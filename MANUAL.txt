@@ -102,7 +102,8 @@ OPERATION IN SHORT
 - TUNE: tune with the mouse wheel, by dragging or with the buttons ◀ ▶
   (hold = keep going). The left and right arrow keys also work.
 - Type a frequency: type digits and Enter. Below 500 = MHz (100.7 = 100.7 MHz),
-  above that kHz (1008 = 1008 kHz).
+  above that kHz (1008 = 1008 kHz). Long wave: a whole number from 148 to
+  284 without a decimal point is kHz (225 = 225 kHz); MHz there always has one.
 - BAND, MODE, FILTER and STEP: click the knob for a list of all choices,
   or turn it with the mouse wheel.
 - VOL: volume (the up and down arrow keys also work).
@@ -154,6 +155,8 @@ WHO IS THIS? (BUTTON IN THE DX WINDOW, OR KEY W)
 - ▶ LISTEN opens the broadcaster's listening page or website, SEARCH looks
   for a live stream: compare with what you hear. ↻ turns your rotator (if
   connected to the PC) towards the station.
+- → LOG fills in Station, Location, Bearing and Distance in the DX window.
+  Check the line; you save it yourself with SAVE.
 - More online: on shortwave short-wave.info (type the frequency there
   yourself), on medium and long wave MWLIST.
 - Tune while the window is open and it looks up the new frequency.
@@ -212,6 +215,24 @@ broad, the null is sharp.
 Logged several stations on the same frequency? If the rotator clearly
 points at one of them, that station stays on the STATION line with
 "? (rotor)" after it, instead of alternating.
+
+
+AUDIO TO A DECODING PROGRAM (FT8, RTTY, WEATHER FAX, NAVTEX, SSTV, DRM)
+
+EasyDX can also send its audio to a second audio device. That way you can
+use a decoding program, for example WSJT-X (FT8, WSPR), fldigi (RTTY, PSK,
+weather fax, NAVTEX), MMSSTV (SSTV pictures) or DREAM (DRM).
+1. Install the free virtual cable VB-Cable once (vb-audio.com/Cable) and
+   restart the PC or EasyDX.
+2. Click the SOURCE line (DONGLE window) and at AUDIO ALSO TO: choose
+   "CABLE Input (VB-Audio Virtual Cable)".
+3. In the decoding program choose "CABLE Output" as audio input.
+4. Tune EasyDX in the right mode (FT8: USB, e.g. 7074 or 14074 kHz;
+   NAVTEX: USB or CW on 518 kHz; weather fax: USB) and watch the decoding
+   program.
+The audio to the cable goes at full level, independent of the VOL knob: you
+can turn your speaker down or to 0. The choice is remembered. Do not choose
+your normal speaker, or you will hear everything twice.
 
 
 FOR BLIND AND VISUALLY IMPAIRED USERS (NVDA)

@@ -31,6 +31,7 @@ import dxlog
 import waterval
 import rotor
 import tropo
+import geluid2
 from rtlsdr_dll import RtlSdr, SdrFout, TUNERS, lijst_dongles
 
 from paden import BASIS as HIER, BRON
@@ -44,13 +45,14 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.3"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.5"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
 INSTELLINGEN = os.path.join(HIER, "instellingen.json")
 ROTOR = None                       # rotorbesturing (rotor.py), gemaakt bij het starten
 TROPO = None                       # tropo-verwachting (tropo.py), gemaakt bij het starten
+UIT2 = None                        # tweede geluidsuitgang (geluid2.py), bijv. VB-Cable voor een decoder
 STATIONS = stations.Stations()     # WIE IS DIT? (stations.json) en Engelse FM-zenders op RDS-code
 OPNAMES = os.path.join(HIER, "opnames")
 VIDEOS = os.path.join(HIER, "video")
@@ -1183,6 +1185,8 @@ class Motor(threading.Thread):
             audio = np.concatenate([self.naar48(x, sr) for x, sr in blokken])
             vol = (s["vol"] / 20.0) ** 2 * 2.0
             self.abuf.schrijf(audio * vol)
+            if UIT2 is not None:
+                UIT2.schrijf(audio)                 # tweede uitgang: vol niveau, los van VOL
             self.vid_schrijf(audio)
             if self.wav is not None:
                 self.wav.schrijf(audio)
@@ -1365,6 +1369,8 @@ class Motor(threading.Thread):
                 vol = 0.0                          # gestopt, maar zender weg: ook stil (squelch staat in WFM uit)
             audio = self.rx.verwerk(raw, s["f"] - self.hc, 1.0)   # opnames: altijd op vol niveau
             self.abuf.schrijf(audio * vol)                          # luisteren: met de VOL-knop
+            if UIT2 is not None:
+                UIT2.schrijf(audio)                     # tweede uitgang (decoder): vol niveau, los van VOL
             self.vid_schrijf(audio)                     # onafhankelijk van de VOL-knop
             if self.wv.aan:
                 try:
@@ -2050,6 +2056,24 @@ async def driver_handler(request):
     return web.json_response({"ok": True})
 
 
+async def geluid2_lees(request):
+    """Venster DONGLE: lijst geluidsapparaten en de keuze voor 'Geluid ook naar'."""
+    if UIT2 is None:
+        return web.json_response({"lijst": [], "keuze": "", "actief": False, "melding": "niet beschikbaar"})
+    return web.json_response(await asyncio.to_thread(UIT2.status))
+
+
+async def geluid2_kies(request):
+    try:
+        c = await request.json()
+    except Exception:  # noqa: BLE001
+        c = {}
+    if UIT2 is not None:
+        await asyncio.to_thread(UIT2.kies, str(c.get("naam", "")))
+        return web.json_response(await asyncio.to_thread(UIT2.status))
+    return web.json_response({"melding": "niet beschikbaar"})
+
+
 async def taal_handler(request):
     """Het paneel geeft zijn taal door (nl/en); het zwarte venster spreekt dan dezelfde taal."""
     try:
@@ -2187,6 +2211,8 @@ def main():
     threading.Thread(target=audio_bewaker, daemon=True).start()
     motor = Motor(staat, abuf)
     motor.start()
+    global UIT2
+    UIT2 = geluid2.TweedeUitgang(os.path.join(HIER, "geluid2.json"))
     global ROTOR
     ROTOR = rotor.Rotor(os.path.join(HIER, "rotor.json"), lambda: motor.status)
     global TROPO
@@ -2201,6 +2227,8 @@ def main():
     app.router.add_get("/dablog", dablog_handler)
     app.router.add_get("/kenmerk", kenmerk_handler)
     app.router.add_post("/taal", taal_handler)
+    app.router.add_get("/geluid2", geluid2_lees)
+    app.router.add_post("/geluid2", geluid2_kies)
     app.router.add_post("/driver", driver_handler)
     app.router.add_post("/video/start", video_start)
     app.router.add_post("/scan/start", scan_start)

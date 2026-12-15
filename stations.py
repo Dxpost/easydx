@@ -14,6 +14,7 @@ import os
 import re
 
 from paden import BRON
+import dxlog
 import zenderdb
 
 BESTAND = os.path.join(BRON, "stations.json")
@@ -157,6 +158,9 @@ class Stations:
                 "km": None if km is None else round(km), "richting": None if az is None else round(az),
                 "windroos": None if az is None else zenderdb.WINDROOS[int((az + 11.25) // 22.5) % 16],
                 "sterkte": sterkte,
+                # voor het DX-logboek (knop → LOG): zelfde notatie als in het logboek, bijv. "80,12° (E)"
+                "log_richting": "" if az is None else dxlog.richting_txt(az),
+                "log_locatie": ", ".join(x for x in (r["plaats"].strip(), self.landen.get(r["itu"], r["itu"])) if x) if r["plaats"] else "",
                 "nu": in_de_lucht(r["tijd"], r["dagen"], r["start"], r["stop"], nu),
                 "luister": c.get("listen_page") or c.get("stream") or "", "website": c.get("website", ""),
             })

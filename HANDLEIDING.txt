@@ -102,7 +102,8 @@ BEDIENING IN HET KORT
 - TUNE: afstemmen met het muiswiel, slepen of de knoppen ◀ ▶
   (ingedrukt houden = doorlopen). Pijltjestoets links en rechts kan ook.
 - Frequentie intypen: typ cijfers en Enter. Onder 500 = MHz (100.7 = 100,7 MHz),
-  daarboven kHz (1008 = 1008 kHz).
+  daarboven kHz (1008 = 1008 kHz). Langegolf: een heel getal van 148 tot 284
+  zonder komma is kHz (225 = 225 kHz); MHz in dat gebied altijd met komma.
 - BAND, MODE, FILTER en STAP: klik op de knop voor een lijst met alle keuzes,
   of draai met het muiswiel.
 - VOL: volume (pijltjestoets omhoog en omlaag kan ook).
@@ -151,6 +152,8 @@ WIE IS DIT? (KNOP IN HET DX-VENSTER, OF TOETS W)
 - ▶ LUISTER opent de luisterpagina of website van de omroep, ZOEK zoekt een
   livestream: zo kun je vergelijken met wat je hoort. ↻ draait je rotor
   (als die aan de pc hangt) naar de zender.
+- → LOG vult in het DX-venster Station, Locatie, Richting en Afstand in.
+  Controleer de regel; opslaan doe je zelf met OPSLAAN.
 - Meer online: op kortegolf short-wave.info (typ daar zelf de frequentie
   in), op middengolf en langegolf MWLIST.
 - Stem je af terwijl het venster open is, dan zoekt hij de nieuwe frequentie.
@@ -209,6 +212,24 @@ breed, het nulpunt is scherp.
 Meer zenders gelogd op dezelfde frequentie? Wijst de rotor duidelijk naar
 een van die zenders, dan blijft die op de ZENDER-regel staan met
 "? (rotor)" erachter, in plaats van te wisselen.
+
+
+GELUID NAAR EEN DECODEERPROGRAMMA (FT8, RTTY, WEERFAX, NAVTEX, SSTV, DRM)
+
+EasyDX kan zijn geluid ook naar een tweede geluidsapparaat sturen. Zo kun je
+een decodeerprogramma gebruiken, bijvoorbeeld WSJT-X (FT8, WSPR), fldigi
+(RTTY, PSK, weerfax, NAVTEX), MMSSTV (SSTV-plaatjes) of DREAM (DRM).
+1. Installeer eenmalig de gratis virtuele kabel VB-Cable (vb-audio.com/Cable)
+   en start de pc of EasyDX opnieuw.
+2. Klik op de BRON-regel (venster DONGLE) en kies bij GELUID OOK NAAR:
+   "CABLE Input (VB-Audio Virtual Cable)".
+3. Kies in het decodeerprogramma als geluidsingang "CABLE Output".
+4. Stem in EasyDX af in de juiste mode (FT8: USB, bijv. 7074 of 14074 kHz;
+   NAVTEX: USB of CW op 518 kHz; weerfax: USB) en kijk in het
+   decodeerprogramma.
+Het geluid naar de kabel gaat op vol niveau, los van de VOL-knop: je kunt je
+luidspreker zachter of op 0 zetten. De keuze wordt onthouden. Kies niet je
+gewone luidspreker, dan hoor je alles twee keer.
 
 
 VOOR BLINDEN EN SLECHTZIENDEN (NVDA)

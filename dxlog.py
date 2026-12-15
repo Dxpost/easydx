@@ -522,12 +522,18 @@ def verwijder(bestand, nr, controle, reden=""):
 
 
 def freq_hz(tekst):
-    """Terug van de Freq-tekst naar Hz: MG/KG staan in kHz (vanaf 500), VHF/UHF in MHz."""
+    """Terug van de Freq-tekst naar Hz: MG/KG staan in kHz (vanaf 500), VHF/UHF in MHz.
+    Langegolf (148–284 kHz) staat als heel getal zonder komma (bijv. "225"); MHz in dat gebied heeft altijd decimalen."""
+    t = str(tekst).strip()
     try:
-        v = float(str(tekst).replace(",", ".").strip())
+        v = float(t.replace(",", "."))
     except ValueError:
         return None
-    return v * 1e3 if v >= 500 else v * 1e6
+    return v * 1e3 if v >= 500 or is_lg_tekst(t, v) else v * 1e6
+
+
+def is_lg_tekst(t, v):
+    return not any(c in t for c in ",.") and 148 <= v <= 284
 
 
 def laatste(n=30, band=None, band_van=None):

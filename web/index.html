@@ -339,6 +339,15 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       <button class="lknop" id="dongleIq">IQ-OPNAME 20 s</button>
       <span id="dongleIqTxt" style="color:#bdbdbd;font-size:14px">Neemt 20 seconden het ruwe signaal van de zender op (alleen WFM, ± 30 MB), om RDS op zwakke zenders te verbeteren. Niet verstemmen tijdens de opname.</span>
     </div>
+    <div style="margin-top:16px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label for="dongleUit2" style="font-size:17px">GELUID OOK NAAR:</label>
+        <select id="dongleUit2" style="font-size:16px;padding:4px 6px;background:#1b1b1b;color:#eee;border:1px solid #555;border-radius:4px;max-width:440px"><option value="">UIT</option></select>
+        <span id="dongleUit2Led" style="font-size:14px"></span>
+      </div>
+      <div id="dongleUit2Txt" style="color:#bdbdbd;font-size:14px;margin-top:4px;line-height:1.45">Voor decodeerprogramma's (FT8/WSPR met WSJT-X, RTTY/weerfax/NAVTEX met fldigi, SSTV, DRM): kies een virtuele kabel, bijv. CABLE Input (VB-Audio Virtual Cable), en kies in het decodeerprogramma als ingang CABLE Output. Het geluid gaat op vol niveau, los van de VOL-knop; je luidspreker blijft gewoon werken.</div>
+      <div id="dongleUit2Fout" style="font-size:14px;margin-top:4px;color:#ffcc66"></div>
+    </div>
     <div id="dongleHfBlok" style="display:none;margin-top:16px">
       <label style="font-size:17px;cursor:pointer"><input type="checkbox" id="dongleHf" style="transform:scale(1.3);margin-right:8px">Deze dongle heeft twee antenne-aansluitingen</label>
       <div style="color:#bdbdbd;font-size:14px;margin-top:4px">Alleen aanvinken als je dongle een <b>tweede aansluiting voor middengolf en kortegolf</b> heeft (meestal "100 kHz – 30 MHz" of "HF" erbij). Een gewoon stickje met één aansluiting: vinkje <b>uit</b> laten.</div>
@@ -1303,6 +1312,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   const DX_VELDEN = [['Datum','Datum'],['Tijd','Tijd'],['Freq','Freq'],['dBµV','dBµV'],['Station','Station'],
     ['Locatie','Locatie'],['Coördinaten van uit luisterpost','Richting'],['Afstand in km','Afstand km'],['SINPO','SINPO'],['Operator','Operator'],['Opmerking','Opmerking']];
   let dxRegel = {}, dxPlaatsen = {}, dxZoekt = null, dxLaatsteLoc = '', dxLijstRegels = [], dxAlle = false, dxBewerkRegel = null;
+  // Freq-tekst -> kHz? Vanaf 500 = kHz; langegolf: heel getal van 148 tot 284 zonder komma (bijv. "225") ook kHz
+  const isKhz = (t, v) => v >= 500 || (!/[.,]/.test(String(t).trim()) && v >= 148 && v <= 284);
   let dxTwijfel = '', dxTwijfelOk = 0;     // plaats onzeker: OPSLAAN vraagt eerst om bevestiging
   function dxVeld(k){ return document.querySelector(`#dxVelden [data-k="${k}"]`); }
   async function openDx(){
@@ -1321,7 +1332,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     dxVeld('Locatie').addEventListener('change', e => { if (e.target.value.trim() === dxLaatsteLoc) return; dxLaatsteLoc = e.target.value.trim(); dxZoekt = dxZoekPlaats(e); });
     async function dxZoekPlaats(e){
       const naam = e.target.value.trim(), b = dxPlaatsen[naam.toLowerCase()], m = $('dxMelding');
-      const freq = dxVeld('Freq').value.trim(), fv = parseFloat(freq.replace(',', '.')), vhf = fv > 0 && fv < 500;
+      const freq = dxVeld('Freq').value.trim(), fv = parseFloat(freq.replace(',', '.')), vhf = fv > 0 && !isKhz(freq, fv);
       dxTwijfel = ''; dxTwijfelOk = 0;
       // MG/KG: een plaats die al in je logboek staat gaat voor. FM/VHF: eerst de zendmastlijst vragen
       // (een zendmast met die naam is betrouwbaarder dan een eerdere, mogelijk verkeerd opgezochte plaats)
@@ -1355,7 +1366,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   // leesbare regel voor WhatsApp/Facebook: met eenheden, zonder tabs
   const dxPraatTekst = r => {
     const v = parseFloat(String(r.Freq || '').replace(',', '.'));
-    const freq = r.Freq ? r.Freq + (v >= 500 ? ' kHz' : ' MHz') : '';
+    const freq = r.Freq ? r.Freq + (isKhz(r.Freq, v) ? ' kHz' : ' MHz') : '';
     const km = r['Afstand in km'] ? String(r['Afstand in km']).replace(/\s*km$/i, '') + ' km' : '';
     const op = (r.Operator || '').trim(), om = (r.Opmerking || '').trim();
     return [[r.Datum, r.Tijd].filter(Boolean).join(' '), freq, r['dBµV'] ? r['dBµV'] + ' dBµV' : '', r.Station, r.Locatie,
@@ -1384,7 +1395,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   let dxSort = {k: 'Datum', op: false};
   try { const v = JSON.parse(localStorage.getItem('dxSort') || 'null'); if (v && v.k) dxSort = v; } catch (e) {}
   const dxGetal = x => { const v = parseFloat(String(x || '').replace(',', '.')); return isNaN(v) ? null : v; };
-  const dxHz = x => { const v = dxGetal(x); return v == null ? null : (v >= 500 ? v * 1e3 : v * 1e6); };
+  const dxHz = x => { const v = dxGetal(x); return v == null ? null : (isKhz(x, v) ? v * 1e3 : v * 1e6); };
   const DX_SORT = {
     Datum: r => (r.Datum || '') + ' ' + (r.Tijd || ''), Tijd: r => r.Tijd || '',
     Freq: r => dxHz(r.Freq), 'dBµV': r => dxGetal(r['dBµV']), Station: r => (r.Station || '').toLowerCase(),
@@ -1466,23 +1477,42 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       : `${d.aantal} vermelding(en) op deze frequentie (± 1 kHz) · nu ${d.utc} UTC (${window.EASYDX_TAAL === 'en' ? ['Mo','Tu','We','Th','Fr','Sa','Su'][d.dagnr] : d.dag}) · ● = volgens het schema nu in de lucht, – = geen uitzendtijden bekend`
         + (niet && !wieOokNiet ? ` · ${niet} niet nu (knop OOK NIET NU)` : '');
     const r = st && st.rotor, rot = r && r.verbonden;
+    wieToonLijst = toon;
     $('wieLijst').innerHTML = toon.map((x, i) => {
       const stip = x.nu === true ? '<span style="color:#7fd17f" title="Volgens het schema nu in de lucht">●</span>'
                  : (x.nu === null ? '<span style="color:#9a9a9a" title="Geen (vaste) uitzendtijden bekend">–</span>' : '');
       const luister = x.luister || x.website
         ? `<a class="minik" href="${esc(x.luister || x.website)}" target="_blank" rel="noopener" title="Luisterpagina of website van de omroep: vergelijk met wat je hoort" style="text-decoration:none">▶ LUISTER</a>`
         : `<a class="minik" href="https://www.google.com/search?q=${encodeURIComponent(x.naam + ' live stream')}" target="_blank" rel="noopener" title="Zoek een livestream om te vergelijken" style="text-decoration:none">ZOEK</a>`;
+      const naarLog = ` <button class="minik" data-wielog="${i}" title="Station, locatie, richting en afstand invullen in het DX-logboek (opslaan doe je zelf)">→ LOG</button>`;
       const draai = rot && x.richting != null ? ` <button class="minik" data-wiedraai="${x.richting}" title="Rotor naar ${x.richting}° (${esc(x.windroos || '')})">↻</button>` : '';
       const meer = x._meer ? ` <button class="minik" data-wiegroep="${esc(x._g)}" title="Zelfde station via meer zendmasten; bovenaan de sterkste (vermogen en afstand samen)">${wieOpen.has(x._g) ? '−' : '+' + x._meer} zenders</button>` : '';
       const naamCel = x._sub ? `<span style="color:#9a9a9a;padding-left:14px">↳ ${esc(x.naam)}</span>` : `<b>${esc(x.naam)}</b>${x.soort && x.soort !== 'omroep' ? ` <span style="color:#9a9a9a">(${esc(x.soort)})</span>` : ''}${meer}`;
       return `<tr style="${x.nu === false ? 'opacity:.5' : ''}"><td>${stip}</td><td>${x.khz.toFixed(x.khz % 1 ? 1 : 0)}</td><td>${naamCel}</td>`
         + `<td>${esc(x.land || '')}</td><td>${esc(x.taal || '')}</td><td>${esc(x.tijd || '–')}</td><td>${esc(x.dagen || (x.tijd ? 'dagelijks' : ''))}</td>`
         + `<td${x.soort === 'LPAM' ? ' title="Plaatscentrum van de vergunning, niet de exacte mast"' : ''}>${esc(x.plaats || '')}</td><td>${esc(String(x.kw || ''))}</td><td>${x.km != null ? x.km : ''}</td>`
-        + `<td>${x.richting != null ? x.richting + '° ' + esc(x.windroos || '') : ''}</td><td style="white-space:nowrap">${luister}${draai}</td></tr>`;
+        + `<td>${x.richting != null ? x.richting + '° ' + esc(x.windroos || '') : ''}</td><td style="white-space:nowrap">${luister}${draai}${naarLog}</td></tr>`;
     }).join('');
   }
   const wieOpen = new Set();
+  let wieToonLijst = [];
+  async function wieNaarLog(x){
+    // DX-venster nog niet open (bijv. sneltoets W)? Dan eerst openen met een nieuw voorstel
+    if ($('dxScherm').style.display !== 'flex' || !dxVeld('Station')) await openDx();
+    dicht('wieScherm');
+    const zet = (k, v) => { const el = dxVeld(k); if (el && v != null && v !== '') el.value = v; };
+    zet('Station', x.naam);
+    zet('Locatie', x.log_locatie);
+    zet('Coördinaten van uit luisterpost', x.log_richting);
+    zet('Afstand in km', x.km != null ? String(x.km) : '');
+    dxLaatsteLoc = dxVeld('Locatie') ? dxVeld('Locatie').value.trim() : '';   // niet opnieuw opzoeken op de kaart
+    dxTwijfel = ''; dxTwijfelOk = 0;
+    $('dxMelding').style.color = '#ffcc66';
+    $('dxMelding').textContent = 'Ingevuld uit WIE IS DIT? – controleer de regel en klik op OPSLAAN.';
+  }
   $('wieLijst').addEventListener('click', e => {
+    const lg = e.target.closest('[data-wielog]');
+    if (lg){ const x = wieToonLijst[+lg.dataset.wielog]; if (x) wieNaarLog(x); return; }
     const g = e.target.closest('[data-wiegroep]');
     if (g){ const k = g.dataset.wiegroep; if (wieOpen.has(k)) wieOpen.delete(k); else wieOpen.add(k); wieToon(); return; }
     const b = e.target.closest('[data-wiedraai]'); if (!b || !st || !st.rotor) return;
@@ -1565,7 +1595,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     const tr = e.target.closest('tr.dxRij'); if (!tr) return;
     const r = dxLijstRegels[+tr.dataset.i]; if (!r) return;
     const v = parseFloat(String(r.Freq || '').replace(',', '.')); if (!(v > 0)) return;
-    const f = Math.round(v >= 500 ? v * 1e3 : v * 1e6);
+    const f = Math.round(isKhz(r.Freq, v) ? v * 1e3 : v * 1e6);
     const c = {f};
     if (r.Mode) c.mode = r.Mode;
     stuur('recall', c);
@@ -1979,7 +2009,40 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     }
   }
   $('dBron').title = 'Klik: dongle (kiezen, kalibreren)';
-  $('dBron').onclick = () => { open('dongleScherm'); toonDongle(); };
+  $('dBron').onclick = () => { open('dongleScherm'); toonDongle(); laadUit2(); };
+
+  // ---------- tweede geluidsuitgang (geluid2.py): geluid ook naar bijv. VB-Cable voor een decoder
+  function toonUit2(r){
+    if (!r) return;
+    const sel = $('dongleUit2');
+    const namen = (r.lijst || []).slice();
+    if (r.keuze && !namen.includes(r.keuze)) namen.push(r.keuze);      // gekozen, maar nu niet aangesloten
+    const sig = namen.join('|') + '#' + (r.keuze || '') + '#' + (r.standaard || '');
+    if (sel.dataset.sig !== sig){
+      sel.dataset.sig = sig;
+      sel.innerHTML = '';
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = window.T ? T('UIT') : 'UIT'; sel.appendChild(o0);
+      namen.forEach(n => {
+        const o = document.createElement('option'); o.value = n;
+        o.textContent = n + (n === r.standaard ? '  (' + (window.T ? T('luidspreker') : 'luidspreker') + ')' : '');
+        sel.appendChild(o);
+      });
+      sel.value = r.keuze || '';
+    }
+    let led = '', fout = r.melding || '';
+    if (r.keuze && r.actief){ led = '● actief'; $('dongleUit2Led').style.color = '#7fd17f'; }
+    else if (r.keuze){ led = '● niet actief'; $('dongleUit2Led').style.color = '#ffcc66'; }
+    $('dongleUit2Led').textContent = led;
+    if (!fout && r.keuze && r.keuze === r.standaard) fout = 'Dit is ook je gewone luidspreker: je hoort het geluid dan twee keer. Kies een virtuele kabel.';
+    if (!fout && !r.keuze && !(r.lijst || []).some(n => /cable|vb-audio|virtual/i.test(n)))
+      fout = 'Geen virtuele kabel gevonden. Gratis te downloaden: VB-Cable (vb-audio.com/Cable), daarna EasyDX opnieuw starten.';
+    $('dongleUit2Fout').textContent = fout;
+  }
+  function laadUit2(){ fetch('/geluid2').then(r => r.json()).then(toonUit2).catch(() => {}); }
+  $('dongleUit2').onchange = () => {
+    fetch('/geluid2', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                       body: JSON.stringify({naam: $('dongleUit2').value})}).then(r => r.json()).then(toonUit2).catch(() => {});
+  };
 
   // ---------- TROPO (tropo.py): verwachting + melding bij een verre zender, lichtkrant
   const tLees = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } };
@@ -2539,7 +2602,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     const vak = $('freqVak'); vak.style.display='none'; vak.parentNode.insertBefore(i, vak);
     i.focus();
     let gedaan = false;
-    const klaar = ok => { if (gedaan) return; gedaan = true; if (ok){ const k = parseFloat(i.value.replace(',','.')); if (k>0) stuur('zet_f', {f: Math.round(k < 500 ? k*1e6 : k*1000)}); }
+    const klaar = ok => { if (gedaan) return; gedaan = true; if (ok){ const k = parseFloat(i.value.replace(',','.')); if (k>0) stuur('zet_f', {f: Math.round(isKhz(i.value, k) ? k*1000 : k*1e6)}); }
       i.remove(); vak.style.display='flex'; };
     i.addEventListener('keydown', e => { if (e.key==='Enter') klaar(true); if (e.key==='Escape') klaar(false); });
     i.addEventListener('blur', () => klaar(false));

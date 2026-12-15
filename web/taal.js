@@ -108,6 +108,13 @@
     'ROTORBESTURING…': 'ROTOR CONTROL…',
     'Antennerotor via de pc (PstRotator, Hamlib rotctld) – alleen nodig als je rotor een computeraansluiting heeft': 'Antenna rotator via the PC (PstRotator, Hamlib rotctld) – only needed if your rotator has a computer connection',
     'IQ-OPNAME 20 s': 'IQ RECORDING 20 s',
+    '→ LOG': '→ LOG', 'Station, locatie, richting en afstand invullen in het DX-logboek (opslaan doe je zelf)': 'Fill in station, location, bearing and distance in the DX log (you save it yourself)',
+    'Ingevuld uit WIE IS DIT? – controleer de regel en klik op OPSLAAN.': 'Filled in from WHO IS THIS? – check the line and click SAVE.',
+    'GELUID OOK NAAR:': 'AUDIO ALSO TO:', 'luidspreker': 'speaker', '● actief': '● active', '● niet actief': '● not active',
+    'Dit is ook je gewone luidspreker: je hoort het geluid dan twee keer. Kies een virtuele kabel.': 'This is also your normal speaker: you will hear the audio twice. Choose a virtual cable.',
+    'Geen virtuele kabel gevonden. Gratis te downloaden: VB-Cable (vb-audio.com/Cable), daarna EasyDX opnieuw starten.': 'No virtual cable found. Free download: VB-Cable (vb-audio.com/Cable), then restart EasyDX.',
+    "Voor decodeerprogramma's (FT8/WSPR met WSJT-X, RTTY/weerfax/NAVTEX met fldigi, SSTV, DRM): kies een virtuele kabel, bijv. CABLE Input (VB-Audio Virtual Cable), en kies in het decodeerprogramma als ingang CABLE Output. Het geluid gaat op vol niveau, los van de VOL-knop; je luidspreker blijft gewoon werken.":
+      'For decoding programs (FT8/WSPR with WSJT-X, RTTY/weather fax/NAVTEX with fldigi, SSTV, DRM): choose a virtual cable, e.g. CABLE Input (VB-Audio Virtual Cable), and in the decoding program choose CABLE Output as input. The audio goes at full level, independent of the VOL knob; your speaker keeps working as normal.',
     'Neemt 20 seconden het ruwe signaal van de zender op (alleen WFM, ± 30 MB), om RDS op zwakke zenders te verbeteren. Niet verstemmen tijdens de opname.':
       'Records 20 seconds of the raw signal of the station (WFM only, ± 30 MB), to improve RDS on weak stations. Do not retune during the recording.',
     'Deze dongle heeft twee antenne-aansluitingen': 'This dongle has two antenna connectors',
