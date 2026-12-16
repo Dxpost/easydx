@@ -46,7 +46,12 @@
     'Klik = AUTO-mode aan (zelf AM / FM / USB / LSB herkennen)': 'Click = AUTO mode on (detect AM / FM / USB / LSB by itself)',
     'geen DAB-signaal op dit kanaal': 'no DAB signal on this channel', 'zoeken…': 'searching…',
     'Klik voor de zenderlijst': 'Click for the station list', 'morse ontvangen…': 'receiving morse…',
-    'geen morse (stem af op de toon)': 'no morse (tune to the tone)', 'geen toon gevonden': 'no tone found',
+    'geen morse (stem af op de toon)': 'no morse (tune to the tone)',
+    'telex ontvangen…': 'receiving telex…', 'geen telex (stem af tussen de twee tonen)': 'no telex (tune between the two tones)',
+    'Telex naar tekst': 'Telex to text', 'Klik = tekst wissen': 'Click = clear text', 'goed': 'good', 'Telex': 'Telex',
+    'zoeken': 'searching', 'geen twee tonen gevonden': 'no two tones found', 'geen telex-snelheid herkend': 'no telex speed recognised',
+    'geen leesbare telex (versleuteld of geen start-stop)': 'no readable telex (encrypted or not start-stop)',
+    'signaal kwijt – zoeken': 'signal lost – searching', 'geen toon gevonden': 'no tone found',
     'ontvangen…': 'receiving…', 'Noise blanker uit': 'Noise blanker off', 'geen RDS': 'no RDS',
     'Gestopt op een signaal – knoppen onder het display: VERDER / OVERSLAAN / ALTIJD OVERSLAAN': 'Stopped on a signal – buttons below the display: NEXT / SKIP / ALWAYS SKIP',
     'Scanner zoekt…': 'Scanner searching…', 'Afstemknop draaien = verder zoeken, die kant op': 'Turn the tuning knob = keep searching in that direction',
@@ -112,7 +117,6 @@
     'Ingevuld uit WIE IS DIT? – controleer de regel en klik op OPSLAAN.': 'Filled in from WHO IS THIS? – check the line and click SAVE.',
     'GELUID OOK NAAR:': 'AUDIO ALSO TO:', 'luidspreker': 'speaker', '● actief': '● active', '● niet actief': '● not active',
     'Dit is ook je gewone luidspreker: je hoort het geluid dan twee keer. Kies een virtuele kabel.': 'This is also your normal speaker: you will hear the audio twice. Choose a virtual cable.',
-    'Geen virtuele kabel gevonden. Gratis te downloaden: VB-Cable (vb-audio.com/Cable), daarna EasyDX opnieuw starten.': 'No virtual cable found. Free download: VB-Cable (vb-audio.com/Cable), then restart EasyDX.',
     "Voor decodeerprogramma's (FT8/WSPR met WSJT-X, RTTY/weerfax/NAVTEX met fldigi, SSTV, DRM): kies een virtuele kabel, bijv. CABLE Input (VB-Audio Virtual Cable), en kies in het decodeerprogramma als ingang CABLE Output. Het geluid gaat op vol niveau, los van de VOL-knop; je luidspreker blijft gewoon werken.":
       'For decoding programs (FT8/WSPR with WSJT-X, RTTY/weather fax/NAVTEX with fldigi, SSTV, DRM): choose a virtual cable, e.g. CABLE Input (VB-Audio Virtual Cable), and in the decoding program choose CABLE Output as input. The audio goes at full level, independent of the VOL knob; your speaker keeps working as normal.',
     'Neemt 20 seconden het ruwe signaal van de zender op (alleen WFM, ± 30 MB), om RDS op zwakke zenders te verbeteren. Niet verstemmen tijdens de opname.':

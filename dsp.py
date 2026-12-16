@@ -17,6 +17,7 @@ import numpy as np
 import nr as nr_mod
 import rds as rds_mod
 import cw as cw_mod
+import rtty as rtty_mod
 import modeherkenning
 from scipy.signal import firwin, upfirdn, lfilter, butter, lfilter_zi, oaconvolve
 
@@ -25,7 +26,7 @@ D1, D2 = 8, 4           # decimatie -> 192 kHz -> 48 kHz
 FA = FS // (D1 * D2)    # 48 kHz audio
 BLOK = 65536            # samples per blok (~43 ms)
 
-MODES = ["AM", "SAM", "SAM-L", "SAM-U", "FM", "WFM", "LSB", "USB", "CW"]
+MODES = ["AM", "SAM", "SAM-L", "SAM-U", "FM", "WFM", "LSB", "USB", "CW", "RTTY"]
 BREEDTES = [500, 1000, 2400, 3000, 4000, 4500, 5000, 6000, 8000, 9000, 10000, 12000, 16000]   # Hz
 # WFM: 0 = AUTO (knijpt zelf bij last van buurzenders), daarna de stappen zoals op de TEF
 BREEDTES_WFM = [0, 56000, 64000, 72000, 84000, 97000, 114000, 133000, 151000, 168000, 184000, 200000]
@@ -34,6 +35,12 @@ DW = 4                  # WFM: decimatie /4 -> 384 kHz
 FW = FS // DW
 RDS_PERCENTIEL = 99.5   # RDS-piek = 99,5%-waarde van de envelop rond 57 kHz (sinds 1.15.15; was vermogen x 1,44)
 CW_TOON = 700
+RTTY_TOON = 1500        # RTTY: afgestemde frequentie (midden tussen de twee tonen) komt op 1500 Hz
+
+
+def toon(mode):
+    """Op welke toonhoogte (Hz) de afgestemde frequentie in het geluid komt."""
+    return CW_TOON if mode == "CW" else RTTY_TOON if mode == "RTTY" else 0
 
 
 class Decimator:
@@ -87,8 +94,9 @@ def kanaalfilter(mode, bw, taps=255):
         lo, hi = 150, 150 + bw
     elif mode == "LSB":
         lo, hi = -150 - bw, -150
-    else:  # CW: rond de toonhoogte
-        lo, hi = CW_TOON - bw / 2, CW_TOON + bw / 2
+    else:  # CW / RTTY: rond de toonhoogte
+        t = toon(mode)
+        lo, hi = t - bw / 2, t + bw / 2
     half = (hi - lo) / 2
     fc = (hi + lo) / 2
     h = firwin(taps, half, fs=FA, window=("kaiser", 7.0))
@@ -242,6 +250,7 @@ class Ontvanger:
         self.iq_rest = 0                     # IQ-opname: nog op te nemen samples (384 kHz)
         self.iq_buf = []
         self.cw = cw_mod.CwDecoder(CW_TOON)        # morse -> tekst (alleen in CW-stand)
+        self.rtty = rtty_mod.RttyDecoder()         # telex -> tekst (alleen in RTTY-stand)
         self.nco_fase = 0.0
         self.mode = None
         self.bw = None
@@ -375,8 +384,8 @@ class Ontvanger:
         else:
             self.nb_fractie = 0.0
 
-        # mixer: gewenst signaal naar 0 Hz (CW: naar +toon)
-        f_mix = offset_hz - (CW_TOON if self.mode == "CW" else 0)
+        # mixer: gewenst signaal naar 0 Hz (CW/RTTY: naar +toon)
+        f_mix = offset_hz - toon(self.mode)
         w = -2 * np.pi * f_mix / FS
         n = np.arange(len(iq), dtype=np.float64)
         iq = iq * np.exp(1j * (self.nco_fase + w * n)).astype(np.complex64)
@@ -393,7 +402,7 @@ class Ontvanger:
         b = self.dec2(self.dec1(iq))             # 48 kHz complex, ±24 kHz
         self._meters(b)
         if self.auto_mode:
-            self.mh.voed(b, CW_TOON if self.mode == "CW" else 0.0)
+            self.mh.voed(b, float(toon(self.mode)))
         y = self.chan(b)
 
         if self.mode.startswith("AM") or self.mode.startswith("SAM"):
@@ -418,6 +427,8 @@ class Ontvanger:
         else:
             if self.mode == "CW":
                 self.cw.voed(y, self.lo, self.hi)
+            elif self.mode == "RTTY":
+                self.rtty.voed(np.real(y))
             audio = np.real(y).astype(np.float32)
 
         audio = self._ruisfilters(audio)
@@ -492,6 +503,7 @@ class Ontvanger:
         self.rds_b.reset()
         self.mh.reset()
         self.sam.reset()
+        self.rtty.reset()
         self.stereo = False
         self.stereo_b = 0.0
         self.pilot_db = 0.0
@@ -688,9 +700,10 @@ class Ontvanger:
         seg = b[:N] * np.hanning(N).astype(np.float32)
         P = np.abs(np.fft.fftshift(np.fft.fft(seg))) ** 2 / (N * 0.375 * N)
         fr = np.fft.fftshift(np.fft.fftfreq(N, 1 / fs))
-        if self.mode == "CW":
-            fr = fr - CW_TOON
-            lo, hi = self.lo - CW_TOON, self.hi - CW_TOON
+        if self.mode in ("CW", "RTTY"):
+            t = toon(self.mode)
+            fr = fr - t
+            lo, hi = self.lo - t, self.hi - t
         else:
             lo, hi = self.lo, self.hi
         if fs != FA:
@@ -842,6 +855,28 @@ class DemoBron:
         self.st_fase = float(fase[-1] % (2 * np.pi))
         return fase
 
+    def _rtty_fase(self, t):
+        """Fase van een demo-telexzender: mark +225 Hz, space -225 Hz, 50 baud, stopbit 1,5."""
+        if not hasattr(self, "rtty_bits"):
+            tekst = "CQ CQ DE DEMO EASYDX RTTY TEST - WIND NW 5 - 1012 HPA - "
+            halve = [1] * 6
+            figs = False
+            for ch in tekst:
+                if ch in rtty_mod.LTRS and ch != "\0":
+                    codes = ([0x1F] if figs and ch != " " else []) + [rtty_mod.LTRS.index(ch)]
+                    figs = False                     # (spatie: de ontvanger gaat zelf terug naar letters)
+                else:
+                    codes = ([] if figs else [0x1B]) + [rtty_mod.FIGS.index(ch)]
+                    figs = True
+                for c in codes:
+                    halve += [0, 0] + sum([[(c >> k) & 1] * 2 for k in range(5)], []) + [1, 1, 1]
+            self.rtty_bits = np.array(halve, np.float64) * 2 - 1
+            self.rtty_fase0 = 0.0
+        b = self.rtty_bits[(t * 100).astype(np.int64) % len(self.rtty_bits)]
+        fase = self.rtty_fase0 + np.cumsum(2 * np.pi * 225 * b / FS)
+        self.rtty_fase0 = float(fase[-1] % (2 * np.pi))
+        return fase
+
     def _cw_sleutel(self, t):
         if not hasattr(self, "cw_patroon"):
             inv = {v: k for k, v in cw_mod.MORSE.items()}
@@ -883,6 +918,9 @@ class DemoBron:
         off = 144_430_000 - self.mid                 # morsebaken (CW): lange draaggolf + roepnaam
         if abs(off) < FS / 2 - 20_000:
             x += 0.004 * self._cw_sleutel(t) * np.exp(2j * np.pi * off * t)
+        off = 10_100_800 - self.mid                  # telex (RTTY, 50 Bd, shift 450 Hz) zoals DWD
+        if abs(off) < FS / 2 - 20_000:
+            x += 0.004 * np.exp(1j * (2 * np.pi * off * t + self._rtty_fase(t)))
         off = 118_100_000 - self.mid
         if abs(off) < FS / 2 - 20_000:
             x += 0.03 * (1 + 0.7 * np.sin(2 * np.pi * 600 * t)) * np.exp(2j * np.pi * off * t)

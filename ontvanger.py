@@ -45,7 +45,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.5"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.7"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -133,7 +133,7 @@ def cb_kanaal(f):
 
 
 STANDAARD_BW = {"AM": 6000, "SAM": 6000, "SAM-L": 6000, "SAM-U": 6000, "FM": 9000, "WFM": 0,
-                "LSB": 2400, "USB": 2400, "CW": 500, "DAB": 1536000}
+                "LSB": 2400, "USB": 2400, "CW": 500, "RTTY": 2400, "DAB": 1536000}
 DAB_IF = 1_700_000                    # IF-filter in de tuner voor DAB
 F_MIN, F_MAX = 148_500, 1_766_000_000   # V4 officieel vanaf 500 kHz; daaronder (langegolf) werkt het zwakker
 HF_GRENS = 28_800_000
@@ -277,7 +277,7 @@ class Staat:
             elif cmd == "tune":
                 stap = d["stap"]
                 if c.get("_scanner"):         # scanner: niet kruipen met een fijne STAP (die blijft voor bijstemmen)
-                    stap = max(stap, 1000 if d["mode"] in ("USB", "LSB", "CW") else
+                    stap = max(stap, 1000 if d["mode"] in ("USB", "LSB", "CW", "RTTY") else
                                (5000 if d["mode"] in ("AM", "SAM", "SAM-L", "SAM-U") else 0))
                 f = d["f"] + int(c.get("dir", 1)) * stap
                 if stap >= 1000:              # netjes terug op het raster (ook na fijn bijstemmen, ook FM/VHF)
@@ -326,7 +326,7 @@ class Staat:
                     nieuw = mode
                 if nieuw is None:                              # omroepband: AM-familie houden
                     nieuw = d["mode"] if is_am(d["mode"]) else d.get("laatste_am", "AM")
-                if (is_am(nieuw) != is_am(d["mode"]) or (nieuw in ("LSB", "USB", "CW", "FM", "WFM") and nieuw != d["mode"])
+                if (is_am(nieuw) != is_am(d["mode"]) or (nieuw in ("LSB", "USB", "CW", "RTTY", "FM", "WFM") and nieuw != d["mode"])
                         or d["bw"] not in breedtes(nieuw)):
                     d["bw"] = STANDAARD_BW[nieuw]
                 if is_am(d["mode"]):
@@ -354,9 +354,9 @@ class Staat:
                 oud = d["mode"]
                 d["mode"] = dsp.MODES[i]
                 zelfde_familie = is_am(oud) == is_am(d["mode"])
-                if not zelfde_familie or d["bw"] not in breedtes(d["mode"]):
+                if not zelfde_familie or d["bw"] not in breedtes(d["mode"]) or "RTTY" in (oud, d["mode"]):
                     d["bw"] = STANDAARD_BW[d["mode"]]
-                if d["mode"] in ("LSB", "USB", "CW") and d["stap"] > 1000:
+                if d["mode"] in ("LSB", "USB", "CW", "RTTY") and d["stap"] > 1000:
                     d["stap"] = 100
                 elif d["mode"] == "FM" and (d["stap"] < 1000 or d["stap"] > 25000):
                     d["stap"] = 10000 if 26_960_000 <= d["f"] <= 27_410_000 else (12500 if d["f"] > 100_000_000 else 5000)
@@ -405,7 +405,7 @@ class Staat:
                 d["rec"] = not d["rec"]
             elif cmd == "zet_mode":              # automatische mode-herkenning (scanner blijft lopen)
                 nieuw = c.get("mode")
-                if nieuw not in dsp.MODES or d["mode"] in ("DAB", "WFM", "CW"):
+                if nieuw not in dsp.MODES or d["mode"] in ("DAB", "WFM", "CW", "RTTY"):
                     return
                 d["mode"] = nieuw
                 d["bw"] = STANDAARD_BW[nieuw]
@@ -1355,10 +1355,11 @@ class Motor(threading.Thread):
             self.rx.ruisfilter.notch = s["notch"]
             self.rx.mono = s["mono"]
             self.rx.wfm_sql = s["wfm_sql"]
-            self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW")
+            self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW", "RTTY")
             if self.staat.cw_wis:
                 self.staat.cw_wis = False
                 self.rx.cw.wis()
+                self.rx.rtty.wis()
             if (s["f"], s["mode"]) != self.vorig_station:
                 self.vorig_station = (s["f"], s["mode"])
                 self.rx.nieuw_station()
@@ -1628,6 +1629,7 @@ class Motor(threading.Thread):
                           {"env": [round(float(v), 3) for v in self.rx.scoop_env],
                            "re": [round(float(v), 3) for v in self.rx.scoop_re]})}),
             "cw": self.rx.cw.info() if s["mode"] == "CW" and not uit else None,
+            "rtty": self.rx.rtty.info() if s["mode"] == "RTTY" and not uit else None,
             "auto_mode": s["auto_mode"], "mode_herk": self.rx.mh.laatste if self.rx.auto_mode else None,
             "tx": ((self.zdb.zoek(s["f"], rds_info["pi"], rds_info["ps"]) or STATIONS.fm_zoek(s["f"], rds_info["pi"], self.zdb.qth))
                    if rds_info and rds_info["pi"] else None),   # zendmastlijst; anders Engelse zender uit Ofcom

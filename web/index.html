@@ -339,7 +339,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       <button class="lknop" id="dongleIq">IQ-OPNAME 20 s</button>
       <span id="dongleIqTxt" style="color:#bdbdbd;font-size:14px">Neemt 20 seconden het ruwe signaal van de zender op (alleen WFM, ± 30 MB), om RDS op zwakke zenders te verbeteren. Niet verstemmen tijdens de opname.</span>
     </div>
-    <div style="margin-top:16px">
+    <div id="dongleUit2Blok" style="display:none;margin-top:16px">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <label for="dongleUit2" style="font-size:17px">GELUID OOK NAAR:</label>
         <select id="dongleUit2" style="font-size:16px;padding:4px 6px;background:#1b1b1b;color:#eee;border:1px solid #555;border-radius:4px;max-width:440px"><option value="">UIT</option></select>
@@ -701,7 +701,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   verbind();
 
   // ---------- weergave
-  const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
+  const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW','RTTY'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
         BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,9000,10000,12500,25000,50000,100000];
   const stapTxt = s => s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
   const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MARIFOON','PMR446'];
@@ -799,6 +799,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       if (D.dls) R.push(['Tekst', D.dls]);
     }
     if (st.cw && st.cw.tekst && st.cw.tekst.trim()) R.push(['Morse', st.cw.tekst.trim().slice(-80)]);
+    if (st.rtty && st.rtty.tekst && st.rtty.tekst.trim()) R.push(['Telex', st.rtty.tekst.replace(/\s+/g, ' ').trim().slice(-80)]);
     if (st.tx){ const t = st.tx; R.push(['Zendmast', [t.zender, t.plaats + (t.land ? ' ' + t.land : ''), t.km != null ? t.km + ' kilometer' : '', t.richting != null ? 'richting ' + t.richting + ' graden' : ''].filter(Boolean).join(', ')]); }
     else if (st.logtx){
       const L = (st.logtx.alle && st.logtx.alle.length) ? st.logtx.alle : [st.logtx];
@@ -881,7 +882,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     const D = st.mode === 'DAB' ? (st.dab || {}) : null;
     $('dMode').textContent = st.mode + (st.auto_mode && st.mode !== 'DAB' ? ' A' : '');
     $('dMode').title = st.mode === 'DAB' ? '' : (st.auto_mode
-      ? 'AUTO-mode aan: de ontvanger herkent zelf AM / FM / USB / LSB en schakelt om' + (st.mode === 'WFM' || st.mode === 'CW' ? ' (niet in ' + st.mode + ')' : '') + (st.mode_herk ? `\nHerkend: ${st.mode_herk}` : '') + '\nKlik = AUTO uit'
+      ? 'AUTO-mode aan: de ontvanger herkent zelf AM / FM / USB / LSB en schakelt om' + (st.mode === 'WFM' || st.mode === 'CW' || st.mode === 'RTTY' ? ' (niet in ' + st.mode + ')' : '') + (st.mode_herk ? `\nHerkend: ${st.mode_herk}` : '') + '\nKlik = AUTO uit'
       : 'Klik = AUTO-mode aan (zelf AM / FM / USB / LSB herkennen)');
     if (D){
       const au = D.audio || {};
@@ -939,6 +940,21 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         $('dStoring').style.color = '#7a7a7a';
       }
       $('dStoring').title = `Morse naar tekst · ${c.sync ? `toon ${c.toon} Hz · ±${c.wpm} woorden/min` : 'geen toon gevonden'}\nKlik = tekst wissen\n${c.tekst}`;
+    } else if (st.rtty){
+      $('dStoring').dataset.dab = '';
+      // RTTY: gedecodeerde telex als tekst (regelovergangen als spatie). Klik = wissen
+      const r = st.rtty, T = window.T || (x => x);
+      $('dFiltLab').textContent = 'RTTY:';
+      $('dStoring').style.cursor = 'pointer';
+      const regel = r.tekst.replace(/\s+/g, ' ');
+      if (regel.trim()){
+        $('dStoring').textContent = regel.length > 38 ? '…' + regel.slice(-37) : regel;
+        $('dStoring').style.color = r.sync ? '#7fd17f' : '#bdbdbd';
+      } else {
+        $('dStoring').textContent = r.sync ? T('telex ontvangen…') : T('geen telex (stem af tussen de twee tonen)');
+        $('dStoring').style.color = '#7a7a7a';
+      }
+      $('dStoring').title = T('Telex naar tekst') + ' · ' + (r.sync ? `${r.baud} Bd · shift ${r.shift} Hz` + (r.stop_ok != null ? ` · ${T('goed')} ${r.stop_ok}%` : '') : T(r.status)) + '\n' + T('Klik = tekst wissen') + '\n' + r.tekst.slice(-400);
     } else if (st.rds){
       $('dStoring').dataset.dab = '';
       $('dStoring').style.cursor = '';
@@ -1934,7 +1950,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   $('dSt').onclick = () => { if (st.mode !== 'DAB') stuur('mono'); };
   $('dMode').style.cursor = 'pointer';
   $('dMode').onclick = () => { if (st.mode !== 'DAB') stuur('auto_mode'); };
-  $('dStoring').addEventListener('click', () => { if (st && st.cw) stuur('cw_wis'); });
+  $('dStoring').addEventListener('click', () => { if (st && (st.cw || st.rtty)) stuur('cw_wis'); });
   $('dSql').onclick = () => { if (st.mode === 'WFM') stuur('wfm_sql'); };
   $('dSql').title = 'In WFM: klik om de squelch aan/uit te zetten';
 
@@ -2014,6 +2030,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   // ---------- tweede geluidsuitgang (geluid2.py): geluid ook naar bijv. VB-Cable voor een decoder
   function toonUit2(r){
     if (!r) return;
+    // alleen tonen als er een virtuele kabel (bijv. VB-Cable) is, of als er al iets gekozen is
+    $('dongleUit2Blok').style.display = (r.virtueel || r.keuze) ? '' : 'none';
     const sel = $('dongleUit2');
     const namen = (r.lijst || []).slice();
     if (r.keuze && !namen.includes(r.keuze)) namen.push(r.keuze);      // gekozen, maar nu niet aangesloten
@@ -2034,8 +2052,6 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     else if (r.keuze){ led = '● niet actief'; $('dongleUit2Led').style.color = '#ffcc66'; }
     $('dongleUit2Led').textContent = led;
     if (!fout && r.keuze && r.keuze === r.standaard) fout = 'Dit is ook je gewone luidspreker: je hoort het geluid dan twee keer. Kies een virtuele kabel.';
-    if (!fout && !r.keuze && !(r.lijst || []).some(n => /cable|vb-audio|virtual/i.test(n)))
-      fout = 'Geen virtuele kabel gevonden. Gratis te downloaden: VB-Cable (vb-audio.com/Cable), daarna EasyDX opnieuw starten.';
     $('dongleUit2Fout').textContent = fout;
   }
   function laadUit2(){ fetch('/geluid2').then(r => r.json()).then(toonUit2).catch(() => {}); }

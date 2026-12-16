@@ -217,16 +217,45 @@ points at one of them, that station stays on the STATION line with
 "? (rotor)" after it, instead of alternating.
 
 
+MORSE AND TELEX AS TEXT (MODE CW AND RTTY)
+
+EasyDX can read morse and telex by itself; you do not need an extra program.
+The text runs in the line below the frequency ("CW:" or "RTTY:"). Point at
+that line with the mouse for more details; click it to clear the text.
+- CW (morse): choose MODE CW and tune until you hear a clear tone.
+- RTTY (telex, the "chirping" two tones): choose MODE RTTY and tune to the
+  middle between the two tones. EasyDX finds the speed (45, 50, 75 or
+  100 baud), the distance between the tones (shift) and which tone is which
+  by itself.
+  To try it: the German weather service (DWD) sends weather reports day and
+  night on 4583, 7646 and 10100.8 kHz (50 baud, shift 450 Hz).
+  If the line stays empty or says "no readable telex", it is not ordinary
+  telex (for example encrypted or a different kind of signal).
+  A wrong letter or a bit of garbage with weak reception is normal.
+
+
 AUDIO TO A DECODING PROGRAM (FT8, RTTY, WEATHER FAX, NAVTEX, SSTV, DRM)
 
 EasyDX can also send its audio to a second audio device. That way you can
 use a decoding program, for example WSJT-X (FT8, WSPR), fldigi (RTTY, PSK,
 weather fax, NAVTEX), MMSSTV (SSTV pictures) or DREAM (DRM).
-1. Install the free virtual cable VB-Cable once (vb-audio.com/Cable) and
-   restart the PC or EasyDX.
+This is for advanced users; if you don't use it you won't notice it. The
+AUDIO ALSO TO choice only appears in the DONGLE window once a virtual cable
+is installed.
+1. Install the free virtual cable VB-Cable once (vb-audio.com/Cable): unzip
+   into a folder of its own, right-click VBCABLE_Setup_x64.exe "Run as
+   administrator", Install Driver, restart the PC.
+   NOTE: after installing, Windows sometimes makes the cable the default
+   audio device. No sound any more, or your microphone stopped working? Go to
+   Settings > System > Sound and choose your own speakers under Output and
+   your own microphone under Input (arrow > next to the device, "Use as
+   default for audio" and "... for communications").
 2. Click the SOURCE line (DONGLE window) and at AUDIO ALSO TO: choose
    "CABLE Input (VB-Audio Virtual Cable)".
 3. In the decoding program choose "CABLE Output" as audio input.
+   Also choose a real device there as audio output (e.g. your speakers).
+   If that output is empty, WSJT-X for example does nothing at all, not
+   even decode.
 4. Tune EasyDX in the right mode (FT8: USB, e.g. 7074 or 14074 kHz;
    NAVTEX: USB or CW on 518 kHz; weather fax: USB) and watch the decoding
    program.

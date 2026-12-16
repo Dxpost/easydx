@@ -23,6 +23,17 @@ def _sd():
     return sd
 
 
+# Niet in de lijst: de 'geluidstoewijzing' van Windows (= gewoon de standaarduitgang) en extra varianten
+# van VB-Cable die je niet nodig hebt (CABLE In 16ch). Een virtuele kabel herken je aan deze woorden.
+_WEG = ("geluidstoewijzing", "sound mapper", "16ch")
+_VIRTUEEL = ("cable", "vb-audio", "virtual", "voicemeeter")
+
+
+def is_virtueel(naam):
+    n = (naam or "").lower()
+    return any(w in n for w in _VIRTUEEL)
+
+
 def apparaten():
     """Uitgangen van de standaard-geluidslaag van Windows (MME), zonder dubbele namen.
 
@@ -40,7 +51,7 @@ def apparaten():
         if laag is not None and laag >= 0 and a.get("hostapi") != laag:
             continue
         naam = a["name"].strip()
-        if naam in gezien:
+        if naam in gezien or any(w in naam.lower() for w in _WEG):
             continue
         gezien.add(naam)
         uit.append({"naam": naam, "index": i})
@@ -145,6 +156,7 @@ class TweedeUitgang:
         except Exception as e:  # noqa: BLE001
             lijst, fout = [], t(f"Geluidsapparaten niet te lezen: {e}", f"Cannot read audio devices: {e}")
         return {"lijst": lijst, "keuze": self.naam, "actief": self.stream is not None,
+                "virtueel": any(is_virtueel(n) for n in lijst),
                 "standaard": standaard_naam(), "melding": self.melding or fout}
 
     # -- intern

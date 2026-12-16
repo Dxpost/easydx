@@ -214,16 +214,45 @@ een van die zenders, dan blijft die op de ZENDER-regel staan met
 "? (rotor)" erachter, in plaats van te wisselen.
 
 
+MORSE EN TELEX ALS TEKST (MODE CW EN RTTY)
+
+EasyDX kan zelf morse en telex lezen; je hebt daar geen extra programma voor
+nodig. De tekst loopt in de regel onder de frequentie ("CW:" of "RTTY:").
+Wijs met de muis naar die regel voor meer gegevens; klik erop om de tekst te
+wissen.
+- CW (morse): kies MODE CW en stem af tot je een heldere toon hoort.
+- RTTY (telex, de "tjirpende" twee tonen): kies MODE RTTY en stem af op het
+  midden tussen de twee tonen. EasyDX zoekt zelf de snelheid (45, 50, 75 of
+  100 baud), de afstand tussen de tonen (shift) en welke toon welke is.
+  Om te proberen: de Duitse weerdienst (DWD) zendt dag en nacht weerberichten
+  op 4583, 7646 en 10100,8 kHz (50 baud, shift 450 Hz).
+  Blijft de regel leeg of staat er "geen leesbare telex", dan is het geen
+  gewone telex (bijvoorbeeld versleuteld of een ander soort signaal).
+  Een lettertje fout of een stukje rommel bij zwakke ontvangst is normaal.
+
+
 GELUID NAAR EEN DECODEERPROGRAMMA (FT8, RTTY, WEERFAX, NAVTEX, SSTV, DRM)
 
 EasyDX kan zijn geluid ook naar een tweede geluidsapparaat sturen. Zo kun je
 een decodeerprogramma gebruiken, bijvoorbeeld WSJT-X (FT8, WSPR), fldigi
 (RTTY, PSK, weerfax, NAVTEX), MMSSTV (SSTV-plaatjes) of DREAM (DRM).
-1. Installeer eenmalig de gratis virtuele kabel VB-Cable (vb-audio.com/Cable)
-   en start de pc of EasyDX opnieuw.
+Dit is voor gevorderden; wie het niet gebruikt merkt er niets van. De keuze
+GELUID OOK NAAR verschijnt pas in het venster DONGLE als er een virtuele kabel
+geïnstalleerd is.
+1. Installeer eenmalig de gratis virtuele kabel VB-Cable (vb-audio.com/Cable):
+   zip uitpakken in een eigen map, VBCABLE_Setup_x64.exe met de rechtermuisknop
+   "Als administrator uitvoeren", Install Driver, pc opnieuw opstarten.
+   LET OP: Windows zet de kabel na het installeren soms zelf als standaard
+   geluid. Hoor je niets meer, of werkt je microfoon niet meer? Ga naar
+   Instellingen > Systeem > Geluid en kies bij Uitvoer weer je eigen
+   luidsprekers en bij Invoer je eigen microfoon (pijltje > bij het apparaat,
+   "Als standaard gebruiken voor audio" en "... voor communicatie").
 2. Klik op de BRON-regel (venster DONGLE) en kies bij GELUID OOK NAAR:
    "CABLE Input (VB-Audio Virtual Cable)".
 3. Kies in het decodeerprogramma als geluidsingang "CABLE Output".
+   Kies daar bij de geluidsuitvoer ook een echt apparaat (bijv. je
+   luidsprekers). Staat die uitvoer leeg, dan doet bijvoorbeeld WSJT-X
+   helemaal niets, ook niet decoderen.
 4. Stem in EasyDX af in de juiste mode (FT8: USB, bijv. 7074 of 14074 kHz;
    NAVTEX: USB of CW op 518 kHz; weerfax: USB) en kijk in het
    decodeerprogramma.
