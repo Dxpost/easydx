@@ -701,6 +701,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   verbind();
 
   // ---------- weergave
+  let storingMuis = false, _storingTitel = '';
+  function zetStoringTitel(){ if (!storingMuis && $('dStoring').title !== _storingTitel) $('dStoring').title = _storingTitel; }
   const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW','RTTY'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
         BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,9000,10000,12500,25000,50000,100000];
   const stapTxt = s => s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
@@ -923,7 +925,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         $('dStoring').textContent = D.sync === false && st.sn < 3 ? 'geen DAB-signaal op dit kanaal' : 'zoeken…';
         $('dStoring').style.color = '#7a7a7a';
       }
-      $('dStoring').title = 'Klik voor de zenderlijst' + (D.dls ? '\n' + D.dls : '');
+      _storingTitel = 'Klik voor de zenderlijst' + (D.dls ? '\n' + D.dls : ''); zetStoringTitel();
       $('dStoring').style.cursor = 'pointer';
     } else if (st.cw){
       $('dStoring').dataset.dab = '';
@@ -939,7 +941,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         $('dStoring').textContent = c.sync ? 'morse ontvangen…' : 'geen morse (stem af op de toon)';
         $('dStoring').style.color = '#7a7a7a';
       }
-      $('dStoring').title = `Morse naar tekst · ${c.sync ? `toon ${c.toon} Hz · ±${c.wpm} woorden/min` : 'geen toon gevonden'}\nKlik = tekst wissen\n${c.tekst}`;
+      _storingTitel = `Morse naar tekst · ${c.sync ? `toon ${c.toon} Hz · ±${c.wpm} woorden/min` : 'geen toon gevonden'}\nKlik = tekst wissen\n${c.tekst}`; zetStoringTitel();
     } else if (st.rtty){
       $('dStoring').dataset.dab = '';
       // RTTY: gedecodeerde telex als tekst (regelovergangen als spatie). Klik = wissen
@@ -954,7 +956,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         $('dStoring').textContent = r.sync ? T('telex ontvangen…') : T('geen telex (stem af tussen de twee tonen)');
         $('dStoring').style.color = '#7a7a7a';
       }
-      $('dStoring').title = T('Telex naar tekst') + ' · ' + (r.sync ? `${r.baud} Bd · shift ${r.shift} Hz` + (r.stop_ok != null ? ` · ${T('goed')} ${r.stop_ok}%` : '') : T(r.status)) + '\n' + T('Klik = tekst wissen') + '\n' + r.tekst.slice(-400);
+      _storingTitel = T('Telex naar tekst') + ' · ' + (r.sync ? `${r.baud} Bd · shift ${r.shift} Hz` + (r.stop_ok != null ? ` · ${T('goed')} ${r.stop_ok}%` : '') : T(r.status)) + '\n' + T('Klik = tekst wissen') + '\n' + r.tekst.slice(-400); zetStoringTitel();
     } else if (st.rds){
       $('dStoring').dataset.dab = '';
       $('dStoring').style.cursor = '';
@@ -968,14 +970,14 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         $('dStoring').textContent = r.sync ? 'ontvangen…' : 'geen RDS';
         $('dStoring').style.color = '#7a7a7a';
       }
-      $('dStoring').title = r.pi ? `PI ${r.pi}${r.pty ? ' · ' + r.pty : ''}${r.rt ? '\n' + r.rt : ''}` : '';
+      _storingTitel = r.pi ? `PI ${r.pi}${r.pty ? ' · ' + r.pty : ''}${r.rt ? '\n' + r.rt : ''}` : ''; zetStoringTitel();
     } else {
       $('dStoring').dataset.dab = '';
       $('dStoring').style.cursor = '';
       $('dFiltLab').textContent = 'FILTERS:';
       $('dStoring').textContent = delen.length ? delen.join(' · ') : 'geen ruisfilters aan';
       $('dStoring').style.color = delen.length ? '#7fd17f' : '#7a7a7a';
-      $('dStoring').title = '';
+      _storingTitel = ''; zetStoringTitel();
     }
     // stereo-indicator (alleen WFM). Klik = mono/stereo
     if (D && D.audio && D.audio.codec){ $('dSt').style.display = ''; $('dSt').textContent = D.audio.stereo ? 'STEREO' : 'MONO';
@@ -1951,6 +1953,10 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   $('dMode').style.cursor = 'pointer';
   $('dMode').onclick = () => { if (st.mode !== 'DAB') stuur('auto_mode'); };
   $('dStoring').addEventListener('click', () => { if (st && (st.cw || st.rtty)) stuur('cw_wis'); });
+  // Uitleg onder de muis: niet veranderen zolang de muis erop staat (anders haalt de browser hem
+  // steeds weg, bijv. bij CW/RTTY waar elke nieuwe letter de uitleg verandert)
+  $('dStoring').addEventListener('mouseenter', () => { storingMuis = true; });
+  $('dStoring').addEventListener('mouseleave', () => { storingMuis = false; zetStoringTitel(); });
   $('dSql').onclick = () => { if (st.mode === 'WFM') stuur('wfm_sql'); };
   $('dSql').title = 'In WFM: klik om de squelch aan/uit te zetten';
 
