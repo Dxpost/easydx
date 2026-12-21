@@ -285,7 +285,9 @@ A scanner program such as ARC260 wants the real frequency (6 decimals).
   for an evening. You hear nothing while collecting; tuning stops it.
   The list is kept, also after closing EasyDX.
 - "always on" = heard in almost every round: ATIS/VOLMET, or a spur of the
-  dongle (have a listen). "offset" = old 25 kHz channel with a shifted carrier.
+  dongle (have a listen). "offset" = old 25 kHz channel with a shifted carrier
+  (several transmitters just apart, e.g. an area control sector). The display
+  then shows e.g. "125.000 OFFSET"; in the scanner simply enter 125.000000.
 - SAVE CSV puts the list in the folder luchtvaart (opens in Excel).
   COPY FOR ARC260 puts frequency, channel name and AM on the clipboard,
   separated by tabs.

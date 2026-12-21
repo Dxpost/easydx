@@ -1153,8 +1153,9 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (st.band === 'MARIFOON' && st.vhf_kanaal) $('dBand').textContent = 'MARIFOON KANAAL ' + st.vhf_kanaal;
     if (st.band === 'PMR446' && st.vhf_kanaal) $('dBand').textContent = 'PMR KANAAL ' + st.vhf_kanaal;
     if (st.band === 'LUCHTVAART'){        // 8,33 kHz-kanaalnaam (niet de echte frequentie)
-      $('dBand').textContent = st.lv ? 'LUCHTVAART ' + st.lv : 'LUCHTVAART';
-      $('dBand').title = st.lv ? 'Kanaalnaam ' + st.lv + (st.lv25 ? ' · oud 25 kHz-kanaal ' + st.lv25 : '') + ' · echte frequentie ' + (st.f/1e6).toFixed(6) + ' MHz (zo in de scanner zetten)' : '';
+      $('dBand').textContent = st.lv ? 'LUCHTVAART ' + st.lv : (st.lv_off ? st.lv_off[0] + ' OFFSET' : 'LUCHTVAART');
+      $('dBand').title = st.lv ? 'Kanaalnaam ' + st.lv + (st.lv25 ? ' · oud 25 kHz-kanaal ' + st.lv25 : '') + ' · echte frequentie ' + (st.f/1e6).toFixed(6) + ' MHz (zo in de scanner zetten)'
+        : st.lv_off ? 'Waarschijnlijk 25 kHz-kanaal ' + st.lv_off[0] + ' met verschoven draaggolf (offset, ' + (st.lv_off[1] > 0 ? '+' : '') + (st.lv_off[1]/1000).toFixed(1).replace('.', ',') + ' kHz): meerdere zenders net naast elkaar · in de scanner ' + st.lv_off[0] + '000 zetten' : '';
     } else if ($('dBand').title) $('dBand').title = '';
     if ($('lvScherm').style.display === 'flex') lvToonStatus();
     if (D) $('dBand').textContent = 'DAB ' + (st.kanaal || '');

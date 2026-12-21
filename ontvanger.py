@@ -1748,6 +1748,7 @@ class Motor(threading.Thread):
             "band_i": band_index(s["f"]), "band_n": len(BANDEN), "cb": cb_kanaal(s["f"]),
             "vhf_kanaal": vhf_kanaal(s["f"]), "stap_kanaal": bool(kanaal_lijst(s["f"], s["stap"])),
             "lv": luchtvaart.naam(s["f"], 500), "lv25": luchtvaart.naam_25(s["f"], 500),
+            "lv_off": luchtvaart.offset(s["f"]),
             "verzamel": self.verzamel_info(),
             "squelch": bool(self.rx.squelch) if s["mode"] == "FM" or (s["mode"] == "WFM" and s["wfm_sql"]) else None,
             "sql_uit": s["mode"] == "WFM" and not s["wfm_sql"],

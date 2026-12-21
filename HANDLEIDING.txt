@@ -283,7 +283,9 @@ Een scannerprogramma zoals ARC260 wil de echte frequentie (6 decimalen).
   stopt het. De lijst blijft bewaard, ook na het afsluiten van EasyDX.
 - "altijd aan" = in bijna elke ronde te horen: ATIS/VOLMET, of een stoorpiekje
   van de dongle (even luisteren). "offset" = oud 25 kHz-kanaal met een
-  verschoven draaggolf.
+  verschoven draaggolf (meerdere zenders net naast elkaar, bijv. bij een
+  verkeersleidingssector). Het display toont dan bijv. "125.000 OFFSET"; in de
+  scanner zet je gewoon 125.000000.
 - OPSLAAN CSV zet de lijst in de map luchtvaart (te openen in Excel).
   KOPIEER VOOR ARC260 zet frequentie, kanaalnaam en AM op het klembord,
   gescheiden door tabs.

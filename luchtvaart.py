@@ -93,6 +93,17 @@ def uit_naam(f):
     return None
 
 
+def offset(f):
+    """Staat f naast het raster, maar binnen TOL_OFFSET van een 25 kHz-kanaal (verschoven draaggolf,
+    'climax': meerdere zenders net naast elkaar)? Dan (25 kHz-naam, afwijking in Hz), anders None."""
+    if not in_band(f) or naam(f) is not None:
+        return None
+    k = int(round(f / BLOK) * BLOK)
+    if abs(f - k) <= TOL_OFFSET:
+        return naam_25(k, BLOK), int(f - k)
+    return None
+
+
 def arc_f(f):
     """Frequentie in de notatie van ARC260 / de scanner: MHz met 6 decimalen."""
     return f"{f / 1e6:.6f}"
@@ -107,7 +118,7 @@ def indelen(fq):
         return rf, naam(rf), "8,33"
     k = int(round(fq / BLOK) * BLOK)
     if abs(fq - k) <= TOL_OFFSET:
-        return k, naam(k), "offset"
+        return k, naam_25(k), "offset"        # 'climax' bestaat alleen op 25 kHz-kanalen: naam = 25 kHz-naam
     return int(round(fq / 100) * 100), None, None
 
 
@@ -177,6 +188,8 @@ class Verzamel:
         uit = []
         for k in sorted(self.kanalen.values(), key=lambda k: k["f"]):
             r = dict(k)
+            if r.get("soort") == "offset":     # (lijsten van 1.16.10 hadden hier de 8,33-naam)
+                r["naam"] = naam_25(k["f"], BLOK)
             r["arc"] = arc_f(k["f"])
             r["vast"] = self.rondes >= 5 and k["gezien"] >= 0.9 * self.rondes   # altijd aan: ATIS of stoorpiekje
             uit.append(r)
