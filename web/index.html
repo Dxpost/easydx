@@ -897,7 +897,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     $('pwr').style.filter = aan ? 'drop-shadow(0 0 4px #4fb3ff)' : 'none';
     const f = st.f;
     if (f < 2000000){ const k=f/1000; $('fMain').textContent=Math.floor(k); $('fSub').textContent='.'+String(Math.round((k%1)*100)).padStart(2,'0'); $('fUnit').textContent='kHz'; }
-    else { const m=(f/1e6).toFixed(5), hoofd=m.slice(0,-2);
+    else { const grof = f >= 30e6 && st.stap >= 1000;      // VHF/UHF met grove stap: afronden op hele kHz (niet afkappen: 123,69999 = 123.700)
+      const m=(grof ? Math.round(f/1000)/1000 : f/1e6).toFixed(5), hoofd=m.slice(0,-2);
       $('fMain').textContent=hoofd;
       // op VHF/UHF met grove stap de 10 Hz-cijfers weglaten, anders past het niet
       $('fSub').textContent = (f >= 30e6 && st.stap >= 1000) ? '' : m.slice(-2);
