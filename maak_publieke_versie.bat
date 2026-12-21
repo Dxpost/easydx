@@ -63,7 +63,7 @@ if exist dist rmdir /s /q dist
 %PY% echtheid.py --stempel
 %PY% -m PyInstaller --noconfirm --clean --onedir --console --name EasyDX ^
   --add-data "web;web" --add-data "driver;driver" --add-data "dab_demo.aac;." --add-data "stations.json;." --add-data "echtheid_status.json;." ^
-  --hidden-import eigen --hidden-import geluid2 --hidden-import rtty --hidden-import serial --hidden-import serial.tools.list_ports --exclude-module pkg_resources --exclude-module tester_cfg --collect-all imageio_ffmpeg --collect-all sounddevice ^
+  --hidden-import eigen --hidden-import geluid2 --hidden-import rtty --hidden-import atis --hidden-import serial --hidden-import serial.tools.list_ports --exclude-module pkg_resources --exclude-module tester_cfg --collect-all imageio_ffmpeg --collect-all sounddevice ^
   ontvanger.py
 if errorlevel 1 goto fout
 

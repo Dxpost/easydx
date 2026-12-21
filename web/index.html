@@ -802,6 +802,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     }
     if (st.cw && st.cw.tekst && st.cw.tekst.trim()) R.push(['Morse', st.cw.tekst.trim().slice(-80)]);
     if (st.rtty && st.rtty.tekst && st.rtty.tekst.trim()) R.push(['Telex', st.rtty.tekst.replace(/\s+/g, ' ').trim().slice(-80)]);
+    if (st.atis && st.atis.berichten.length){ const b = st.atis.berichten[st.atis.berichten.length - 1];
+      R.push(['ATIS', (b.soort === 'DSC' ? 'DSC ' : '') + b.code.split('').join(' ') + (b.land ? ', ' + b.land : '') + (b.tekst ? ', ' + b.tekst : '') + ', ' + b.tijd]); }
     if (st.tx){ const t = st.tx; R.push(['Zendmast', [t.zender, t.plaats + (t.land ? ' ' + t.land : ''), t.km != null ? t.km + ' kilometer' : '', t.richting != null ? 'richting ' + t.richting + ' graden' : ''].filter(Boolean).join(', ')]); }
     else if (st.logtx){
       const L = (st.logtx.alle && st.logtx.alle.length) ? st.logtx.alle : [st.logtx];
@@ -894,7 +896,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     } else {
     if (st.bw_auto) $('dBw').textContent = 'BW AUTO ' + Math.round(st.bw_nu/1000) + ' kHz';
     else $('dBw').textContent = 'BW ' + (st.bw >= 20000 ? (st.bw/1000).toFixed(0) : (st.bw/1000).toFixed(1)) + ' kHz';
-    $('dStap').textContent = (st.band === 'CB' && st.stap === 10000) ? 'STAP KANAAL' : 'STAP ' + stapTxt(st.stap);
+    $('dStap').textContent = ((st.band === 'CB' && st.stap === 10000) || st.stap_kanaal) ? 'STAP KANAAL' : 'STAP ' + stapTxt(st.stap);
     }
     $('dOvl').className = 'dchip' + (st.ovl ? '' : ' uit');
     $('dOvl').style.cssText = st.ovl ? 'background:#ff5a4f;color:#050505;border-color:#ff5a4f' : '';
@@ -957,6 +959,24 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         $('dStoring').style.color = '#7a7a7a';
       }
       _storingTitel = T('Telex naar tekst') + ' · ' + (r.sync ? `${r.baud} Bd · shift ${r.shift} Hz` + (r.stop_ok != null ? ` · ${T('goed')} ${r.stop_ok}%` : '') : T(r.status)) + '\n' + T('Klik = tekst wissen') + '\n' + r.tekst.slice(-400); zetStoringTitel();
+    } else if (st.atis){
+      $('dStoring').dataset.dab = '';
+      // Marifoon (FM): ATIS-code (binnenvaart) of DSC-oproep van het laatste schip. Klik = lijst wissen
+      const a = st.atis, T = window.T || (x => x), L = a.berichten, b = L[L.length - 1];
+      const deel = x => x ? x.split(' · ').map(T).join(' · ') : '';
+      const regel = x => (x.soort === 'DSC' ? 'DSC ' : '') + x.code + (x.land ? ' · ' + x.land : '') + (x.tekst ? ' · ' + deel(x.tekst) : '');
+      $('dFiltLab').textContent = 'ATIS:';
+      $('dStoring').style.cursor = 'pointer';
+      if (b){
+        $('dStoring').textContent = regel(b) + ' · ' + b.tijd;
+        $('dStoring').style.color = b.cat === 'nood' ? '#ff5a4f' : b.geleden < 60 ? '#7fd17f' : '#bdbdbd';
+      } else {
+        $('dStoring').textContent = T('wacht op ATIS van een schip');
+        $('dStoring').style.color = '#7a7a7a';
+      }
+      _storingTitel = T('ATIS en DSC van schepen') + ' · ' + a.aantal + ' ' + T('ontvangen') + '\n' +
+        L.slice().reverse().map(x => x.tijd + ' · ' + regel(x) + (x.aan ? ' → ' + x.aan : '') + (x.kanaal ? ' · ' + T('kanaal') + ' ' + x.kanaal : '')).join('\n') +
+        (L.length ? '\n' : '') + T('Klik = lijst wissen') + ' · ' + T('logboek: map atislog'); zetStoringTitel();
     } else if (st.rds){
       $('dStoring').dataset.dab = '';
       $('dStoring').style.cursor = '';
@@ -1109,6 +1129,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     $('dBand').style.borderColor = $('dBand').style.color = st.band.endsWith('HAM') ? '#4fb3ff' : (st.band === 'CB' ? '#ffb347' :
       (NUTS.includes(st.band) || st.band === 'VHF' || st.band === 'UHF') ? '#c58cff' : '#7fd17f');
     if (st.band === 'CB') $('dBand').textContent = st.cb ? 'CB KANAAL ' + st.cb : 'CB';
+    if (st.band === 'MARIFOON' && st.vhf_kanaal) $('dBand').textContent = 'MARIFOON KANAAL ' + st.vhf_kanaal;
+    if (st.band === 'PMR446' && st.vhf_kanaal) $('dBand').textContent = 'PMR KANAAL ' + st.vhf_kanaal;
     if (D) $('dBand').textContent = 'DAB ' + (st.kanaal || '');
     // squelch (alleen FM)
     if (st.sql_uit){ $('dSql').style.display = ''; $('dSql').textContent = 'SQL UIT';
@@ -1209,7 +1231,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (kies.style.display !== 'none' && kies.dataset.cmd === cmd){ kiesDicht(); return; }
     if (!kiesLijst){ try { kiesLijst = await (await fetch('/banden')).json(); } catch (e) { stuur(cmd, {dir: 1}); return; } }
     if (cmd === 'stap'){
-      const naam = v => (st.band === 'CB' && v === 10000) ? 'KANAAL' : stapTxt(v);
+      const naam = v => ((st.band === 'CB' && v === 10000) || (st.band === 'MARIFOON' && v === 25000) || (st.band === 'PMR446' && v === 12500)) ? 'KANAAL' : stapTxt(v);
       kies.innerHTML = `<div style="margin-bottom:8px;color:#9a9a9a">STAP kiezen</div><div style="display:flex;flex-direction:column;gap:4px;min-width:120px">` +
         kiesLijst.stappen.map(v => `<button class="lknop kiesKnop" data-naar="${v}" style="font-size:13px;padding:3px 10px${v === st.stap ? ';background:#2b6cb0;border-color:#9cc3f0' : ''}">${naam(v)}</button>`).join('') + '</div>';
     }
@@ -1848,7 +1870,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (scanSort === 'db') lijst.sort((a,b) => b.db - a.db);
     const mx = Math.max(10, ...lijst.map(r => r.db));
     const metRaster = lijst.some(r => r.raster !== undefined);
-    $('scanRasterKop').textContent = metRaster ? 'Raster' : (lijst.some(r => r.cb) ? 'CB' : (lijst.some(r => r.dab) ? 'EId · TII' : ''));
+    $('scanRasterKop').textContent = metRaster ? 'Raster' : (lijst.some(r => r.cb) ? (st.band === 'CB' ? 'CB' : 'Kanaal') : (lijst.some(r => r.dab) ? 'EId · TII' : ''));
     const isDab = (d.band || '').startsWith('DAB');
     $('scanUitleg').textContent = isDab ? 'Zoekt op alle DAB-kanalen 5A–13F naar ensembles (duurt ongeveer een minuut). Klik op een regel om te luisteren · TII = welke zendmast (main/sub)'
       : 'Zoekt draaggolven in de huidige band. Klik op een regel om te luisteren · +MEM zet het station in je geheugens · S/N≈ is een schatting voor AM met 6 kHz filter (in WFM: zenders van ~150 kHz breed) · MG: "raster" = afwijking van het 9 kHz-raster (handig bij LPAM)';
@@ -1952,7 +1974,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   $('dSt').onclick = () => { if (st.mode !== 'DAB') stuur('mono'); };
   $('dMode').style.cursor = 'pointer';
   $('dMode').onclick = () => { if (st.mode !== 'DAB') stuur('auto_mode'); };
-  $('dStoring').addEventListener('click', () => { if (st && (st.cw || st.rtty)) stuur('cw_wis'); });
+  $('dStoring').addEventListener('click', () => { if (st && (st.cw || st.rtty || st.atis)) stuur('cw_wis'); });
   // Uitleg onder de muis: niet veranderen zolang de muis erop staat (anders haalt de browser hem
   // steeds weg, bijv. bij CW/RTTY waar elke nieuwe letter de uitleg verandert)
   $('dStoring').addEventListener('mouseenter', () => { storingMuis = true; });
@@ -2620,11 +2642,16 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if ($('freqInvoer')) return;
     const i = document.createElement('input');
     i.id = 'freqInvoer'; i.inputMode = 'decimal'; i.setAttribute('aria-label','Frequentie in kHz of MHz');
-    i.placeholder = 'kHz / MHz'; i.value = start || '';
+    i.placeholder = (st && ['CB', 'MARIFOON', 'PMR446'].includes(st.band)) ? 'kHz / MHz / kanaal' : 'kHz / MHz'; i.value = start || '';
     const vak = $('freqVak'); vak.style.display='none'; vak.parentNode.insertBefore(i, vak);
     i.focus();
     let gedaan = false;
-    const klaar = ok => { if (gedaan) return; gedaan = true; if (ok){ const k = parseFloat(i.value.replace(',','.')); if (k>0) stuur('zet_f', {f: Math.round(isKhz(i.value, k) ? k*1000 : k*1e6)}); }
+    const klaar = ok => { if (gedaan) return; gedaan = true; if (ok){ const k = parseFloat(i.value.replace(',','.'));
+        const kanaalBand = st && ['CB', 'MARIFOON', 'PMR446'].includes(st.band);
+        const fIn = k > 0 ? Math.round(isKhz(i.value, k) ? k*1000 : k*1e6) : 0;
+        // CB / marifoon / PMR446: een kanaalnummer (1 of 2 cijfers, CB ook 19A) mag je ook intypen
+        if (kanaalBand && /^\s*\d{1,2}a?\s*$/i.test(i.value)) stuur('kanaal', {k: i.value.trim(), f: fIn});
+        else if (k>0) stuur('zet_f', {f: fIn}); }
       i.remove(); vak.style.display='flex'; };
     i.addEventListener('keydown', e => { if (e.key==='Enter') klaar(true); if (e.key==='Escape') klaar(false); });
     i.addEventListener('blur', () => klaar(false));

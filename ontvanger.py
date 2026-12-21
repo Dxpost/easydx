@@ -27,6 +27,7 @@ import logboek
 import scan
 import zenderdb
 import stations
+import atis
 import dxlog
 import waterval
 import rotor
@@ -45,7 +46,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.8"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.9"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -132,6 +133,43 @@ def cb_kanaal(f):
     return None
 
 
+def band_naam(f):
+    i = band_index(f)
+    return BANDEN[i][0] if i is not None else ""
+
+
+def kanaal_lijst(f, stap):
+    """STAP KANAAL op de marifoon (stap 25 kHz) en PMR446 (stap 12,5 kHz): lijst [(frequentie, naam)]."""
+    b = band_naam(f)
+    if b == "MARIFOON" and stap == 25000:
+        return atis.MARIFOON
+    if b == "PMR446" and stap == 12500:
+        return atis.PMR446
+    return None
+
+
+def vhf_kanaal(f):
+    """Kanaalnaam op de marifoon of PMR446 (ook zonder STAP KANAAL), anders None."""
+    b = band_naam(f)
+    lijst = atis.MARIFOON if b == "MARIFOON" else atis.PMR446 if b == "PMR446" else None
+    return (atis.kanaal_naam(f, lijst, 1000) or None) if lijst else None
+
+
+def kanaal_f(f, naam):
+    """Ingetypt kanaalnummer -> frequentie in de band waar je nu bent (CB, marifoon, PMR446), anders None."""
+    naam = str(naam).strip().upper()
+    b = band_naam(f)
+    if b == "CB":
+        if naam.isdigit() and int(naam) in CB_KANALEN:
+            return CB_KANALEN[int(naam)]
+        return CB_TUSSEN.get(naam)
+    lijst = atis.MARIFOON if b == "MARIFOON" else atis.PMR446 if b == "PMR446" else []
+    for fk, n in lijst:
+        if n == naam:
+            return fk
+    return None
+
+
 STANDAARD_BW = {"AM": 6000, "SAM": 6000, "SAM-L": 6000, "SAM-U": 6000, "FM": 9000, "WFM": 0,
                 "LSB": 2400, "USB": 2400, "CW": 500, "RTTY": 2400, "DAB": 1536000}
 DAB_IF = 1_700_000                    # IF-filter in de tuner voor DAB
@@ -199,6 +237,13 @@ class Staat:
         with self.lock:
             d = self.d
             cmd = c.get("cmd")
+            if cmd == "kanaal":                    # kanaalnummer ingetypt (CB, marifoon, PMR446)
+                f = kanaal_f(d["f"], c.get("k", ""))
+                if f is None and c.get("f"):
+                    f = int(c["f"])                # geen kanaal in deze band: gewoon als frequentie
+                if f is None:
+                    return
+                cmd, c = "zet_f", {"cmd": "zet_f", "f": f}
             if cmd == "cw_wis":
                 self.cw_wis = True
                 return
@@ -274,6 +319,15 @@ class Staat:
                     else:
                         nk = next((n for n, fk in reversed(lijst) if fk < d["f"]), 40)
                 d["f"] = CB_KANALEN[nk]
+            elif cmd == "tune" and kanaal_lijst(d["f"], d["stap"]):
+                # marifoon / PMR446: per kanaal verspringen (op frequentie; de marifoonnummers zitten om en om)
+                lijst = kanaal_lijst(d["f"], d["stap"])
+                r = int(c.get("dir", 1))
+                for _ in range(max(1, abs(r))):
+                    if r > 0:
+                        d["f"] = next((fk for fk, _n in lijst if fk > d["f"] + 1000), lijst[0][0])
+                    else:
+                        d["f"] = next((fk for fk, _n in reversed(lijst) if fk < d["f"] - 1000), lijst[-1][0])
             elif cmd == "tune":
                 stap = d["stap"]
                 if c.get("_scanner"):         # scanner: niet kruipen met een fijne STAP (die blijft voor bijstemmen)
@@ -575,6 +629,11 @@ class Naar48k:
         uit = y[self.fase::self.down]
         self.fase = (self.fase - len(y)) % self.down
         return uit.astype(np.float32)
+
+
+def is_marifoon(s):
+    """ATIS/DSC-decoder aan: smalle FM op de marifoonband."""
+    return s["mode"] == "FM" and 155_500_000 <= s["f"] <= 163_000_000
 
 
 class DabLog:
@@ -1045,7 +1104,7 @@ class Motor(threading.Thread):
             r = {"f": int(round(fq / 10) * 10), "db": round(db, 1), "sn": round(float(sn), 1)}
             if fq < 1_800_000:                # MG: afwijking van het 9 kHz-raster
                 r["raster"] = int(round(fq - round(fq / 9000) * 9000))
-            k = cb_kanaal(fq)
+            k = cb_kanaal(fq) or vhf_kanaal(fq)
             if k:
                 r["cb"] = k
             lijst.append(r)
@@ -1356,10 +1415,13 @@ class Motor(threading.Thread):
             self.rx.mono = s["mono"]
             self.rx.wfm_sql = s["wfm_sql"]
             self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW", "RTTY")
+            self.rx.atis_aan = is_marifoon(s)
+            self.rx.atis.freq = s["f"]
             if self.staat.cw_wis:
                 self.staat.cw_wis = False
                 self.rx.cw.wis()
                 self.rx.rtty.wis()
+                self.rx.atis.wis()
             if (s["f"], s["mode"]) != self.vorig_station:
                 self.vorig_station = (s["f"], s["mode"])
                 self.rx.nieuw_station()
@@ -1608,6 +1670,7 @@ class Motor(threading.Thread):
         return {
             "aan": s["aan"] and not uit, "f": s["f"], "band": band_naam(s["f"]),
             "band_i": band_index(s["f"]), "band_n": len(BANDEN), "cb": cb_kanaal(s["f"]),
+            "vhf_kanaal": vhf_kanaal(s["f"]), "stap_kanaal": bool(kanaal_lijst(s["f"], s["stap"])),
             "squelch": bool(self.rx.squelch) if s["mode"] == "FM" or (s["mode"] == "WFM" and s["wfm_sql"]) else None,
             "sql_uit": s["mode"] == "WFM" and not s["wfm_sql"],
             "stereo": (None if s["mode"] != "WFM" or uit else ("MONO" if s["mono"] else
@@ -1630,6 +1693,7 @@ class Motor(threading.Thread):
                            "re": [round(float(v), 3) for v in self.rx.scoop_re]})}),
             "cw": self.rx.cw.info() if s["mode"] == "CW" and not uit else None,
             "rtty": self.rx.rtty.info() if s["mode"] == "RTTY" and not uit else None,
+            "atis": self.rx.atis.info() if is_marifoon(s) and not uit else None,   # ATIS/DSC van schepen
             "auto_mode": s["auto_mode"], "mode_herk": self.rx.mh.laatste if self.rx.auto_mode else None,
             "tx": ((self.zdb.zoek(s["f"], rds_info["pi"], rds_info["ps"]) or STATIONS.fm_zoek(s["f"], rds_info["pi"], self.zdb.qth))
                    if rds_info and rds_info["pi"] else None),   # zendmastlijst; anders Engelse zender uit Ofcom

@@ -104,6 +104,11 @@ OPERATION IN SHORT
 - Type a frequency: type digits and Enter. Below 500 = MHz (100.7 = 100.7 MHz),
   above that kHz (1008 = 1008 kHz). Long wave: a whole number from 148 to
   284 without a decimal point is kHz (225 = 225 kHz); MHz there always has one.
+- Channels (CB, MARINE, PMR446): STEP CHANNEL jumps from channel to channel
+  and the display shows the number (e.g. MARINE CHANNEL 16, PMR CHANNEL 3).
+  In those bands you can also type the channel number (16 and Enter). On
+  marine VHF the numbers alternate in frequency order (60, 1, 61, 2 ...).
+  SHORE is, on duplex channels, the frequency the shore station talks on.
 - BAND, MODE, FILTER and STEP: click the knob for a list of all choices,
   or turn it with the mouse wheel.
 - VOL: volume (the up and down arrow keys also work).
@@ -233,6 +238,29 @@ that line with the mouse for more details; click it to clear the text.
   telex (for example encrypted or a different kind of signal).
   A wrong letter or a bit of garbage with weak reception is normal.
 
+
+RECOGNISING SHIPS ON MARINE VHF (ATIS AND DSC)
+
+Inland waterway vessels send a short digital "brrt" after every transmission
+(when the transmit button is released): the ATIS code of the ship. EasyDX
+reads that code by itself. Choose BAND MARINE (narrow FM) and tune to a
+channel where ships talk, for example 10 (156.500 MHz), the channels of
+bridges and locks near you, or channel 16 (156.800 MHz).
+The line below the frequency is then called "ATIS:" and shows the last ship:
+the 10-digit code and the country, e.g. "9244012345 · NL · 14:32:07".
+The code always starts with 9; the next three digits are the country code
+(244, 245 and 246 = Netherlands, 211 and 218 = Germany, 205 = Belgium).
+The name of the ship is not included.
+On channel 70 (156.525 MHz) EasyDX also reads DSC calls (sea shipping): the
+MMSI number of the caller and the kind of call. A distress call is shown in
+red.
+Point at the line with the mouse for the last received codes; click it to
+clear the list. Everything is also saved in the folder atislog (one file per
+day, opens in Excel).
+A code is only shown when all checks are correct; with weak reception you
+may miss one, but you will not see a wrong code.
+You need an antenna for the marine band (around 156 MHz); a loop for medium
+wave does not work here.
 
 AUDIO TO A DECODING PROGRAM (FT8, RTTY, WEATHER FAX, NAVTEX, SSTV, DRM)
 

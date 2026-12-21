@@ -18,6 +18,7 @@ import nr as nr_mod
 import rds as rds_mod
 import cw as cw_mod
 import rtty as rtty_mod
+import atis as atis_mod
 import modeherkenning
 from scipy.signal import firwin, upfirdn, lfilter, butter, lfilter_zi, oaconvolve
 
@@ -251,6 +252,8 @@ class Ontvanger:
         self.iq_buf = []
         self.cw = cw_mod.CwDecoder(CW_TOON)        # morse -> tekst (alleen in CW-stand)
         self.rtty = rtty_mod.RttyDecoder()         # telex -> tekst (alleen in RTTY-stand)
+        self.atis = atis_mod.AtisDecoder()         # ATIS/DSC van schepen (alleen FM op de marifoonband)
+        self.atis_aan = False
         self.nco_fase = 0.0
         self.mode = None
         self.bw = None
@@ -471,6 +474,8 @@ class Ontvanger:
         self.fm_vorige = y[-1]
         d = np.angle(z[1:] * np.conj(z[:-1])).astype(np.float64)   # rad per sample
         hz = d * FA / (2 * np.pi)
+        if self.atis_aan:
+            self.atis.voed(hz)                     # vóór de de-emfase: ATIS/DSC-tonen 1300/2100 Hz
         # automatische squelch op S/N, met hysterese
         if self.fm_open and self.sn < 4.0:
             self.fm_open = False
@@ -504,6 +509,7 @@ class Ontvanger:
         self.mh.reset()
         self.sam.reset()
         self.rtty.reset()
+        self.atis.reset()
         self.stereo = False
         self.stereo_b = 0.0
         self.pilot_db = 0.0
@@ -877,6 +883,33 @@ class DemoBron:
         self.rtty_fase0 = float(fase[-1] % (2 * np.pi))
         return fase
 
+    def _atis_fase(self, t):
+        """Demo-schip op de marifoon: 1,5 s 'spraak', dan het ATIS-stootje (zoals een echte marifoon na
+        het loslaten van de zendknop), dan 3,5 s stil. Twee schepen om de beurt (verzonnen codes)."""
+        if not hasattr(self, "atis_audio"):
+            A = 48_000
+            delen, aan = [], []
+            for code in ("9244999901", "9211999902"):
+                n = int(1.5 * A)
+                k = np.arange(n) / A
+                stem = 0.5 * np.sin(2 * np.pi * np.cumsum(500 + 150 * np.sin(2 * np.pi * 4 * k)) / A)
+                bits = np.array(atis_mod.maak_bits(atis_mod.atis_bericht(code)))
+                m = int(len(bits) * A / 1200)
+                f = np.where(bits[(np.arange(m) * 1200 // A)] == 1, 1300.0, 2100.0)
+                toon = np.sin(2 * np.pi * np.cumsum(f) / A)
+                stil = np.zeros(int(0.15 * A))
+                uit = np.zeros(int(3.5 * A))
+                delen += [stem, toon, stil, uit]
+                aan += [np.ones(n + m + len(stil)), np.zeros(len(uit))]
+            a = np.concatenate(delen)
+            a = np.gradient(a) * A / (2 * np.pi * 1700)        # voorkant van de zender: 6 dB/octaaf
+            self.atis_audio, self.atis_aan_pat = a, np.concatenate(aan)
+            self.atis_fase0 = 0.0
+        i = (t * 48_000).astype(np.int64) % len(self.atis_audio)
+        fase = self.atis_fase0 + np.cumsum(2 * np.pi * 3000 * self.atis_audio[i] / FS)
+        self.atis_fase0 = float(fase[-1] % (2 * np.pi))
+        return self.atis_aan_pat[i], fase
+
     def _cw_sleutel(self, t):
         if not hasattr(self, "cw_patroon"):
             inv = {v: k for k, v in cw_mod.MORSE.items()}
@@ -915,6 +948,10 @@ class DemoBron:
         off = 100_700_000 - self.mid                 # stereo + RDS
         if abs(off) < FS / 2 - 120_000:
             x += 0.08 * np.exp(1j * (2 * np.pi * off * t + self._stereo_fase(t)))
+        off = 156_500_000 - self.mid                 # marifoon kanaal 10: schip met ATIS na elke uitzending
+        if abs(off) < FS / 2 - 20_000:
+            aan, fase = self._atis_fase(t)
+            x += 0.02 * aan * np.exp(1j * (2 * np.pi * off * t + fase))
         off = 144_430_000 - self.mid                 # morsebaken (CW): lange draaggolf + roepnaam
         if abs(off) < FS / 2 - 20_000:
             x += 0.004 * self._cw_sleutel(t) * np.exp(2j * np.pi * off * t)
