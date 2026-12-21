@@ -104,6 +104,15 @@ BEDIENING IN HET KORT
 - Frequentie intypen: typ cijfers en Enter. Onder 500 = MHz (100.7 = 100,7 MHz),
   daarboven kHz (1008 = 1008 kHz). Langegolf: een heel getal van 148 tot 284
   zonder komma is kHz (225 = 225 kHz); MHz in dat gebied altijd met komma.
+- Kanalen (CB, MARIFOON, PMR446): STAP KANAAL springt van kanaal naar kanaal
+  en het display toont het nummer (bijv. MARIFOON KANAAL 16, PMR KANAAL 3).
+  In die banden mag je ook het kanaalnummer intypen (16 en Enter). Op de
+  marifoon lopen de nummers op frequentie om en om (60, 1, 61, 2 ...). WAL is
+  bij duplexkanalen de frequentie waarop de walpost terugpraat.
+- Luchtvaart (118-137 MHz, AM): STAP 8,33 kHz volgt het Europese 8,33 kHz-
+  raster. Het display toont de kanaalnaam (LUCHTVAART 118.010); dat is niet de
+  echte frequentie (118,008333 MHz). Je mag de kanaalnaam intypen (118.010 en
+  Enter); EasyDX stemt dan af op de echte frequentie.
 - BAND, MODE, FILTER en STAP: klik op de knop voor een lijst met alle keuzes,
   of draai met het muiswiel.
 - VOL: volume (pijltjestoets omhoog en omlaag kan ook).
@@ -229,6 +238,56 @@ wissen.
   Blijft de regel leeg of staat er "geen leesbare telex", dan is het geen
   gewone telex (bijvoorbeeld versleuteld of een ander soort signaal).
   Een lettertje fout of een stukje rommel bij zwakke ontvangst is normaal.
+
+
+SCHEPEN HERKENNEN OP DE MARIFOON (ATIS EN DSC)
+
+Binnenvaartschepen sturen na elke uitzending (bij het loslaten van de
+zendknop) een kort digitaal "brrt": de ATIS-code van het schip. EasyDX leest
+die code zelf. Kies BAND MARIFOON (smalle FM) en stem af op een kanaal waar
+schepen praten, bijvoorbeeld 10 (156,500 MHz), de marifoonkanalen van bruggen
+en sluizen in je buurt, of kanaal 16 (156,800 MHz).
+De regel onder de frequentie heet dan "ATIS:" en toont het laatste schip:
+de code van 10 cijfers en het land, bijv. "9244012345 · NL · 14:32:07".
+De code begint altijd met 9; de drie cijfers daarna zijn de landcode
+(244, 245 en 246 = Nederland, 211 en 218 = Duitsland, 205 = België).
+De naam van het schip zit er niet in.
+Op kanaal 70 (156,525 MHz) leest EasyDX ook DSC-oproepen (zeevaart): het
+MMSI-nummer van de beller en wat voor oproep het is. Een noodoproep staat in
+het rood.
+Wijs met de muis naar de regel voor de laatste ontvangen codes; klik erop om
+de lijst te wissen. Alles wordt ook bewaard in de map atislog (één bestand
+per dag, te openen in Excel).
+Een code wordt alleen getoond als alle controles kloppen; bij zwakke
+ontvangst mis je er dus soms een, maar een verkeerde code zie je niet.
+Je hebt een antenne voor de marifoonband (rond 156 MHz) nodig; een loop voor
+de middengolf werkt hier niet.
+
+LUCHTVAART: KANALEN VERZAMELEN VOOR JE SCANNER
+
+In Europa liggen de luchtvaartkanalen 8,33 kHz uit elkaar. De kanaalnaam in de
+frequentielijsten ("118.010") is niet de echte frequentie (118,008333 MHz):
+  echte frequentie    kanaalnaam
+  118,000000 MHz      118.005   (oud 25 kHz-kanaal: 118.000)
+  118,008333 MHz      118.010
+  118,016667 MHz      118.015
+  118,025000 MHz      118.030   (oud 25 kHz-kanaal: 118.025)
+Een scannerprogramma zoals ARC260 wil de echte frequentie (6 decimalen).
+- Kies BAND LUCHTVAART (mode AM) en STAP 8,33 kHz. Wijs met de muis naar de
+  bandnaam op het display voor de kanaalnaam en de echte frequentie.
+- SCAN zet bij elke gevonden zender de kanaalnaam in de kolom Kanaal.
+- VERZAMELEN (knop in het SCAN-venster, alleen in de luchtvaartband): EasyDX
+  zoekt steeds opnieuw de hele band af (ongeveer 10 s per ronde) en houdt per
+  kanaal bij hoe vaak er iets te horen was. Vliegtuigen praten kort, dus laat
+  het gerust een avond lopen. Tijdens het verzamelen hoor je niets; afstemmen
+  stopt het. De lijst blijft bewaard, ook na het afsluiten van EasyDX.
+- "altijd aan" = in bijna elke ronde te horen: ATIS/VOLMET, of een stoorpiekje
+  van de dongle (even luisteren). "offset" = oud 25 kHz-kanaal met een
+  verschoven draaggolf.
+- OPSLAAN CSV zet de lijst in de map luchtvaart (te openen in Excel).
+  KOPIEER VOOR ARC260 zet frequentie, kanaalnaam en AM op het klembord,
+  gescheiden door tabs.
+Je hebt een antenne voor VHF nodig; een loop voor de middengolf werkt hier niet.
 
 
 GELUID NAAR EEN DECODEERPROGRAMMA (FT8, RTTY, WEERFAX, NAVTEX, SSTV, DRM)
