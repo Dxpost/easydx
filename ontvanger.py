@@ -47,7 +47,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.11"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.12"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -1129,7 +1129,7 @@ class Motor(threading.Thread):
 
     # -- luchtvaart: VERZAMELEN (steeds de hele band afzoeken en bijhouden wat er gebruikt wordt)
     def verzamel_info(self):
-        return {"aan": self.lv.aan, "rondes": self.lv.rondes, "n": len(self.lv.kanalen),
+        return {"aan": self.lv.aan, "rondes": self.lv.rondes, "n": len(self.lv.lijst()),
                 "voortgang": self.lv_voortgang}
 
     def verzamel_ronde(self):

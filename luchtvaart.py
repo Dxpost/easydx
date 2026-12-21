@@ -28,6 +28,10 @@ BLOK = 25_000
 STAP = 8333                    # stapwaarde in STAPPEN (de echte stap is 25 000 / 3 Hz)
 TOL_RASTER = 1_200             # draaggolf tot zoveel Hz naast een rasterpunt = dat kanaal
 TOL_OFFSET = 5_500             # 25 kHz-kanaal met 'offset carrier' (climax): tot zoveel Hz ernaast
+MIN_SN = 3.0                   # VERZAMELEN: pas vanaf zoveel dB (geschatte S/N in 6 kHz AM) telt een kanaal.
+# 1.16.10 telde elk ruispiekje van 10 dB per FFT-bin (23 Hz): op een echte V4 gaf dat 224 'kanalen' in
+# 5 rondes, bijna allemaal met S/N < 0 (21 dec, Jan). Een echt vliegtuig met S/N 0 dB in 6 kHz staat al
+# ± 24 dB per bin boven de ruis; ruispieken halen dat (vrijwel) nooit.
 
 
 def in_band(f):
@@ -166,6 +170,8 @@ class Verzamel:
         self.rondes += 1
         deze = {}
         for fq, sn in gevonden:
+            if sn < MIN_SN:
+                continue
             kf, nm, soort = indelen(fq)
             if soort is None:
                 continue
@@ -187,6 +193,8 @@ class Verzamel:
     def lijst(self):
         uit = []
         for k in sorted(self.kanalen.values(), key=lambda k: k["f"]):
+            if k.get("sn", 0) < MIN_SN:
+                continue                       # ruispiekjes uit een lijst van 1.16.10/1.16.11: niet tonen
             r = dict(k)
             if r.get("soort") == "offset":     # (lijsten van 1.16.10 hadden hier de 8,33-naam)
                 r["naam"] = naam_25(k["f"], BLOK)
