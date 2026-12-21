@@ -293,12 +293,32 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       <button class="lknop" id="scanScanner" title="Loopt kanaal voor kanaal door de band (met de ingestelde STAP), stopt bij een signaal en zoekt verder als het signaal wegvalt">SCANNER</button>
       <button class="lknop" id="scanGevoelig" title="GEVOELIG AAN: SCAN en SCANNER vinden ook zwakke zenders (scan duurt wat langer, af en toe een stoorpiekje in de lijst)">GEVOELIG: UIT</button>
       <button class="lknop" id="scanSorteer">SORTEER: FREQUENTIE</button>
+      <button class="lknop" id="scanLv" style="display:none" title="Luchtvaart: de hele band steeds opnieuw afzoeken en bijhouden welke kanalen er gebruikt worden – lijst voor je scanner">VERZAMELEN…</button>
       <button class="lknop" id="scanSluit">SLUITEN</button>
     </div>
     <div id="scanUitleg" style="font-size:14px;color:#9a9a9a;margin:6px 0 8px">Zoekt draaggolven in de huidige band. Klik op een regel om te luisteren · <b>+MEM</b> zet het station in je geheugens · S/N≈ is een schatting voor AM met 6 kHz filter (in WFM: zenders van ~150 kHz breed) · MG: "raster" = afwijking van het 9 kHz-raster (handig bij LPAM)</div>
     <div id="scanVoortgang" style="height:6px;background:#1d1e1f;border-radius:3px;margin-bottom:8px"><div id="scanBalk" style="height:6px;width:0;background:#4fb3ff;border-radius:3px"></div></div>
     <div id="scanTekst" style="font-size:16px;margin-bottom:6px">Nog geen scan gedaan.</div>
     <div style="max-height:56vh;overflow:auto"><table class="tabel"><thead><tr><th>Frequentie</th><th>Sterkte</th><th>S/N≈</th><th id="scanRasterKop">Raster</th><th></th></tr></thead><tbody id="scanLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div class="scherm2" id="lvScherm" role="dialog" aria-modal="true" aria-labelledby="lvTitel">
+  <div class="venster2">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="lvTitel">LUCHTVAART VERZAMELEN</h2><span id="lvStand" style="font-size:18px;color:#c58cff"></span>
+      <span style="flex:1"></span>
+      <button class="lknop" id="lvStart">START</button>
+      <button class="lknop" id="lvCsv" title="Slaat de lijst op als CSV-bestand (Excel) in de map luchtvaart">OPSLAAN CSV</button>
+      <button class="lknop" id="lvArc" title="Zet de lijst op het klembord: frequentie (6 decimalen), kanaalnaam en AM, gescheiden door tabs – om in ARC260 of Excel te plakken">KOPIEER VOOR ARC260</button>
+      <button class="lknop" id="lvWis" title="Begint een nieuwe lijst (de oude is weg)">LIJST WISSEN</button>
+      <button class="lknop" id="lvSorteer">SORTEER: FREQUENTIE</button>
+      <button class="lknop" id="lvSluit">SLUITEN</button>
+    </div>
+    <div style="font-size:14px;color:#9a9a9a;margin:6px 0 8px">Zoekt steeds opnieuw de hele luchtvaartband af (118–137 MHz, ± 10 s per ronde) en houdt per kanaal bij hoe vaak er iets te horen was. Laat het een avond lopen: ook kanalen die maar af en toe praten komen erin. Tijdens het verzamelen hoor je niets. De lijst blijft bewaard, ook na afsluiten. · <b>Scanner-frequentie</b> = de echte frequentie, zo in de scanner (ARC260) zetten · <b>Kanaalnaam</b> = wat in de frequentielijsten staat · <b>offset</b> = oud 25 kHz-kanaal met verschoven draaggolf · <b>altijd aan</b> = in bijna elke ronde: ATIS/VOLMET, of een stoorpiekje van de dongle (even luisteren) · Klik op een regel om te luisteren (verzamelen stopt dan).</div>
+    <div id="lvVoortgang" style="height:6px;background:#1d1e1f;border-radius:3px;margin-bottom:8px"><div id="lvBalk" style="height:6px;width:0;background:#c58cff;border-radius:3px"></div></div>
+    <div id="lvTekst" style="font-size:16px;margin-bottom:6px">–</div>
+    <div style="max-height:52vh;overflow:auto"><table class="tabel"><thead><tr><th>Scanner-frequentie</th><th>Kanaalnaam</th><th>Gezien</th><th>Max S/N≈</th><th>Laatst</th><th></th></tr></thead><tbody id="lvLijst"></tbody></table></div>
   </div>
 </div>
 
@@ -704,8 +724,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   let storingMuis = false, _storingTitel = '';
   function zetStoringTitel(){ if (!storingMuis && $('dStoring').title !== _storingTitel) $('dStoring').title = _storingTitel; }
   const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW','RTTY'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
-        BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,9000,10000,12500,25000,50000,100000];
-  const stapTxt = s => s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
+        BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,8333,9000,10000,12500,25000,50000,100000];
+  const stapTxt = s => s === 8333 ? '8,33 kHz' : s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
   const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MARIFOON','PMR446'];
   const rot = (id, deg) => $(id).style.transform = `rotate(${deg}deg)`;
   // signaalsterkte in dBm, dBµV of S-punten; keuze bewaard in de browser
@@ -1131,6 +1151,11 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (st.band === 'CB') $('dBand').textContent = st.cb ? 'CB KANAAL ' + st.cb : 'CB';
     if (st.band === 'MARIFOON' && st.vhf_kanaal) $('dBand').textContent = 'MARIFOON KANAAL ' + st.vhf_kanaal;
     if (st.band === 'PMR446' && st.vhf_kanaal) $('dBand').textContent = 'PMR KANAAL ' + st.vhf_kanaal;
+    if (st.band === 'LUCHTVAART'){        // 8,33 kHz-kanaalnaam (niet de echte frequentie)
+      $('dBand').textContent = st.lv ? 'LUCHTVAART ' + st.lv : 'LUCHTVAART';
+      $('dBand').title = st.lv ? 'Kanaalnaam ' + st.lv + (st.lv25 ? ' · oud 25 kHz-kanaal ' + st.lv25 : '') + ' · echte frequentie ' + (st.f/1e6).toFixed(6) + ' MHz (zo in de scanner zetten)' : '';
+    } else if ($('dBand').title) $('dBand').title = '';
+    if ($('lvScherm').style.display === 'flex') lvToonStatus();
     if (D) $('dBand').textContent = 'DAB ' + (st.kanaal || '');
     // squelch (alleen FM)
     if (st.sql_uit){ $('dSql').style.display = ''; $('dSql').textContent = 'SQL UIT';
@@ -1865,12 +1890,13 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     $('scanBand').textContent = d.band ? d.band + (d.lo ? ` · ${fTxt(d.lo)} – ${fTxt(d.hi)}` : '') : '';
     $('scanBalk').style.width = (d.voortgang || 0) + '%';
     $('scanStart').disabled = d.bezig;
+    $('scanLv').style.display = (st && st.band === 'LUCHTVAART') ? '' : 'none';
     $('scanTekst').textContent = d.bezig ? `Bezig met scannen… ${d.voortgang}%` : (d.fout ? 'Fout: ' + d.fout : (d.tijd ? `${d.lijst.length} stations gevonden (scan van ${d.tijd})` : 'Nog geen scan gedaan.'));
     const lijst = [...(d.lijst || [])];
     if (scanSort === 'db') lijst.sort((a,b) => b.db - a.db);
     const mx = Math.max(10, ...lijst.map(r => r.db));
     const metRaster = lijst.some(r => r.raster !== undefined);
-    $('scanRasterKop').textContent = metRaster ? 'Raster' : (lijst.some(r => r.cb) ? (st.band === 'CB' ? 'CB' : 'Kanaal') : (lijst.some(r => r.dab) ? 'EId · TII' : ''));
+    $('scanRasterKop').textContent = metRaster ? 'Raster' : (lijst.some(r => r.cb) ? (st.band === 'CB' ? 'CB' : 'Kanaal') : lijst.some(r => r.lv) ? 'Kanaal' : (lijst.some(r => r.dab) ? 'EId · TII' : ''));
     const isDab = (d.band || '').startsWith('DAB');
     $('scanUitleg').textContent = isDab ? 'Zoekt op alle DAB-kanalen 5A–13F naar ensembles (duurt ongeveer een minuut). Klik op een regel om te luisteren · TII = welke zendmast (main/sub)'
       : 'Zoekt draaggolven in de huidige band. Klik op een regel om te luisteren · +MEM zet het station in je geheugens · S/N≈ is een schatting voor AM met 6 kHz filter (in WFM: zenders van ~150 kHz breed) · MG: "raster" = afwijking van het 9 kHz-raster (handig bij LPAM)';
@@ -1881,7 +1907,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       return;
     }
     $('scanLijst').innerHTML = lijst.map((r,i) => {
-      const extra = r.raster !== undefined ? (r.raster === 0 ? '<span style="color:#7a7a7a">op raster</span>' : `<b style="color:#ffb347">${r.raster > 0 ? '+' : ''}${r.raster} Hz</b>`) : (r.cb ? 'kanaal ' + r.cb : '');
+      const extra = r.raster !== undefined ? (r.raster === 0 ? '<span style="color:#7a7a7a">op raster</span>' : `<b style="color:#ffb347">${r.raster > 0 ? '+' : ''}${r.raster} Hz</b>`) : (r.cb ? 'kanaal ' + r.cb : (r.lv ? 'kanaal ' + r.lv : ''));
       const sn = r.sn > 0 ? r.sn.toFixed(0) + ' dB' : '<span style="color:#7a7a7a">&lt;0</span>';
       return `<tr class="rij" data-f="${r.f}"><td><b>${fTxt(r.f)}</b></td><td><span class="balk" style="width:${Math.round(r.db/mx*160)}px"></span> ${r.db.toFixed(0)} dB</td><td>${sn}</td><td>${extra}</td><td><button class="minik" data-mem="${r.f}">+MEM</button></td></tr>`;
     }).join('');
@@ -1935,6 +1961,65 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   $('scanStart').onclick = async () => { await fetch('/scan/start', {method:'POST'}); setTimeout(scanStatus, 200); };
   $('scanSorteer').onclick = () => { scanSort = scanSort === 'f' ? 'db' : 'f'; $('scanSorteer').textContent = 'SORTEER: ' + (scanSort === 'f' ? 'FREQUENTIE' : 'STERKTE'); toonScan(); };
   $('scanSluit').onclick = () => dicht('scanScherm');
+
+  // ---------- LUCHTVAART VERZAMELEN (lijst gebruikte kanalen voor de scanner)
+  let lvData = null, lvSort = 'f', lvTimer = null;
+  const lvPost = async body => (await fetch('/luchtvaart', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})).json();
+  async function lvLaad(){
+    try { lvData = await (await fetch('/luchtvaart')).json(); } catch (e) { return; }
+    lvToon();
+    clearTimeout(lvTimer);
+    if ($('lvScherm').style.display === 'flex') lvTimer = setTimeout(lvLaad, lvData.aan ? 1000 : 3000);
+  }
+  function lvToonStatus(){
+    const v = lvData || (st && st.verzamel); if (!v) return;   // lvData: elke seconde vers (de paneelstatus staat tijdens een ronde stil)
+    $('lvStart').textContent = v.aan ? 'STOP' : 'START';
+    $('lvBalk').style.width = (v.aan ? v.voortgang : 0) + '%';
+    $('lvStand').textContent = v.aan ? '● verzamelt' : '';
+  }
+  function lvToon(){
+    const d = lvData; if (!d) return;
+    lvToonStatus();
+    $('lvTekst').textContent = d.rondes ? `${d.lijst.length} kanalen gevonden in ${d.rondes} rondes` + (d.start ? ` (sinds ${d.start})` : '') + (d.aan ? '' : ' · gestopt')
+      : (d.aan ? 'Eerste ronde bezig…' : 'Nog niets verzameld. Kies BAND LUCHTVAART (AM), sluit de antenne voor VHF aan en klik op START.');
+    const lijst = [...d.lijst];
+    if (lvSort === 'n') lijst.sort((a, b) => b.gezien - a.gezien);
+    const mx = Math.max(1, d.rondes);
+    $('lvLijst').innerHTML = lijst.map(r => `<tr class="rij" data-f="${r.f}"><td><b>${r.arc}</b></td>
+      <td>${esc(r.naam || '?')}${r.soort === 'offset' ? ' <span style="color:#ffb347" title="Draaggolf ' + (r.afw > 0 ? '+' : '') + r.afw + ' Hz naast het 25 kHz-kanaal">offset</span>' : ''}${r.vast ? ' <span style="color:#7a7a7a">altijd aan</span>' : ''}</td>
+      <td><span class="balk" style="width:${Math.round(r.gezien / mx * 120)}px"></span> ${r.gezien}×</td>
+      <td>${r.sn > 0 ? r.sn.toFixed(0) + ' dB' : '<span style="color:#7a7a7a">&lt;0</span>'}</td>
+      <td style="color:#9a9a9a">${esc((r.laatst || '').slice(11))}</td>
+      <td><button class="minik" data-mem="${r.f}" data-naam="${esc(r.naam || '')}">+MEM</button></td></tr>`).join('');
+  }
+  $('scanLv').onclick = () => { open('lvScherm'); lvLaad(); };
+  $('lvSluit').onclick = () => { dicht('lvScherm'); clearTimeout(lvTimer); };
+  $('lvScherm').addEventListener('click', e => { if (e.target === $('lvScherm')){ dicht('lvScherm'); clearTimeout(lvTimer); } });
+  $('lvStart').onclick = async () => {
+    const r = await lvPost({actie: lvData && lvData.aan ? 'stop' : 'start'});
+    if (r.fout) $('lvTekst').textContent = r.fout;
+    setTimeout(lvLaad, 300);
+  };
+  $('lvWis').onclick = async () => { if (!confirm('Verzamellijst wissen en opnieuw beginnen?')) return; await lvPost({actie: 'wis'}); lvLaad(); };
+  $('lvCsv').onclick = async () => { const r = await lvPost({actie: 'csv'}); $('lvTekst').textContent = r.ok ? 'Opgeslagen: ' + r.pad : 'Opslaan lukte niet'; };
+  $('lvArc').onclick = async () => {
+    const r = await lvPost({actie: 'arc'});
+    try { await navigator.clipboard.writeText(r.tekst); $('lvTekst').textContent = 'Gekopieerd: ' + (r.tekst ? r.tekst.split('\n').length : 0) + ' regels (frequentie · kanaalnaam · AM) – plak ze in ARC260 of Excel met Ctrl+V'; }
+    catch (e) { $('lvTekst').textContent = 'Kopiëren naar het klembord lukte niet'; }
+  };
+  $('lvSorteer').onclick = () => { lvSort = lvSort === 'f' ? 'n' : 'f'; $('lvSorteer').textContent = 'SORTEER: ' + (lvSort === 'f' ? 'FREQUENTIE' : 'VAAKST'); lvToon(); };
+  $('lvLijst').addEventListener('click', async e => {
+    const m = e.target.closest('[data-mem]');
+    if (m){ e.stopPropagation();
+      await fetch('/mem', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({actie: 'toevoegen', f: +m.dataset.mem, mode: 'AM', bw: 6000, naam: m.dataset.naam ? 'Luchtvaart ' + m.dataset.naam : ''})}).catch(() => {});
+      m.textContent = '✓'; m.disabled = true; return; }
+    const rij = e.target.closest('tr[data-f]');
+    if (!rij) return;
+    if (lvData && lvData.aan) await lvPost({actie: 'stop'});
+    stuur('recall', {f: +rij.dataset.f, mode: 'AM'});
+    setTimeout(lvLaad, 300);
+  });
 
   // ---------- MEM
   let memData = [];
@@ -2609,6 +2694,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     const r = e.currentTarget.getBoundingClientRect();
     let f = wv.f - wv.span/2 + (e.clientX - r.left) / r.width * wv.span;
     if (f < 30e6) f = Math.round(f / 100) * 100;                 // KG/MG: op 100 Hz (daarna eventueel de afstemindicator)
+    else if (st.stap === 8333) f = 118e6 + Math.round((f - 118e6) * 3 / 25000) * 25000 / 3;   // luchtvaartraster
     else f = Math.round(f / Math.max(st.stap, 1000)) * Math.max(st.stap, 1000);
     stuur('zet_f', {f: Math.round(f)});
   });
@@ -2617,7 +2703,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     if (kies.style.display !== 'none' && kies.contains(e.target)) return;   // kiesvenster heeft eigen pijltjes
-    const openOverlay = ['logScherm','scanScherm','memScherm','dabScherm','dabLogScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm','wieScherm'].find(id => $(id).style.display === 'flex');
+    const openOverlay = ['logScherm','scanScherm','memScherm','dabScherm','dabLogScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm','wieScherm','lvScherm'].find(id => $(id).style.display === 'flex');
     if (openOverlay){ if (e.key === 'Escape') $(openOverlay).style.display = 'none'; return; }
     if (e.key === 'Escape' && wv.open){ wvOpen(false); return; }
     if (e.key === 'ArrowRight'){ tune(1); e.preventDefault(); }

@@ -33,6 +33,7 @@ import waterval
 import rotor
 import tropo
 import geluid2
+import luchtvaart
 from rtlsdr_dll import RtlSdr, SdrFout, TUNERS, lijst_dongles
 
 from paden import BASIS as HIER, BRON
@@ -46,7 +47,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.9"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.10"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -59,6 +60,7 @@ OPNAMES = os.path.join(HIER, "opnames")
 VIDEOS = os.path.join(HIER, "video")
 GEHEUGENS = os.path.join(HIER, "geheugens.json")
 DABLOG = os.path.join(HIER, "dablog")
+LUCHTVAART_MAP = os.path.join(HIER, "luchtvaart")   # verzamellijst luchtvaart + CSV
 POORT = 8073
 
 # naam, laag, hoog, startfrequentie, stap, standaardmode (None = AM/SAM houden)
@@ -94,14 +96,14 @@ BANDEN = [
     ("4m HAM", 70_000_000, 70_500_000, 70_200_000, 100, "USB"),
     ("3,5m", 84_000_000, 87_500_000, 86_000_000, 100000, "WFM"),   # t/m 87,5 (piraten), overlapt 1 kanaal met FM
     ("FM", 87_500_000, 108_000_000, 88_000_000, 100000, "WFM"),
-    ("LUCHTVAART", 118_000_000, 137_000_000, 118_100_000, 25000, "AM"),
+    ("LUCHTVAART", 118_000_000, 137_000_000, 118_100_000, luchtvaart.STAP, "AM"),   # 8,33 kHz-raster
     ("2m HAM", 144_000_000, 146_000_000, 145_500_000, 12500, "FM"),
     ("MARIFOON", 156_000_000, 162_025_000, 156_800_000, 25000, "FM"),
     ("DAB", 174_000_000, 240_000_000, 174_928_000, 10000, "DAB"),
     ("70cm HAM", 430_000_000, 440_000_000, 433_500_000, 12500, "FM"),
     ("PMR446", 446_000_000, 446_200_000, 446_006_250, 12500, "FM"),
 ]
-STAPPEN = [10, 100, 1000, 5000, 9000, 10000, 12500, 25000, 50000, 100000]
+STAPPEN = [10, 100, 1000, 5000, 8333, 9000, 10000, 12500, 25000, 50000, 100000]   # 8333 = 8,33 kHz-raster (luchtvaart)
 # scanner (stoppen bij signaal, verder als het wegvalt)
 SCAN_BLOKKEN = 4                      # blokken (~43 ms) luisteren per kanaal
 SCAN_SN_AM = 6.0                      # AM/SSB/CW: stoppen vanaf deze S/N (dB)
@@ -333,15 +335,21 @@ class Staat:
                 if c.get("_scanner"):         # scanner: niet kruipen met een fijne STAP (die blijft voor bijstemmen)
                     stap = max(stap, 1000 if d["mode"] in ("USB", "LSB", "CW", "RTTY") else
                                (5000 if d["mode"] in ("AM", "SAM", "SAM-L", "SAM-U") else 0))
-                f = d["f"] + int(c.get("dir", 1)) * stap
-                if stap >= 1000:              # netjes terug op het raster (ook na fijn bijstemmen, ook FM/VHF)
-                    f = int(round(f / stap) * stap)
+                if stap == luchtvaart.STAP:   # 8,33 kHz: precies op het luchtvaartraster (25 000 / 3 Hz)
+                    f = luchtvaart.volgende(d["f"], int(c.get("dir", 1)))
+                else:
+                    f = d["f"] + int(c.get("dir", 1)) * stap
+                    if stap >= 1000:          # netjes terug op het raster (ook na fijn bijstemmen, ook FM/VHF)
+                        f = int(round(f / stap) * stap)
                 d["f"] = min(max(f, F_MIN), F_MAX)
             elif cmd == "fijn":               # klik op afstemindicator
                 d["f"] = min(max(int(round((d["f"] + float(c["hz"])) / 10) * 10), F_MIN), F_MAX)
             elif cmd == "zet_f":
                 oud_i = band_index(d["f"])
                 d["f"] = min(max(int(c["f"]), F_MIN), F_MAX)
+                lv = luchtvaart.uit_naam(d["f"])
+                if lv is not None:            # luchtvaart: kanaalnaam ingetypt (118.010 -> 118,008333 MHz)
+                    d["f"] = lv
                 i = band_index(d["f"])
                 if i is not None and i != oud_i:   # andere band ingetypt: mode en stap van die band
                     naam, _, _, _, stap, mode = BANDEN[i]
@@ -763,6 +771,8 @@ class Motor(threading.Thread):
         self.vid_lock = threading.Lock()
         self.scan_vraag = None
         self.scan_info = {"bezig": False, "voortgang": 0, "lijst": [], "band": "", "tijd": ""}
+        self.lv = luchtvaart.Verzamel(LUCHTVAART_MAP)   # VERZAMELEN in de luchtvaartband
+        self.lv_voortgang = 0
         # DAB
         self.dab = None
         self.dab_audio = deque()
@@ -1107,11 +1117,62 @@ class Motor(threading.Thread):
             k = cb_kanaal(fq) or vhf_kanaal(fq)
             if k:
                 r["cb"] = k
+            if luchtvaart.in_band(fq) and is_am(mode_nu):
+                kf, nm, soort = luchtvaart.indelen(fq)
+                if soort:                      # luchtvaart: op het kanaal zetten + kanaalnaam
+                    r["f"], r["lv"] = kf, nm + (" (offset)" if soort == "offset" else "")
             lijst.append(r)
         self.scan_info.update(bezig=False, voortgang=100, lijst=lijst)
         self.hc = None                        # weer normaal afstemmen
         self.weggooien = 1
         print(t(f"Scan {self.scan_info['band']}: {len(lijst)} draaggolven gevonden", f"Scan {self.scan_info['band']}: {len(lijst)} carriers found"))
+
+    # -- luchtvaart: VERZAMELEN (steeds de hele band afzoeken en bijhouden wat er gebruikt wordt)
+    def verzamel_info(self):
+        return {"aan": self.lv.aan, "rondes": self.lv.rondes, "n": len(self.lv.kanalen),
+                "voortgang": self.lv_voortgang}
+
+    def verzamel_ronde(self):
+        """Eén keer de hele luchtvaartband af (± 10 s): brede vensters (zo breed als de dongle
+        betrouwbaar ziet), want vliegverkeer praat kort; hoe vaker rond, hoe meer je vangt."""
+        lo, hi = luchtvaart.LO, luchtvaart.HI
+        if self.if_bw and self.if_bw < WFM_IF:
+            self.zet_if("WFM")                     # breed tuner-filter (1 MHz): minder vensters per ronde
+        br = scan.bruikbaar(self.if_bw)
+        stap = max(br - scan.DC_RAND, 60_000)
+        mids, c = [], lo + scan.DC_RAND + 2_000
+        while c - br < hi:
+            mids.append(int(c))
+            c += stap
+        self.abuf.leeg()
+        f_start = self.staat.get()["f"]
+        gevonden = []
+        for n, m in enumerate(mids):
+            nu = self.staat.get()
+            if self.stop or not self.lv.aan or nu["f"] != f_start or not is_am(nu["mode"]):
+                if self.lv.aan and not self.stop:      # zelf afgestemd of andere mode: verzamelen stopt
+                    self.lv.aan = False
+                    print(t("Verzamelen luchtvaart gestopt (afgestemd)", "Airband collecting stopped (tuned)"))
+                self.hc = None
+                self.if_gewenst = None
+                self.lv_voortgang = 0
+                return                             # afgestemd of gestopt: deze ronde telt niet
+            self.dev.zet_frequentie(m)
+            self.leeg_wachtrij()
+            self.lees()
+            self.lees()                            # inslingeren na het verzetten
+            P = scan.spectrum([self.lees() for _ in range(scan.BLOKKEN)])
+            if P is not None:
+                gevonden += scan.draaggolven(P, m, lo, hi, self.if_bw)
+            self.lv_voortgang = int((n + 1) / len(mids) * 100)
+            if n % 4 == 3:                         # paneel blijft bijgewerkt tijdens de ronde
+                self.status = self.maak_status(nu, melding=t("Verzamelen luchtvaart…", "Collecting airband…"))
+        samen = scan.samenvoegen(gevonden)
+        self.lv.ronde([(fq, float(scan.sn_schatting(db))) for fq, db in samen])
+        self.lv_voortgang = 0
+        self.hc = None
+        self.weggooien = 1
+        self.if_gewenst = None                     # straks weer het gewone tuner-filter
 
     # -- diagnose: houdt de pc het bij?
     def diagnose(self):
@@ -1386,6 +1447,17 @@ class Motor(threading.Thread):
                 except SdrFout as e:
                     self.scan_info.update(bezig=False, fout=str(e))
                 continue
+            if self.lv.aan:
+                if not (s["aan"] and is_am(s["mode"]) and luchtvaart.in_band(s["f"])):
+                    self.lv.aan = False            # band, mode of AAN/UIT veranderd: verzamelen stopt
+                    print(t("Verzamelen luchtvaart gestopt", "Airband collecting stopped"))
+                else:
+                    try:
+                        self.verzamel_ronde()
+                    except SdrFout as e:
+                        self.lv.aan = False
+                        print("Verzamelen:", e)
+                    continue
             if s["mode"] == "DAB":
                 try:
                     self.dab_stap(s)
@@ -1548,6 +1620,10 @@ class Motor(threading.Thread):
                     d["f"] = -(-lo // st) * st
                 elif d["f"] < lo:
                     d["f"] = hi // st * st
+                if st == luchtvaart.STAP:          # 8,33 kHz: op het luchtvaartraster blijven
+                    d["f"] = luchtvaart.raster(d["f"])
+                    if d["f"] > hi:
+                        d["f"] = luchtvaart.volgende(d["f"], -1)
                 f = d["f"]
                 vast = f in d["scan_skip"]
             if f not in sc["skip"] and not vast:
@@ -1671,6 +1747,8 @@ class Motor(threading.Thread):
             "aan": s["aan"] and not uit, "f": s["f"], "band": band_naam(s["f"]),
             "band_i": band_index(s["f"]), "band_n": len(BANDEN), "cb": cb_kanaal(s["f"]),
             "vhf_kanaal": vhf_kanaal(s["f"]), "stap_kanaal": bool(kanaal_lijst(s["f"], s["stap"])),
+            "lv": luchtvaart.naam(s["f"], 500), "lv25": luchtvaart.naam_25(s["f"], 500),
+            "verzamel": self.verzamel_info(),
             "squelch": bool(self.rx.squelch) if s["mode"] == "FM" or (s["mode"] == "WFM" and s["wfm_sql"]) else None,
             "sql_uit": s["mode"] == "WFM" and not s["wfm_sql"],
             "stereo": (None if s["mode"] != "WFM" or uit else ("MONO" if s["mono"] else
@@ -1803,6 +1881,37 @@ async def scan_start(req):
 
 async def scan_status(req):
     return web.json_response(req.app["motor"].scan_info)
+
+
+async def luchtvaart_lees(req):
+    m = req.app["motor"]
+    return web.json_response(dict(m.verzamel_info(), start=m.lv.start, lijst=m.lv.lijst()))
+
+
+async def luchtvaart_actie(req):
+    """VERZAMELEN in de luchtvaartband: start / stop / wis / csv / arc."""
+    m = req.app["motor"]
+    c = await req.json()
+    a = c.get("actie")
+    s = m.staat.get()
+    if a == "start":
+        if not (s["aan"] and is_am(s["mode"]) and luchtvaart.in_band(s["f"])):
+            return web.json_response({"fout": t("Alleen in de band LUCHTVAART, mode AM",
+                                                "Only in the AIRBAND band, mode AM")})
+        m.staat.scanner = None
+        m.lv.aan = True
+        print(t("Verzamelen luchtvaart gestart", "Airband collecting started"))
+    elif a == "stop":
+        m.lv.aan = False
+    elif a == "wis":
+        m.lv.wis()
+    elif a == "csv":
+        pad = m.lv.csv(LUCHTVAART_MAP)
+        print(t("Luchtvaartlijst opgeslagen:", "Airband list saved:"), pad)
+        return web.json_response({"ok": True, "pad": pad})
+    elif a == "arc":
+        return web.json_response({"ok": True, "tekst": m.lv.arc_tekst()})
+    return web.json_response(dict(m.verzamel_info(), ok=True))
 
 
 def lees_geheugens():
@@ -2299,6 +2408,8 @@ def main():
     app.router.add_post("/video/start", video_start)
     app.router.add_post("/scan/start", scan_start)
     app.router.add_get("/scan/status", scan_status)
+    app.router.add_get("/luchtvaart", luchtvaart_lees)
+    app.router.add_post("/luchtvaart", luchtvaart_actie)
     app.router.add_get("/mem", mem_lijst)
     app.router.add_get("/dxlog/voorstel", dxlog_voorstel)
     app.router.add_post("/dxlog", dxlog_opslaan)

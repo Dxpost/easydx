@@ -109,6 +109,10 @@ OPERATION IN SHORT
   In those bands you can also type the channel number (16 and Enter). On
   marine VHF the numbers alternate in frequency order (60, 1, 61, 2 ...).
   SHORE is, on duplex channels, the frequency the shore station talks on.
+- Airband (118-137 MHz, AM): STEP 8.33 kHz follows the European 8.33 kHz
+  channel raster. The display shows the channel name (AIRBAND 118.010), which
+  is not the real frequency (118.008333 MHz). You may type the channel name
+  (118.010 and Enter); EasyDX tunes to the real frequency.
 - BAND, MODE, FILTER and STEP: click the knob for a list of all choices,
   or turn it with the mouse wheel.
 - VOL: volume (the up and down arrow keys also work).
@@ -261,6 +265,32 @@ A code is only shown when all checks are correct; with weak reception you
 may miss one, but you will not see a wrong code.
 You need an antenna for the marine band (around 156 MHz); a loop for medium
 wave does not work here.
+
+AIRBAND: COLLECTING CHANNELS FOR YOUR SCANNER
+
+In Europe airband channels are 8.33 kHz apart. The channel name in the
+frequency lists ("118.010") is not the real frequency (118.008333 MHz):
+  real frequency      channel name
+  118.000000 MHz      118.005   (old 25 kHz channel: 118.000)
+  118.008333 MHz      118.010
+  118.016667 MHz      118.015
+  118.025000 MHz      118.030   (old 25 kHz channel: 118.025)
+A scanner program such as ARC260 wants the real frequency (6 decimals).
+- Choose BAND AIRBAND (mode AM) and STEP 8.33 kHz. Hover over the band name
+  on the display for the channel name and the real frequency.
+- SCAN shows the channel name in the column Channel.
+- COLLECT (button in the SCAN window, only in the airband): EasyDX searches the
+  whole band over and over (about 10 s per round) and keeps track per channel
+  of how often something was heard. Aircraft talk briefly, so leave it running
+  for an evening. You hear nothing while collecting; tuning stops it.
+  The list is kept, also after closing EasyDX.
+- "always on" = heard in almost every round: ATIS/VOLMET, or a spur of the
+  dongle (have a listen). "offset" = old 25 kHz channel with a shifted carrier.
+- SAVE CSV puts the list in the folder luchtvaart (opens in Excel).
+  COPY FOR ARC260 puts frequency, channel name and AM on the clipboard,
+  separated by tabs.
+You need an antenna for VHF; a loop for medium wave does not work here.
+
 
 AUDIO TO A DECODING PROGRAM (FT8, RTTY, WEATHER FAX, NAVTEX, SSTV, DRM)
 

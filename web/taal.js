@@ -361,10 +361,44 @@
     'Te weinig metingen – draaide de rotor wel?': 'Too few measurements – did the rotator turn?',
     'Uit logboek': 'From log', 'op raster': 'on grid', 'zoekt': 'searching', 'loopt': 'running',
     'Frequentie:': 'Frequency:',
+    // luchtvaart: 8,33 kHz en VERZAMELEN
+    'VERZAMELEN…': 'COLLECT…', 'LUCHTVAART VERZAMELEN': 'AIRBAND COLLECT', 'START': 'START',
+    'OPSLAAN CSV': 'SAVE CSV', 'KOPIEER VOOR ARC260': 'COPY FOR ARC260', 'LIJST WISSEN': 'CLEAR LIST',
+    'SORTEER: VAAKST': 'SORT: MOST HEARD', 'Scanner-frequentie': 'Scanner frequency', 'Kanaalnaam': 'Channel name',
+    'Gezien': 'Seen', 'Max S/N≈': 'Max S/N≈', 'Laatst': 'Last', 'offset': 'offset',
+    'altijd aan': 'always on', '● verzamelt': '● collecting', 'Eerste ronde bezig…': 'First round in progress…',
+    'Nog niets verzameld. Kies BAND LUCHTVAART (AM), sluit de antenne voor VHF aan en klik op START.':
+      'Nothing collected yet. Choose BAND AIRBAND (AM), connect the VHF antenna and click START.',
+    'Verzamellijst wissen en opnieuw beginnen?': 'Clear the collected list and start again?',
+    'Opslaan lukte niet': 'Saving failed', 'Kopiëren naar het klembord lukte niet': 'Copying to the clipboard failed',
+    'Alleen in de band LUCHTVAART, mode AM': 'Only in the AIRBAND band, mode AM',
+    'Luchtvaart: de hele band steeds opnieuw afzoeken en bijhouden welke kanalen er gebruikt worden – lijst voor je scanner':
+      'Airband: search the whole band over and over and keep track of which channels are used – a list for your scanner',
+    'Slaat de lijst op als CSV-bestand (Excel) in de map luchtvaart': 'Saves the list as a CSV file (Excel) in the folder luchtvaart',
+    'Zet de lijst op het klembord: frequentie (6 decimalen), kanaalnaam en AM, gescheiden door tabs – om in ARC260 of Excel te plakken':
+      'Puts the list on the clipboard: frequency (6 decimals), channel name and AM, separated by tabs – to paste into ARC260 or Excel',
+    'Begint een nieuwe lijst (de oude is weg)': 'Starts a new list (the old one is gone)',
+    'Zoekt steeds opnieuw de hele luchtvaartband af (118–137 MHz, ± 10 s per ronde) en houdt per kanaal bij hoe vaak er iets te horen was. Laat het een avond lopen: ook kanalen die maar af en toe praten komen erin. Tijdens het verzamelen hoor je niets. De lijst blijft bewaard, ook na afsluiten. ·':
+      'Searches the whole airband (118–137 MHz, ± 10 s per round) over and over and keeps track per channel of how often something was heard. Leave it running for an evening: channels that only talk now and then get in too. You hear nothing while collecting. The list is kept, also after closing. ·',
+    '= de echte frequentie, zo in de scanner (ARC260) zetten ·': '= the real frequency, enter it like this in the scanner (ARC260) ·',
+    '= wat in de frequentielijsten staat ·': '= what the frequency lists say ·',
+    '= oud 25 kHz-kanaal met verschoven draaggolf ·': '= old 25 kHz channel with an offset carrier ·',
+    '= in bijna elke ronde: ATIS/VOLMET, of een stoorpiekje van de dongle (even luisteren) · Klik op een regel om te luisteren (verzamelen stopt dan).':
+      '= in almost every round: ATIS/VOLMET, or a spur of the dongle (have a listen) · Click a line to listen (collecting then stops).',
   };
 
   // patronen voor teksten met getallen of namen erin ({} = wordt zelf ook vertaald)
   const P = [
+    ['LUCHTVAART {}', 'AIRBAND {}'],
+    ['{} kanalen gevonden in {} rondes (sinds {})', '{} channels found in {} rounds (since {})'],
+    ['{} kanalen gevonden in {} rondes (sinds {}) · gestopt', '{} channels found in {} rounds (since {}) · stopped'],
+    ['{} kanalen gevonden in {} rondes', '{} channels found in {} rounds'],
+    ['{} kanalen gevonden in {} rondes · gestopt', '{} channels found in {} rounds · stopped'],
+    ['Opgeslagen: {}', 'Saved: {}'],
+    ['Gekopieerd: {} regels (frequentie · kanaalnaam · AM) – plak ze in ARC260 of Excel met Ctrl+V', 'Copied: {} lines (frequency · channel name · AM) – paste them into ARC260 or Excel with Ctrl+V'],
+    ['kanaal {}', 'channel {}'],
+    ['Kanaalnaam {} · oud 25 kHz-kanaal {} · echte frequentie {} MHz (zo in de scanner zetten)', 'Channel name {} · old 25 kHz channel {} · real frequency {} MHz (enter this in the scanner)'],
+    ['Kanaalnaam {} · echte frequentie {} MHz (zo in de scanner zetten)', 'Channel name {} · real frequency {} MHz (enter this in the scanner)'],
     ['Noise blanker: {}% van het signaal weggeknipt', 'Noise blanker: {}% of the signal cut out'],
     ['Overgeslagen: {} deze sessie, {} altijd', 'Skipped: {} this session, {} always'],
     ['Herkend: {}', 'Detected: {}'],

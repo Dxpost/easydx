@@ -27,3 +27,5 @@ driver/pthread*.dll
 driver/libdabkern.so
 zadig*.exe
 echtheid_status.json
+luchtvaart/
+atislog/

@@ -961,6 +961,12 @@ class DemoBron:
         off = 118_100_000 - self.mid
         if abs(off) < FS / 2 - 20_000:
             x += 0.03 * (1 + 0.7 * np.sin(2 * np.pi * 600 * t)) * np.exp(2j * np.pi * off * t)
+        # luchtvaart 8,33 kHz (demo voor VERZAMELEN): kanaal 121.565 (121,566667) praat steeds,
+        # 123.435 (123,433333) af en toe (2 van de 9 s), 119.010 (119,008333) 1 van de 13 s
+        for fz, a, aan in [(121_566_667, 0.02, None), (123_433_333, 0.015, (9, 2)), (119_008_333, 0.01, (13, 1))]:
+            off = fz - self.mid
+            if abs(off) < FS / 2 - 20_000 and (aan is None or (self.t // FS) % aan[0] < aan[1]):
+                x += a * (1 + 0.6 * np.sin(2 * np.pi * 500 * t)) * np.exp(2j * np.pi * off * t)
         # pomp (alleen op HF; op VHF is die storing veel zwakker): elke ~10 s een paar seconden pulsen van 100 Hz
         if (self.t // FS) % 10 >= 6 and self.mid < 30_000_000:
             per = FS // 100
