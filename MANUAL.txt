@@ -279,6 +279,9 @@ A scanner program such as ARC260 wants the real frequency (6 decimals).
 - Choose BAND AIRBAND (mode AM) and STEP 8.33 kHz. Hover over the band name
   on the display for the channel name and the real frequency.
 - SCAN shows the channel name in the column Channel.
+- SQUELCH: in AM above 30 MHz (airband) it stays silent until someone talks
+  (SQL CLOSED / SQL OPEN on the display). Click SQL to switch it off or on.
+  There is no squelch on medium wave and shortwave.
 - COLLECT (button in the SCAN window, only in the airband) searches the whole
   band over and over (about 10 s per round) and keeps track of which channels
   are used. This is how:

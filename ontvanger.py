@@ -48,7 +48,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.13"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.14"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -196,7 +196,7 @@ class Staat:
         self.d = {
             "aan": True, "f": 1_008_000, "mode": "AM", "bw": 6000, "stap": 9000,
             "vol": 10, "band_f": {}, "band_stap": {}, "band_mode": {}, "laatste_am": "AM", "rf_auto": True, "rf_max_db": 40.0,
-            "smeter_kal_db": 10.0, "if_bw_khz": 350, "nb": False, "nr": False, "notch": False, "ppm": 0, "biastee": False, "rec": False, "mono": False, "wfm_sql": False,
+            "smeter_kal_db": 10.0, "if_bw_khz": 350, "nb": False, "nr": False, "notch": False, "ppm": 0, "biastee": False, "rec": False, "mono": False, "wfm_sql": False, "am_sql": True,
             "dab_sid": {}, "scan_skip": [], "scan_gevoelig": False, "auto_mode": False,
             "ppm_dongle": {}, "hf_dongle": {}, "dongle_keuze": "",
 
@@ -475,7 +475,7 @@ class Staat:
                 bi = band_index(d["f"])
                 if bi is not None:
                     d["band_mode"][BANDEN[bi][0]] = nieuw
-            elif cmd in ("nb", "nr", "notch", "mono", "wfm_sql", "auto_mode"):
+            elif cmd in ("nb", "nr", "notch", "mono", "wfm_sql", "am_sql", "auto_mode"):
                 d[cmd] = not d[cmd]
             elif cmd == "recall" and c.get("mode") == "DAB":
                 d["f"] = dab.kanaal_bij(int(c["f"]))[1]
@@ -497,6 +497,12 @@ class Staat:
                 return
         if not c.get("_scanner"):           # scannerstappen niet steeds bewaren (stelt anders alles uit)
             self.bewaar_later()
+
+
+def am_sql_hier(s):
+    """AM-squelch (sinds 1.16.14, vraag Stephan Steggink 23 dec): alleen AM/SAM boven 30 MHz,
+    dus luchtvaart en militaire UHF. Op MG/KG nooit: daar wil je juist de zwakke zenders horen."""
+    return s["f"] >= 30_000_000 and (s["mode"] == "AM" or s["mode"].startswith("SAM"))
 
 
 def is_am(mode):
@@ -1487,6 +1493,7 @@ class Motor(threading.Thread):
             self.rx.ruisfilter.notch = s["notch"]
             self.rx.mono = s["mono"]
             self.rx.wfm_sql = s["wfm_sql"]
+            self.rx.am_sql = am_sql_hier(s) and s.get("am_sql", True)   # AM-squelch: alleen boven 30 MHz (luchtvaart)
             self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW", "RTTY")
             self.rx.atis_aan = is_marifoon(s)
             self.rx.atis.freq = s["f"]
@@ -1751,8 +1758,9 @@ class Motor(threading.Thread):
             "lv": luchtvaart.naam(s["f"], 500), "lv25": luchtvaart.naam_25(s["f"], 500),
             "lv_off": luchtvaart.offset(s["f"]),
             "verzamel": self.verzamel_info(),
-            "squelch": bool(self.rx.squelch) if s["mode"] == "FM" or (s["mode"] == "WFM" and s["wfm_sql"]) else None,
-            "sql_uit": s["mode"] == "WFM" and not s["wfm_sql"],
+            "squelch": bool(self.rx.squelch) if (s["mode"] == "FM" or (s["mode"] == "WFM" and s["wfm_sql"])
+                                                 or (am_sql_hier(s) and s.get("am_sql", True))) else None,
+            "sql_uit": (s["mode"] == "WFM" and not s["wfm_sql"]) or (am_sql_hier(s) and not s.get("am_sql", True)),
             "stereo": (None if s["mode"] != "WFM" or uit else ("MONO" if s["mono"] else
                        ("STEREO" if self.rx.stereo and self.rx.stereo_b > 0.5 else ("ST ZWAK" if self.rx.stereo else "MONO")))),
             "rds": rds_info,

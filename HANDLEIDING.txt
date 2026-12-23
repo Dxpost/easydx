@@ -276,6 +276,9 @@ Een scannerprogramma zoals ARC260 wil de echte frequentie (6 decimalen).
 - Kies BAND LUCHTVAART (mode AM) en STAP 8,33 kHz. Wijs met de muis naar de
   bandnaam op het display voor de kanaalnaam en de echte frequentie.
 - SCAN zet bij elke gevonden zender de kanaalnaam in de kolom Kanaal.
+- SQUELCH: in AM boven 30 MHz (luchtvaart) is het stil tot er iemand praat
+  (SQL DICHT / SQL OPEN op het display). Klik op SQL om hem uit of aan te
+  zetten. Op middengolf en kortegolf is er geen squelch.
 - VERZAMELEN (knop in het SCAN-venster, alleen in de luchtvaartband) zoekt
   steeds opnieuw de hele band af (ongeveer 10 s per ronde) en houdt bij welke
   kanalen er gebruikt worden. Zo gaat het:

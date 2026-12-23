@@ -83,6 +83,7 @@
     'Amateur': 'Amateur', 'Omroep MG / KG': 'Broadcast MW / SW', 'CB, VHF en UHF': 'CB, VHF and UHF',
     'Band kiezen': 'Choose band', 'BAND kiezen': 'Choose BAND', 'MODE kiezen': 'Choose MODE', 'STAP kiezen': 'Choose STEP', 'Mode kiezen': 'Choose mode', 'Filter kiezen': 'Choose filter', 'Stap kiezen': 'Choose step',
     'In WFM: klik om de squelch aan/uit te zetten': 'In WFM: click to switch the squelch on/off',
+    'In WFM en AM (luchtvaart): klik om de squelch aan/uit te zetten': 'In WFM and AM (airband): click to switch the squelch on/off',
     '◀ nu': '◀ now', 'Geen dongle geopend': 'No dongle opened', 'grote kans': 'high chance',
     '– klik voor details': '– click for details', 'Nog geen tropo-verwachting': 'No tropo forecast yet',
     'Nog geen gegevens (internet nodig).': 'No data yet (internet needed).',

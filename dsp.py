@@ -286,6 +286,10 @@ class Ontvanger:
         self.fm_gain = 0.0
         self.fm_offset = 0.0
         self.squelch = False
+        self.am_sql = False                  # AM-squelch (luchtvaart, boven 30 MHz)
+        self.am_open = False
+        self.am_hang = 0
+        self.am_gain = 0.0
         # FM: de-emfase (laagdoorlaat ~3 kHz) tegen het hoge gesis
         self.de_b, self.de_a = butter(1, 3000, "lowpass", fs=FA)
         self.zi_de = np.zeros(1)
@@ -436,7 +440,27 @@ class Ontvanger:
 
         audio = self._ruisfilters(audio)
         audio = self.agc(audio)
+        if self.am_sql and (self.mode.startswith("AM") or self.mode.startswith("SAM")):
+            audio = self._am_squelch(audio)
+        elif self.mode.startswith("AM") or self.mode.startswith("SAM"):
+            self.squelch = False
         return (audio * volume).astype(np.float32)
+
+    def _am_squelch(self, audio):
+        """AM-squelch zoals op een scanner: stil tot er een draaggolf is (S/N > 6 dB), dicht
+        bij S/N < 3 dB, met ± 0,4 s nalooptijd zodat korte dipjes tussen woorden niet afknippen."""
+        if self.sn > 6.0:
+            self.am_open, self.am_hang = True, 10          # 10 blokken van 43 ms
+        elif self.sn < 3.0:
+            if self.am_hang > 0:
+                self.am_hang -= 1
+            else:
+                self.am_open = False
+        self.squelch = not self.am_open
+        doel = 1.0 if self.am_open else 0.0
+        g = np.linspace(self.am_gain, doel, len(audio)) if doel != self.am_gain else np.full(len(audio), doel)
+        self.am_gain = doel
+        return (audio * g).astype(np.float32)
 
     def _ruisfilters(self, audio):
         rf = self.ruisfilter

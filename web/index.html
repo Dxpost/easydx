@@ -1162,7 +1162,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       $('dSql').style.cssText = 'cursor:pointer;color:#8a8a8a;border-color:#4a4a4a'; }
     else if (st.squelch === null || st.squelch === undefined){ $('dSql').style.display = 'none'; }
     else { $('dSql').style.display = ''; $('dSql').textContent = st.squelch ? 'SQL DICHT' : 'SQL OPEN';
-      $('dSql').style.cssText = (st.mode === 'WFM' ? 'cursor:pointer;' : '') + (st.squelch ? 'color:#8a8a8a;border-color:#4a4a4a' : 'background:#7fd17f;color:#050505;border-color:#7fd17f'); }
+      $('dSql').style.cssText = (st.mode !== 'FM' ? 'cursor:pointer;' : '') + (st.squelch ? 'color:#8a8a8a;border-color:#4a4a4a' : 'background:#7fd17f;color:#050505;border-color:#7fd17f'); }
     rot('kMode', D ? 135 : -135 + MODES.indexOf(st.mode) * (270/(MODES.length-1)));
     rot('kStap', -135 + STAPPEN.indexOf(st.stap) * (270/(STAPPEN.length-1)));
     if (D){
@@ -2053,8 +2053,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   // steeds weg, bijv. bij CW/RTTY waar elke nieuwe letter de uitleg verandert)
   $('dStoring').addEventListener('mouseenter', () => { storingMuis = true; });
   $('dStoring').addEventListener('mouseleave', () => { storingMuis = false; zetStoringTitel(); });
-  $('dSql').onclick = () => { if (st.mode === 'WFM') stuur('wfm_sql'); };
-  $('dSql').title = 'In WFM: klik om de squelch aan/uit te zetten';
+  $('dSql').onclick = () => { if (st.mode === 'WFM') stuur('wfm_sql'); else if (st.mode !== 'FM' && st.f >= 30e6) stuur('am_sql'); };
+  $('dSql').title = 'In WFM en AM (luchtvaart): klik om de squelch aan/uit te zetten';
 
   // ---------- DAB: zenderlijst
   function toonDab(){
