@@ -215,6 +215,15 @@ def voorstel(status, mem_naam="", meting=None):
     dab = status.get("dab") or {}
     tx = status.get("tx") or {}
     station = rds.get("ps") or dab.get("zender") or mem_naam or ""
+    lopend = [w for w in (rds.get("ps_lopend") or []) if any(c.isalpha() for c in w)]
+    if rds.get("ps_lopend"):
+        # lopende zendernaam (1.16.15): het woord van dit moment is vaak maar een stukje ("30-83");
+        # liever de naam uit je logboek waar een van de woorden in voorkomt, anders de woorden zelf
+        lt = status.get("logtx") or {}
+        woorden = [w.lower() for w in lopend if len(w) >= 3] + [w.lower() for w in (rds.get("rt") or "").split() if len(w) >= 4]
+        kies = [a for a in (lt.get("alle") or ([lt] if lt else []))
+                if any(w in (a.get("station") or "").lower() for w in woorden)]
+        station = kies[0]["station"] if kies else (" ".join(lopend[:3]) or station)
     nu = time.localtime()
     r = {
         "Datum": time.strftime("%Y-%m-%d", nu),
@@ -860,8 +869,21 @@ def zoek_log(f_hz):
     for h in hits:
         per_naam[(h.get("Station") or "").strip().lower()] = h
     alle = sorted(per_naam.values(), key=lambda r: (r.get("Datum", ""), r.get("Tijd", "")), reverse=True)
-    uit = kort(hits[-1])
-    uit.update(aantal=len(alle), alle=[kort(r) for r in alle[:8]])
+    # Onbekende velden ("", "?") van de laatste regel aanvullen uit oudere regels met dezelfde naam:
+    # zo blijft "Dedemsvaart · 64 km" staan als je later nog eens logt zonder locatie (Jan 23 dec).
+    def aangevuld(r):
+        k = kort(r)
+        naam = (r.get("Station") or "").strip().lower()
+        for veld, kol in (("locatie", "Locatie"), ("richting", "Coördinaten van uit luisterpost"), ("km", "Afstand in km")):
+            if (k[veld] or "").strip(" ?") == "":
+                for h in reversed(hits):
+                    w = (h.get(kol) or "").strip()
+                    if (h.get("Station") or "").strip().lower() == naam and w.strip(" ?"):
+                        k[veld] = w
+                        break
+        return k
+    uit = aangevuld(hits[-1])
+    uit.update(aantal=len(alle), alle=[aangevuld(r) for r in alle[:8]])
     return uit
 
 
