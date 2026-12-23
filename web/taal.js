@@ -363,7 +363,10 @@
     'Frequentie:': 'Frequency:',
     // luchtvaart: 8,33 kHz en VERZAMELEN
     'VERZAMELEN…': 'COLLECT…', 'LUCHTVAART VERZAMELEN': 'AIRBAND COLLECT', 'START': 'START',
-    'OPSLAAN CSV': 'SAVE CSV', 'KOPIEER VOOR ARC260': 'COPY FOR ARC260', 'LIJST WISSEN': 'CLEAR LIST',
+    'OPSLAAN CSV': 'SAVE CSV', 'KOPIEER VOOR ARC260': 'COPY FOR ARC260', 'LIJST WISSEN': 'CLEAR LIST', 'NIEUWE LIJST': 'NEW LIST', 'Frequentie voor de scanner': 'Frequency for the scanner',
+    'Nieuwe lijst beginnen? De oude lijst is dan weg.': 'Start a new list? The old list will be gone.',
+    '1. START \u00a0·\u00a0 2. laat het een tijdje lopen (je hoort dan niets) \u00a0·\u00a0 3. STOP \u00a0·\u00a0 4. KOPIEER VOOR ARC260 en in ARC260 plakken met Ctrl+V':
+      '1. START \u00a0·\u00a0 2. let it run for a while (you hear nothing meanwhile) \u00a0·\u00a0 3. STOP \u00a0·\u00a0 4. COPY FOR ARC260 and paste into ARC260 with Ctrl+V',
     'SORTEER: VAAKST': 'SORT: MOST HEARD', 'Scanner-frequentie': 'Scanner frequency', 'Kanaalnaam': 'Channel name',
     'Gezien': 'Seen', 'Max S/N≈': 'Max S/N≈', 'Laatst': 'Last', 'offset': 'offset',
     'altijd aan': 'always on', '● verzamelt': '● collecting', 'Eerste ronde bezig…': 'First round in progress…',

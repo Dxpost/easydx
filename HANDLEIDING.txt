@@ -276,19 +276,17 @@ Een scannerprogramma zoals ARC260 wil de echte frequentie (6 decimalen).
 - Kies BAND LUCHTVAART (mode AM) en STAP 8,33 kHz. Wijs met de muis naar de
   bandnaam op het display voor de kanaalnaam en de echte frequentie.
 - SCAN zet bij elke gevonden zender de kanaalnaam in de kolom Kanaal.
-- VERZAMELEN (knop in het SCAN-venster, alleen in de luchtvaartband): EasyDX
-  zoekt steeds opnieuw de hele band af (ongeveer 10 s per ronde) en houdt per
-  kanaal bij hoe vaak er iets te horen was. Vliegtuigen praten kort, dus laat
-  het gerust een avond lopen. Tijdens het verzamelen hoor je niets; afstemmen
-  stopt het. De lijst blijft bewaard, ook na het afsluiten van EasyDX.
-- "altijd aan" = in bijna elke ronde te horen: ATIS/VOLMET, of een stoorpiekje
-  van de dongle (even luisteren). "offset" = oud 25 kHz-kanaal met een
-  verschoven draaggolf (meerdere zenders net naast elkaar, bijv. bij een
-  verkeersleidingssector). Het display toont dan bijv. "125.000 OFFSET"; in de
-  scanner zet je gewoon 125.000000.
-- OPSLAAN CSV zet de lijst in de map luchtvaart (te openen in Excel).
-  KOPIEER VOOR ARC260 zet frequentie, kanaalnaam en AM op het klembord,
-  gescheiden door tabs.
+- VERZAMELEN (knop in het SCAN-venster, alleen in de luchtvaartband) zoekt
+  steeds opnieuw de hele band af (ongeveer 10 s per ronde) en houdt bij welke
+  kanalen er gebruikt worden. Zo gaat het:
+  1. START
+  2. laat het een tijdje lopen, gerust een avond (je hoort dan niets)
+  3. STOP
+  4. KOPIEER VOOR ARC260 en plak de regels in ARC260 met Ctrl+V.
+  NIEUWE LIJST begint opnieuw. De lijst blijft bewaard, ook na afsluiten.
+- Een kanaal met een verschoven draaggolf (meerdere zenders net naast elkaar,
+  bijv. bij een verkeersleidingssector) toont het display als "125.000 OFFSET";
+  in de scanner zet je gewoon 125.000000.
 Je hebt een antenne voor VHF nodig; een loop voor de middengolf werkt hier niet.
 
 
@@ -345,6 +343,10 @@ Er staat "Andere USB-poort".
 Er staat "rtlsdr.dll niet gevonden".
   Je start EasyDX uit een verkeerde of onvolledige map. Pak de zip opnieuw
   helemaal uit en start EasyDX.exe uit die map.
+
+Ik hoor niets via mijn (bluetooth-)koptelefoon.
+  Kies in Windows bij Instellingen > Systeem > Geluid de koptelefoon bij Uitvoer.
+  EasyDX schakelt binnen een paar seconden vanzelf mee.
 
 Ik hoor niets.
   Kijk of VOL hoger dan 0 staat en of het geluid van Windows aan staat.

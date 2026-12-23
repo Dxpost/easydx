@@ -309,16 +309,14 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       <h2 id="lvTitel">LUCHTVAART VERZAMELEN</h2><span id="lvStand" style="font-size:18px;color:#c58cff"></span>
       <span style="flex:1"></span>
       <button class="lknop" id="lvStart">START</button>
-      <button class="lknop" id="lvCsv" title="Slaat de lijst op als CSV-bestand (Excel) in de map luchtvaart">OPSLAAN CSV</button>
       <button class="lknop" id="lvArc" title="Zet de lijst op het klembord: frequentie (6 decimalen), kanaalnaam en AM, gescheiden door tabs – om in ARC260 of Excel te plakken">KOPIEER VOOR ARC260</button>
-      <button class="lknop" id="lvWis" title="Begint een nieuwe lijst (de oude is weg)">LIJST WISSEN</button>
-      <button class="lknop" id="lvSorteer">SORTEER: FREQUENTIE</button>
+      <button class="lknop" id="lvWis" title="Begint een nieuwe lijst (de oude is weg)">NIEUWE LIJST</button>
       <button class="lknop" id="lvSluit">SLUITEN</button>
     </div>
-    <div style="font-size:14px;color:#9a9a9a;margin:6px 0 8px">Zoekt steeds opnieuw de hele luchtvaartband af (118–137 MHz, ± 10 s per ronde) en houdt per kanaal bij hoe vaak er iets te horen was. Laat het een avond lopen: ook kanalen die maar af en toe praten komen erin. Tijdens het verzamelen hoor je niets. De lijst blijft bewaard, ook na afsluiten. · <b>Scanner-frequentie</b> = de echte frequentie, zo in de scanner (ARC260) zetten · <b>Kanaalnaam</b> = wat in de frequentielijsten staat · <b>offset</b> = oud 25 kHz-kanaal met verschoven draaggolf · <b>altijd aan</b> = in bijna elke ronde: ATIS/VOLMET, of een stoorpiekje van de dongle (even luisteren) · Klik op een regel om te luisteren (verzamelen stopt dan).</div>
+    <div style="font-size:16px;color:#bdbdbd;margin:8px 0 10px">1. START &nbsp;·&nbsp; 2. laat het een tijdje lopen (je hoort dan niets) &nbsp;·&nbsp; 3. STOP &nbsp;·&nbsp; 4. KOPIEER VOOR ARC260 en in ARC260 plakken met Ctrl+V</div>
     <div id="lvVoortgang" style="height:6px;background:#1d1e1f;border-radius:3px;margin-bottom:8px"><div id="lvBalk" style="height:6px;width:0;background:#c58cff;border-radius:3px"></div></div>
     <div id="lvTekst" style="font-size:16px;margin-bottom:6px">–</div>
-    <div style="max-height:52vh;overflow:auto"><table class="tabel"><thead><tr><th>Scanner-frequentie</th><th>Kanaalnaam</th><th>Gezien</th><th>Max S/N≈</th><th>Laatst</th><th></th></tr></thead><tbody id="lvLijst"></tbody></table></div>
+    <div style="max-height:52vh;overflow:auto"><table class="tabel"><thead><tr><th>Frequentie voor de scanner</th><th>Kanaal</th><th>Gezien</th></tr></thead><tbody id="lvLijst"></tbody></table></div>
   </div>
 </div>
 
@@ -1985,14 +1983,10 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     $('lvTekst').textContent = d.rondes ? `${d.lijst.length} kanalen gevonden in ${d.rondes} rondes` + (d.start ? ` (sinds ${d.start})` : '') + (d.aan ? '' : ' · gestopt')
       : (d.aan ? 'Eerste ronde bezig…' : 'Nog niets verzameld. Kies BAND LUCHTVAART (AM), sluit de antenne voor VHF aan en klik op START.');
     const lijst = [...d.lijst];
-    if (lvSort === 'n') lijst.sort((a, b) => b.gezien - a.gezien);
     const mx = Math.max(1, d.rondes);
     $('lvLijst').innerHTML = lijst.map(r => `<tr class="rij" data-f="${r.f}"><td><b>${r.arc}</b></td>
-      <td>${esc(r.naam || '?')}${r.soort === 'offset' ? ' <span style="color:#ffb347" title="Draaggolf ' + (r.afw > 0 ? '+' : '') + r.afw + ' Hz naast het 25 kHz-kanaal">offset</span>' : ''}${r.vast ? ' <span style="color:#7a7a7a">altijd aan</span>' : ''}</td>
-      <td><span class="balk" style="width:${Math.round(r.gezien / mx * 120)}px"></span> ${r.gezien}×</td>
-      <td>${r.sn > 0 ? r.sn.toFixed(0) + ' dB' : '<span style="color:#7a7a7a">&lt;0</span>'}</td>
-      <td style="color:#9a9a9a">${esc((r.laatst || '').slice(11))}</td>
-      <td><button class="minik" data-mem="${r.f}" data-naam="${esc(r.naam || '')}">+MEM</button></td></tr>`).join('');
+      <td>${esc(r.naam || '?')}</td>
+      <td><span class="balk" style="width:${Math.round(r.gezien / mx * 120)}px"></span> ${r.gezien}×</td></tr>`).join('');
   }
   $('scanLv').onclick = () => { open('lvScherm'); lvLaad(); };
   $('lvSluit').onclick = () => { dicht('lvScherm'); clearTimeout(lvTimer); };
@@ -2002,20 +1996,13 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (r.fout) $('lvTekst').textContent = r.fout;
     setTimeout(lvLaad, 300);
   };
-  $('lvWis').onclick = async () => { if (!confirm('Verzamellijst wissen en opnieuw beginnen?')) return; await lvPost({actie: 'wis'}); lvLaad(); };
-  $('lvCsv').onclick = async () => { const r = await lvPost({actie: 'csv'}); $('lvTekst').textContent = r.ok ? 'Opgeslagen: ' + r.pad : 'Opslaan lukte niet'; };
+  $('lvWis').onclick = async () => { if (!confirm('Nieuwe lijst beginnen? De oude lijst is dan weg.')) return; await lvPost({actie: 'wis'}); lvLaad(); };
   $('lvArc').onclick = async () => {
     const r = await lvPost({actie: 'arc'});
     try { await navigator.clipboard.writeText(r.tekst); $('lvTekst').textContent = 'Gekopieerd: ' + (r.tekst ? r.tekst.split('\n').length : 0) + ' regels (frequentie · kanaalnaam · AM) – plak ze in ARC260 of Excel met Ctrl+V'; }
     catch (e) { $('lvTekst').textContent = 'Kopiëren naar het klembord lukte niet'; }
   };
-  $('lvSorteer').onclick = () => { lvSort = lvSort === 'f' ? 'n' : 'f'; $('lvSorteer').textContent = 'SORTEER: ' + (lvSort === 'f' ? 'FREQUENTIE' : 'VAAKST'); lvToon(); };
   $('lvLijst').addEventListener('click', async e => {
-    const m = e.target.closest('[data-mem]');
-    if (m){ e.stopPropagation();
-      await fetch('/mem', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({actie: 'toevoegen', f: +m.dataset.mem, mode: 'AM', bw: 6000, naam: m.dataset.naam ? 'Luchtvaart ' + m.dataset.naam : ''})}).catch(() => {});
-      m.textContent = '✓'; m.disabled = true; return; }
     const rij = e.target.closest('tr[data-f]');
     if (!rij) return;
     if (lvData && lvData.aan) await lvPost({actie: 'stop'});

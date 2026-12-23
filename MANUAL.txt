@@ -279,18 +279,17 @@ A scanner program such as ARC260 wants the real frequency (6 decimals).
 - Choose BAND AIRBAND (mode AM) and STEP 8.33 kHz. Hover over the band name
   on the display for the channel name and the real frequency.
 - SCAN shows the channel name in the column Channel.
-- COLLECT (button in the SCAN window, only in the airband): EasyDX searches the
-  whole band over and over (about 10 s per round) and keeps track per channel
-  of how often something was heard. Aircraft talk briefly, so leave it running
-  for an evening. You hear nothing while collecting; tuning stops it.
-  The list is kept, also after closing EasyDX.
-- "always on" = heard in almost every round: ATIS/VOLMET, or a spur of the
-  dongle (have a listen). "offset" = old 25 kHz channel with a shifted carrier
-  (several transmitters just apart, e.g. an area control sector). The display
-  then shows e.g. "125.000 OFFSET"; in the scanner simply enter 125.000000.
-- SAVE CSV puts the list in the folder luchtvaart (opens in Excel).
-  COPY FOR ARC260 puts frequency, channel name and AM on the clipboard,
-  separated by tabs.
+- COLLECT (button in the SCAN window, only in the airband) searches the whole
+  band over and over (about 10 s per round) and keeps track of which channels
+  are used. This is how:
+  1. START
+  2. let it run for a while, an evening is fine (you hear nothing meanwhile)
+  3. STOP
+  4. COPY FOR ARC260 and paste the lines into ARC260 with Ctrl+V.
+  NEW LIST starts again. The list is kept, also after closing.
+- A channel with a shifted carrier (several transmitters just apart, e.g. an
+  area control sector) is shown on the display as "125.000 OFFSET"; in the
+  scanner simply enter 125.000000.
 You need an antenna for VHF; a loop for medium wave does not work here.
 
 
@@ -347,6 +346,10 @@ It says "other USB port".
 It says "rtlsdr.dll not found".
   You are starting EasyDX from a wrong or incomplete folder. Unzip the zip
   again completely and start EasyDX.exe from that folder.
+
+I hear nothing through my (Bluetooth) headphones.
+  In Windows choose the headphones under Settings > System > Sound > Output.
+  EasyDX follows by itself within a few seconds.
 
 I hear nothing.
   Check that VOL is above 0 and that Windows sound is on.

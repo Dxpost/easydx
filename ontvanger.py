@@ -34,6 +34,7 @@ import rotor
 import tropo
 import geluid2
 import luchtvaart
+import geluidwissel
 from rtlsdr_dll import RtlSdr, SdrFout, TUNERS, lijst_dongles
 
 from paden import BASIS as HIER, BRON
@@ -47,7 +48,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.12"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.13"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -2363,10 +2364,53 @@ def main():
         print(audio_fout)
 
     def audio_bewaker():
-        """Geluidskaart weggevallen (USB-headset eruit, …)? Elke 5 s opnieuw proberen."""
+        """Geluidskaart weggevallen (USB-headset eruit, …)? Elke 5 s opnieuw proberen.
+        Sinds 1.16.13 ook: kiest Windows een andere standaarduitgang (bluetooth-koptelefoon
+        verbonden terwijl EasyDX draait), dan gaat het geluid mee (elke 3 s gekeken)."""
         nonlocal stream
+        try:
+            vorig_id = geluidwissel.standaard_id()
+        except Exception:  # noqa: BLE001
+            vorig_id = None
+        tel = 0
         while True:
-            time.sleep(5)
+            time.sleep(1)
+            tel += 1
+            if tel % 3 == 0:
+                try:
+                    nu_id = geluidwissel.standaard_id()
+                except Exception:  # noqa: BLE001
+                    nu_id = None
+                if nu_id and vorig_id and nu_id != vorig_id:
+                    print(t("Andere geluidsuitgang gekozen in Windows – het geluid gaat mee.",
+                            "Different audio output chosen in Windows – the audio follows."))
+                    uit2 = globals().get("UIT2")
+                    lock = getattr(uit2, "lock", None)
+                    if lock:
+                        lock.acquire()
+                    try:
+                        try:
+                            if stream is not None:
+                                stream.stop()
+                                stream.close()
+                        except Exception:  # noqa: BLE001
+                            pass
+                        stream = None
+                        if uit2 is not None:
+                            uit2._sluit()
+                        geluidwissel.herstart_geluidslaag()
+                        stream, fout = start_audio(abuf)
+                        if fout:
+                            print(fout)
+                        if uit2 is not None and uit2.naam:
+                            uit2._open()
+                    finally:
+                        if lock:
+                            lock.release()
+                if nu_id:
+                    vorig_id = nu_id
+            if tel % 5:
+                continue
             try:
                 ok = stream is not None and stream.active
             except Exception:  # noqa: BLE001
