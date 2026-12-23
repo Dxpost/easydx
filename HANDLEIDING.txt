@@ -128,6 +128,9 @@ BEDIENING IN HET KORT
 - Op FM: RDS (zendernaam, radiotekst) en de zendmast met afstand en richting.
   Staat een frequentie in je DX-logboek, dan toont de ZENDER-regel die zender.
   Geeft RDS een andere naam, dan gaat RDS voor ("... niet in logboek").
+  Wisselt de zender steeds van naam (lopende zendernaam, veel piraten doen dat),
+  dan toont EasyDX steeds het hele woord; wijs met de muis naar de naam voor
+  alle woorden van de laatste anderhalve minuut.
 - Op FM: klik op MPX in de ZWAAI-regel voor het spectrum van het FM-signaal
   (mono, pilot 19 kHz, stereo en RDS op 57 kHz).
 

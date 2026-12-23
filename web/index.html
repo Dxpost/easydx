@@ -746,7 +746,9 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   const rdsNorm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   function logRds(){
     const r = st.rds, a = (st.logtx && (st.logtx.alle && st.logtx.alle.length ? st.logtx.alle : [st.logtx])) || [];
-    const ps = rdsNorm(r && r.ps), rt = rdsNorm(r && r.rt);
+    // lopende zendernaam (1.16.15): alle woorden van de laatste 90 s tellen mee
+    const lop = (r && r.ps_lopend) || [];
+    const ps = rdsNorm([r && r.ps].concat(lop).join(' ')), rt = rdsNorm(r && r.rt);
     if (!r || ps.length < 3 || !a.length) return null;
     const past = t => {
       const n = rdsNorm(t.station); if (n.length < 3) return false;
@@ -754,7 +756,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       return String(t.station || '').toLowerCase().split(/[^a-z0-9]+/).some(w => w.length >= 4 && !/^(radio|fm)$/.test(w) && (ps.includes(w) || rt.includes(w)));
     };
     const goed = a.filter(past);
-    return goed.length ? {t: goed[0]} : {anders: r.ps.trim().replace(/\*+$/, '').trim()};
+    const naam = lop.length ? lop.filter(w => /[A-Za-z]{3}/.test(w)).slice(0, 3).join(' ') || r.ps.trim() : r.ps.trim();
+    return goed.length ? {t: goed[0]} : {anders: naam.replace(/\*+$/, '').trim()};
   }
   function logToon(){
     const a = (st.logtx && st.logtx.alle) || [];
@@ -1004,6 +1007,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       $('dFiltLab').textContent = 'RDS:';
       if (r.ps || r.rt){
         rdsToon(r.ps || '…', r.pty, r.rt);
+        const lt = (r.ps_lopend || []).length ? 'Lopende zendernaam: ' + r.ps_lopend.join(' · ') : '';
+        if ($('rPs') && $('rPs').title !== lt) $('rPs').title = lt;
         $('dStoring').style.color = '#f2f2f2';
       } else {
         $('dStoring').textContent = r.sync ? 'ontvangen…' : 'geen RDS';

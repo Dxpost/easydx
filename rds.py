@@ -98,6 +98,8 @@ class RdsDecoder:
         self.ps_compleet = False
         self.ps_stem = [{} for _ in range(4)]   # stemmen per stukje zendernaam
         self.ps_schoon = [set() for _ in range(4)]
+        self.ps_reeks = []              # foutloze stukjes 0,1,2,3 achter elkaar = één complete naam
+        self.ps_woorden = []            # (tijd, naam) van de laatste complete namen (lopende PS)
         self.pi_kand = None
         self._rt_leeg()
         self.rt_ab = None
@@ -246,6 +248,7 @@ class RdsDecoder:
             twee = teken(d >> 8) + teken(d & 0xFF)
             # foutloze groep telt vol, met reparaties half
             self._ps_stem(seg, twee, 1.0 if cb == 0 and cd <= 2 else 0.5, cb == 0 and cd == 0)
+            self._ps_reeks(seg, twee, cb == 0 and cd == 0)
         elif gtype == 2:                           # radiotekst
             ab = (b >> 4) & 1
             if self.rt_ab is not None and ab != self.rt_ab:
@@ -322,6 +325,42 @@ class RdsDecoder:
         elif not self.ps_compleet:
             self.ps_tekst = "".join(self.ps)   # allereerste keer: laten zien wat er al is
 
+    def _ps_reeks(self, seg, twee, schoon):
+        """Lopende zendernaam (sinds 1.16.15): veel zenders, vooral piraten, laten de 8 tekens steeds
+        wisselen ("STROBAAL" -> "  FM  " -> "DEDEMS" ...). Het stemmen per stukje mengde dan soms
+        stukjes van twee woorden ("06AAEM", Jan 23 dec, 96,5 MHz). Komen de stukjes 0, 1, 2 en 3
+        foutloos direct na elkaar binnen, dan horen ze bij hetzelfde woord: dat woord meteen tonen,
+        net als de TEF."""
+        if not schoon:
+            self.ps_reeks = []
+            return
+        if seg == 0:
+            self.ps_reeks = [twee]
+        elif len(self.ps_reeks) == seg:
+            self.ps_reeks.append(twee)
+        else:
+            self.ps_reeks = []
+            return
+        if len(self.ps_reeks) < 4:
+            return
+        naam = "".join(self.ps_reeks)
+        self.ps_reeks = []
+        self.ps = list(naam)
+        self.ps_ok = [True] * 4
+        self.ps_stem = [{naam[i * 2:i * 2 + 2]: 2.0} for i in range(4)]   # stemmen gaan vanaf hier verder
+        self.ps_schoon = [{naam[i * 2:i * 2 + 2]} for i in range(4)]
+        self.ps_tekst = naam
+        self.ps_compleet = True
+        nu = time.time()
+        self.ps_woorden = [(t, w) for t, w in self.ps_woorden if nu - t < 90 and w != naam] + [(nu, naam)]
+        self.ps_woorden = self.ps_woorden[-12:]
+
+    def ps_lopend(self):
+        """De woorden van een lopende zendernaam (laatste 90 s, in volgorde), of [] als de naam vast is."""
+        nu = time.time()
+        w = [n.strip() for t, n in self.ps_woorden if nu - t < 90 and n.strip()]
+        return w if len(w) >= 2 else []
+
     def _rt_leeg(self):
         self.rt = [" "] * 64
         self.rt_ok = [False] * 16
@@ -335,6 +374,8 @@ class RdsDecoder:
         self.ps_compleet = False
         self.ps_stem = [{} for _ in range(4)]
         self.ps_schoon = [set() for _ in range(4)]
+        self.ps_reeks = []
+        self.ps_woorden = []
         self._rt_leeg()
         self.rt_ab = None
         self.rt_tekst = ""
@@ -352,6 +393,7 @@ class RdsDecoder:
         return {
             "pi": f"{self.pi:04X}" if self.pi is not None else "",
             "ps": self.ps_tekst.strip(),
+            "ps_lopend": self.ps_lopend(),
             "rt": self.rt_tekst,
             "pty": PTY[self.pty] if self.pi is not None else "",
             "tp": self.tp,

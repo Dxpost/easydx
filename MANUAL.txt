@@ -128,6 +128,9 @@ OPERATION IN SHORT
 - On FM: RDS (station name, radio text) and the transmitter site with distance
   and bearing. If a frequency is in your DX log, the STATION line shows that
   station. If RDS gives a different name, RDS wins ("... not in log").
+  If the station keeps changing its name (scrolling name, many pirates do this),
+  EasyDX always shows the whole word; point at the name for all words of the
+  last minute and a half.
 - On FM: click MPX in the DEVIATION line for the spectrum of the FM signal
   (mono, pilot 19 kHz, stereo and RDS at 57 kHz).
 

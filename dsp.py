@@ -851,13 +851,15 @@ class DemoBron:
         def blok(data, off):
             return [(w >> i) & 1 for w in [(data << 10) | (rds_mod.crc(data) ^ rds_mod.OFFSET[off])] for i in range(25, -1, -1)]
         pi, pty = 0x8201, 10
-        ps = "DEMO FM "
         rt = "EasyDX demo - stereo + RDS test".ljust(64)
         bits = []
-        for seg in range(4):
-            b = (0 << 12) | (pty << 5) | (1 << 3) | seg
-            d = (ord(ps[seg * 2]) << 8) | ord(ps[seg * 2 + 1])
-            bits += blok(pi, "A") + blok(b, "B") + blok(0xE0CD, "C") + blok(d, "D")
+        # lopende zendernaam (zoals veel piraten): drie woorden na elkaar, elk 3x heel uitgezonden
+        for ps in ("DEMO FM ", " EASYDX ", "RDS TEST"):
+            for _ in range(3):
+                for seg in range(4):
+                    b = (0 << 12) | (pty << 5) | (1 << 3) | seg
+                    d = (ord(ps[seg * 2]) << 8) | ord(ps[seg * 2 + 1])
+                    bits += blok(pi, "A") + blok(b, "B") + blok(0xE0CD, "C") + blok(d, "D")
         for seg in range(16):
             b = (2 << 12) | (pty << 5) | seg
             c = (ord(rt[seg * 4]) << 8) | ord(rt[seg * 4 + 1])

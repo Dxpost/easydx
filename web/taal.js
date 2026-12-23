@@ -394,6 +394,7 @@
   // patronen voor teksten met getallen of namen erin ({} = wordt zelf ook vertaald)
   const P = [
     ['LUCHTVAART {}', 'AIRBAND {}'],
+    ['Lopende zendernaam: {}', 'Scrolling station name: {}'],
     ['{} OFFSET', '{} OFFSET'],
     ['Waarschijnlijk 25 kHz-kanaal {} met verschoven draaggolf (offset, {} kHz): meerdere zenders net naast elkaar · in de scanner {} zetten', 'Probably 25 kHz channel {} with an offset carrier ({} kHz): several transmitters just apart · enter {} in the scanner'],
     ['{} kanalen gevonden in {} rondes (sinds {})', '{} channels found in {} rounds (since {})'],
