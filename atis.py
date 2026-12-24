@@ -95,6 +95,7 @@ def _marifoon_lijst():
 
 MARIFOON = _marifoon_lijst()                     # [(frequentie, naam)], op frequentie
 PMR446 = [(446_006_250 + 12_500 * (n - 1), str(n)) for n in range(1, 17)]   # portofoons (analoog), 16 kanalen
+LPD433 = [(433_075_000 + 25_000 * (n - 1), str(n)) for n in range(1, 70)]    # LPD-portofoons, 69 kanalen (1.16.18)
 
 
 def kanaal_naam(f_hz, lijst=MARIFOON, tol=2000):

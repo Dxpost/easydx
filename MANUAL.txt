@@ -104,8 +104,10 @@ OPERATION IN SHORT
 - Type a frequency: type digits and Enter. Below 500 = MHz (100.7 = 100.7 MHz),
   above that kHz (1008 = 1008 kHz). Long wave: a whole number from 148 to
   284 without a decimal point is kHz (225 = 225 kHz); MHz there always has one.
-- Channels (CB, MARINE, PMR446): STEP CHANNEL jumps from channel to channel
-  and the display shows the number (e.g. MARINE CHANNEL 16, PMR CHANNEL 3).
+- Channels (CB, MARINE, PMR446, LPD433): STEP CHANNEL jumps from channel to
+  channel and the display shows the number (e.g. MARINE CHANNEL 16, PMR
+  CHANNEL 3, LPD CHANNEL 12). LPD433 (69 channels, 433.075-434.775 MHz) lies
+  in the middle of the 70cm band; there the display shows the LPD channels.
   In those bands you can also type the channel number (16 and Enter). On
   marine VHF the numbers alternate in frequency order (60, 1, 61, 2 ...).
   SHORE is, on duplex channels, the frequency the shore station talks on.

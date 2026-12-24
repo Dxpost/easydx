@@ -414,7 +414,7 @@
     ['Overgeslagen: {} deze sessie, {} altijd', 'Skipped: {} this session, {} always'],
     ['Herkend: {}', 'Detected: {}'],
     ['CB KANAAL {}', 'CB CHANNEL {}'], ['MARIFOON KANAAL {} WAL', 'MARINE CHANNEL {} SHORE'], ['MARIFOON KANAAL {}', 'MARINE CHANNEL {}'], ['SCHEEPVAART · SPRAAK {}', 'MARITIME HF · VOICE {}'], ['SCHEEPVAART · {}', 'MARITIME HF · {}'],
-    ['PMR KANAAL {}', 'PMR CHANNEL {}'],
+    ['PMR KANAAL {}', 'PMR CHANNEL {}'], ['LPD KANAAL {}', 'LPD CHANNEL {}'],
     ['{} vermelding(en) op deze frequentie (± 1 kHz) · nu {} UTC ({}) · ● = volgens het schema nu in de lucht, – = geen uitzendtijden bekend', '{} listing(s) on this frequency (± 1 kHz) · now {} UTC ({}) · ● = on air now according to the schedule, – = no broadcast times known'],
     ['{} vermelding(en) op deze frequentie (± 1 kHz) · nu {} UTC ({}) · ● = volgens het schema nu in de lucht, – = geen uitzendtijden bekend · {} niet nu (knop OOK NIET NU)', '{} listing(s) on this frequency (± 1 kHz) · now {} UTC ({}) · ● = on air now according to the schedule, – = no broadcast times known · {} not now (button ALSO NOT NOW)'],
     ['Rotor naar {}° ({})', 'Rotator to {}° ({})'],

@@ -724,7 +724,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW','RTTY'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
         BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,8333,9000,10000,12500,25000,50000,100000];
   const stapTxt = s => s === 8333 ? '8,33 kHz' : s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
-  const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MIL LUCHTVAART','MARIFOON','SCHEEPVAART','PMR446'];
+  const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MIL LUCHTVAART','MARIFOON','SCHEEPVAART','PMR446','LPD433'];
   const rot = (id, deg) => $(id).style.transform = `rotate(${deg}deg)`;
   // signaalsterkte in dBm, dBµV of S-punten; keuze bewaard in de browser
   const EENHEDEN = ['dbm', 'dbuv', 's'];
@@ -1192,6 +1192,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (st.band === 'CB') $('dBand').textContent = st.cb ? 'CB KANAAL ' + st.cb : 'CB';
     if (st.band === 'MARIFOON' && st.vhf_kanaal) $('dBand').textContent = 'MARIFOON KANAAL ' + st.vhf_kanaal;
     if (st.band === 'PMR446' && st.vhf_kanaal) $('dBand').textContent = 'PMR KANAAL ' + st.vhf_kanaal;
+    if (st.band === 'LPD433' && st.vhf_kanaal) $('dBand').textContent = 'LPD KANAAL ' + st.vhf_kanaal;
     if (st.band === 'SCHEEPVAART' && st.zee_kanaal) $('dBand').textContent = 'SCHEEPVAART · ' + st.zee_kanaal;
     if (st.band === 'LUCHTVAART'){        // 8,33 kHz-kanaalnaam (niet de echte frequentie)
       $('dBand').textContent = st.lv ? 'LUCHTVAART ' + st.lv : (st.lv_off ? st.lv_off[0] + ' OFFSET' : 'LUCHTVAART');
@@ -1299,7 +1300,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (kies.style.display !== 'none' && kies.dataset.cmd === cmd){ kiesDicht(); return; }
     if (!kiesLijst){ try { kiesLijst = await (await fetch('/banden')).json(); } catch (e) { stuur(cmd, {dir: 1}); return; } }
     if (cmd === 'stap'){
-      const naam = v => ((st.band === 'CB' && v === 10000) || (st.band === 'MARIFOON' && v === 25000) || (st.band === 'PMR446' && v === 12500)) ? 'KANAAL' : stapTxt(v);
+      const naam = v => ((st.band === 'CB' && v === 10000) || (st.band === 'MARIFOON' && v === 25000) || (st.band === 'PMR446' && v === 12500) || (st.band === 'LPD433' && v === 25000)) ? 'KANAAL' : stapTxt(v);
       kies.innerHTML = `<div style="margin-bottom:8px;color:#9a9a9a">STAP kiezen</div><div style="display:flex;flex-direction:column;gap:4px;min-width:120px">` +
         kiesLijst.stappen.map(v => `<button class="lknop kiesKnop" data-naar="${v}" style="font-size:13px;padding:3px 10px${v === st.stap ? ';background:#2b6cb0;border-color:#9cc3f0' : ''}">${naam(v)}</button>`).join('') + '</div>';
     }
@@ -2760,12 +2761,12 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if ($('freqInvoer')) return;
     const i = document.createElement('input');
     i.id = 'freqInvoer'; i.inputMode = 'decimal'; i.setAttribute('aria-label','Frequentie in kHz of MHz');
-    i.placeholder = (st && ['CB', 'MARIFOON', 'PMR446'].includes(st.band)) ? 'kHz / MHz / kanaal' : 'kHz / MHz'; i.value = start || '';
+    i.placeholder = (st && ['CB', 'MARIFOON', 'PMR446', 'LPD433'].includes(st.band)) ? 'kHz / MHz / kanaal' : 'kHz / MHz'; i.value = start || '';
     const vak = $('freqVak'); vak.style.display='none'; vak.parentNode.insertBefore(i, vak);
     i.focus();
     let gedaan = false;
     const klaar = ok => { if (gedaan) return; gedaan = true; if (ok){ const k = parseFloat(i.value.replace(',','.'));
-        const kanaalBand = st && ['CB', 'MARIFOON', 'PMR446'].includes(st.band);
+        const kanaalBand = st && ['CB', 'MARIFOON', 'PMR446', 'LPD433'].includes(st.band);
         const fIn = k > 0 ? Math.round(isKhz(i.value, k) ? k*1000 : k*1e6) : 0;
         // CB / marifoon / PMR446: een kanaalnummer (1 of 2 cijfers, CB ook 19A) mag je ook intypen
         if (kanaalBand && /^\s*\d{1,2}a?\s*$/i.test(i.value)) stuur('kanaal', {k: i.value.trim(), f: fIn});

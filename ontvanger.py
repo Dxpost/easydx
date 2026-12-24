@@ -104,7 +104,9 @@ BANDEN = [
     ("DAB", 174_000_000, 240_000_000, 174_928_000, 10000, "DAB"),
     # militaire luchtvaart (UHF, AM, 25 kHz-raster; sinds 1.16.17). Na DAB in de lijst: 225-240 MHz blijft DAB
     ("MIL LUCHTVAART", 225_000_000, 400_000_000, 243_000_000, 25000, "AM"),
-    ("70cm HAM", 430_000_000, 440_000_000, 433_500_000, 12500, "FM"),
+    ("70cm HAM", 430_000_000, 440_000_000, 432_500_000, 12500, "FM"),   # start niet in LPD (433,075-434,775)
+    # LPD433 (sinds 1.16.18): ligt binnen 70cm; daar wint de kleinste band (zie band_index)
+    ("LPD433", 433_075_000, 434_775_000, 433_075_000, 25000, "FM"),
     ("PMR446", 446_000_000, 446_200_000, 446_006_250, 12500, "FM"),
     # scheepvaart op LG/MG/KG (sinds 1.16.18): NAVTEX, DSC en de spraak-noodkanalen. Alleen de kanalen
     # zelf horen bij deze band (ze liggen allemaal tussen de omroepbanden in); STAP KANAAL springt ertussen
@@ -154,6 +156,8 @@ def kanaal_lijst(f, stap):
         return atis.MARIFOON
     if b == "PMR446" and stap == 12500:
         return atis.PMR446
+    if b == "LPD433" and stap == 25000:
+        return atis.LPD433
     if b == "SCHEEPVAART" and stap == navtex.STAP_KANAAL:
         return [(fk, n) for fk, n, _m in navtex.SCHEEPVAART]
     return None
@@ -162,7 +166,7 @@ def kanaal_lijst(f, stap):
 def vhf_kanaal(f):
     """Kanaalnaam op de marifoon of PMR446 (ook zonder STAP KANAAL), anders None."""
     b = band_naam(f)
-    lijst = atis.MARIFOON if b == "MARIFOON" else atis.PMR446 if b == "PMR446" else None
+    lijst = atis.MARIFOON if b == "MARIFOON" else atis.PMR446 if b == "PMR446" else atis.LPD433 if b == "LPD433" else None
     return (atis.kanaal_naam(f, lijst, 1000) or None) if lijst else None
 
 
@@ -174,7 +178,7 @@ def kanaal_f(f, naam):
         if naam.isdigit() and int(naam) in CB_KANALEN:
             return CB_KANALEN[int(naam)]
         return CB_TUSSEN.get(naam)
-    lijst = atis.MARIFOON if b == "MARIFOON" else atis.PMR446 if b == "PMR446" else []
+    lijst = atis.MARIFOON if b == "MARIFOON" else atis.PMR446 if b == "PMR446" else atis.LPD433 if b == "LPD433" else []
     for fk, n in lijst:
         if n == naam:
             return fk
@@ -535,14 +539,22 @@ def f_txt(f):
 
 
 def band_index(f):
+    """Band waar f in ligt; liggen er twee over elkaar (DAB/MIL LUCHTVAART, 70cm/LPD433), dan de kleinste."""
+    best = None
     for i, b in enumerate(BANDEN):
         if b[1] <= f <= b[2] and (b[0] != "SCHEEPVAART" or navtex.kanaal(f)):
-            return i
-    return None
+            if best is None or b[2] - b[1] < BANDEN[best][2] - BANDEN[best][1]:
+                best = i
+    return best
 
 
 def volgende_band(f, richting):
     gewoon = [i for i, b in enumerate(BANDEN) if b[0] != "SCHEEPVAART"]   # die kies je in het bandvenster
+    nu = band_index(f)
+    if nu in gewoon:                    # in een band: naar de buurband (op volgorde van beginfrequentie)
+        op_volgorde = sorted(gewoon, key=lambda i: (BANDEN[i][1], i))
+        k = op_volgorde.index(nu) + (1 if richting > 0 else -1)
+        return op_volgorde[min(max(k, 0), len(op_volgorde) - 1)]
     if richting > 0:
         for i in gewoon:
             if BANDEN[i][1] > f:

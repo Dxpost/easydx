@@ -104,8 +104,10 @@ BEDIENING IN HET KORT
 - Frequentie intypen: typ cijfers en Enter. Onder 500 = MHz (100.7 = 100,7 MHz),
   daarboven kHz (1008 = 1008 kHz). Langegolf: een heel getal van 148 tot 284
   zonder komma is kHz (225 = 225 kHz); MHz in dat gebied altijd met komma.
-- Kanalen (CB, MARIFOON, PMR446): STAP KANAAL springt van kanaal naar kanaal
-  en het display toont het nummer (bijv. MARIFOON KANAAL 16, PMR KANAAL 3).
+- Kanalen (CB, MARIFOON, PMR446, LPD433): STAP KANAAL springt van kanaal naar
+  kanaal en het display toont het nummer (bijv. MARIFOON KANAAL 16, PMR
+  KANAAL 3, LPD KANAAL 12). LPD433 (69 kanalen, 433,075-434,775 MHz) ligt
+  midden in de 70cm-band; daar toont het display de LPD-kanalen.
   In die banden mag je ook het kanaalnummer intypen (16 en Enter). Op de
   marifoon lopen de nummers op frequentie om en om (60, 1, 61, 2 ...). WAL is
   bij duplexkanalen de frequentie waarop de walpost terugpraat.
