@@ -724,7 +724,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW','RTTY'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
         BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,8333,9000,10000,12500,25000,50000,100000];
   const stapTxt = s => s === 8333 ? '8,33 kHz' : s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
-  const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MARIFOON','PMR446'];
+  const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MIL LUCHTVAART','MARIFOON','PMR446'];
   const rot = (id, deg) => $(id).style.transform = `rotate(${deg}deg)`;
   // signaalsterkte in dBm, dBµV of S-punten; keuze bewaard in de browser
   const EENHEDEN = ['dbm', 'dbuv', 's'];

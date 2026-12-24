@@ -31,7 +31,7 @@
     // display
     'FILTERS:': 'FILTERS:', 'BRON:': 'SOURCE:', 'ZENDER:': 'STATION:', 'STORINGSMETER:': 'NOISE METER:',
     'ZWAAI:': 'DEVIATION:', 'MODULATIE:': 'MODULATION:', 'geen ruisfilters aan': 'no noise filters on',
-    'LG': 'LW', 'MG': 'MW', 'KG': 'SW', 'Omroep LG / MG / KG': 'Broadcast LW / MW / SW', 'LUCHTVAART': 'AIRBAND', 'MARIFOON': 'MARINE', 'KANAAL': 'CHANNEL',
+    'LG': 'LW', 'MG': 'MW', 'KG': 'SW', 'Omroep LG / MG / KG': 'Broadcast LW / MW / SW', 'LUCHTVAART': 'AIRBAND', 'MIL LUCHTVAART': 'MIL AIRBAND', 'MARIFOON': 'MARINE', 'KANAAL': 'CHANNEL',
     'Ontvanger': 'Receiver', 'Stap': 'Step', 'Signaal': 'Signal', 'Stereo': 'Stereo', 'stereo zwak': 'weak stereo',
     'Programmasoort': 'Programme type', 'Radiotekst': 'Radio text', 'Tekst': 'Text', 'Morse': 'Morse',
     'Zendmast': 'Transmitter site', 'Misschien': 'Maybe', 'Past bij de rotorstand': 'Matches the rotator position', 'Volume': 'Volume', 'Scanner': 'Scanner',

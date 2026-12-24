@@ -296,6 +296,9 @@ A scanner program such as ARC260 wants the real frequency (6 decimals).
 - A channel with a shifted carrier (several transmitters just apart, e.g. an
   area control sector) is shown on the display as "125.000 OFFSET"; in the
   scanner simply enter 125.000000.
+- MIL AIRBAND (on the BAND knob): military aviation on UHF, 240-400 MHz,
+  in AM with step 25 kHz. The squelch works here too. Between 225 and
+  240 MHz there is DAB+; choose AM yourself there.
 You need an antenna for VHF; a loop for medium wave does not work here.
 
 

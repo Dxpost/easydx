@@ -48,7 +48,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.16"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.17"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -101,6 +101,8 @@ BANDEN = [
     ("2m HAM", 144_000_000, 146_000_000, 145_500_000, 12500, "FM"),
     ("MARIFOON", 156_000_000, 162_025_000, 156_800_000, 25000, "FM"),
     ("DAB", 174_000_000, 240_000_000, 174_928_000, 10000, "DAB"),
+    # militaire luchtvaart (UHF, AM, 25 kHz-raster; sinds 1.16.17). Na DAB in de lijst: 225-240 MHz blijft DAB
+    ("MIL LUCHTVAART", 225_000_000, 400_000_000, 243_000_000, 25000, "AM"),
     ("70cm HAM", 430_000_000, 440_000_000, 433_500_000, 12500, "FM"),
     ("PMR446", 446_000_000, 446_200_000, 446_006_250, 12500, "FM"),
 ]
