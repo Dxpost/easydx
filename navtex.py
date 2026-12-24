@@ -14,7 +14,7 @@ import os
 import time
 
 import numpy as np
-from scipy.signal import firwin
+from scipy.signal import firwin, lfilter
 
 import atis
 import paden
@@ -85,12 +85,39 @@ def is_dsc_hf(f):
 class FskIngang:
     """48 kHz complex -> toonfrequentie (Hz t.o.v. de afgestemde frequentie) op 800 Hz."""
 
-    def __init__(self):
-        self.h = firwin(481, 230, fs=FA).astype(np.float32)
+    def __init__(self, smal=True):
+        self.smal = smal                              # False: geen tweede, smal filter (DSC: korte uitzending)
+        self.h = firwin(481, 330, fs=FA).astype(np.float32)     # ± 85 Hz + tot ± 200 Hz verstemd
         self.hist = np.zeros(len(self.h) - 1, np.complex64)
         self.fase = 0
         self.vorige = np.complex64(0)
         self.nco = 0.0
+        self.y = np.zeros(0, np.complex64)            # laatste 4 s (voor het zoeken van de tonen)
+        self.af = 0.0                                 # zoveel Hz naast: daarheen schuiven vóór het smalle filter
+        self.af_fase = 0.0
+        self.h2 = firwin(41, 150, fs=FD)              # smal filter (± 150 Hz) rond het midden van de tonen
+        self.zi = np.zeros(len(self.h2) - 1, complex)
+
+    def naast(self):
+        """Hoeveel Hz het FSK-signaal naast de afgestemde frequentie ligt: het midden van de twee tonen
+        (170 Hz uit elkaar) in het spectrum van de laatste 4 s. 0 als er geen duidelijk paar is."""
+        if len(self.y) < 2 * FD:
+            return 0.0
+        n = 4096
+        P = np.abs(np.fft.fft(self.y[-n:] * np.hanning(min(n, len(self.y))), n)) ** 2
+        P = np.fft.fftshift(P)
+        f = np.fft.fftshift(np.fft.fftfreq(n, 1 / FD))
+        k = np.convolve(P, np.ones(9) / 9, mode="same")             # tonen een beetje uitsmeren
+        d = int(round(2 * SHIFT_HALF / (FD / n)))                  # 170 Hz in bins
+        paar = k[:-d] + k[d:]                                      # toon onder + toon boven
+        mid = f[:-d] + SHIFT_HALF
+        ok = np.abs(mid) <= 200
+        if not ok.any():
+            return 0.0
+        i = np.argmax(np.where(ok, paar, 0))
+        if paar[i] < 4 * np.median(paar[ok]):                      # niets dat boven de ruis uitsteekt
+            return 0.0
+        return float(mid[i])
 
     def __call__(self, b, toon=0.0):
         n = np.arange(len(b))
@@ -108,6 +135,13 @@ class FskIngang:
             return np.zeros(0, np.float32)
         ramen = np.lib.stride_tricks.sliding_window_view(x, len(self.h))[idx]
         y = ramen @ self.h[::-1]
+        self.y = np.concatenate((self.y, y))[-4 * FD:]
+        if self.af:
+            w = -2 * np.pi * self.af / FD
+            y = y * np.exp(1j * (self.af_fase + w * np.arange(len(y))))
+            self.af_fase = float((self.af_fase + w * len(y)) % (2 * np.pi))
+        if self.smal:
+            y, self.zi = lfilter(self.h2, 1, y, zi=self.zi)
         z = np.concatenate(([self.vorige], y))
         self.vorige = y[-1]
         return (np.angle(z[1:] * np.conj(z[:-1])) * FD / (2 * np.pi)).astype(np.float32)
@@ -130,6 +164,7 @@ class NavtexDecoder:
         self.goed = 0
         self.figs = False
         self.freq = 0
+        self.naast = 0.0
         self.tekst = ""                  # half ontvangen tekst hoort bij de vorige frequentie
         self.huidig = None
 
@@ -150,6 +185,7 @@ class NavtexDecoder:
             self.v0 += weg
         if self.nieuw >= FD:            # elke seconde
             self.nieuw = 0
+            self.naast = self.ingang.af = self.ingang.naast()   # verstemd? dan de tonen zelf zoeken
             try:
                 self._zoek()
             except Exception as e:  # noqa: BLE001 - een fout in de decoder mag de ontvanger niet stoppen
@@ -158,10 +194,11 @@ class NavtexDecoder:
     def _zoek(self):
         if len(self.v) < 3 * FD:
             return
+        vv = self.v
         best = None
         for p in range(SPB):
-            nbit = (len(self.v) - p) // SPB
-            blok = self.v[p:p + nbit * SPB].reshape(nbit, SPB)
+            nbit = (len(vv) - p) // SPB
+            blok = vv[p:p + nbit * SPB].reshape(nbit, SPB)
             zacht = blok[:, 1:SPB - 1].sum(axis=1)
             for inv in (False, True):
                 bits = ((zacht > 0) ^ inv).astype(np.int64)
@@ -175,8 +212,8 @@ class NavtexDecoder:
                         best = (score, p, off, c)
         score, p, off, c = best
         self.goed = round(100 * score / len(c))
-        self.sync = self.goed >= 70
-        if not self.sync:
+        if self.goed < 70:
+            self.sync = False
             return
         geldig = GELDIG[c]
         # DX en RX: een teken komt L posities later nog eens (L oneven); kies de best passende verdeling
@@ -187,7 +224,12 @@ class NavtexDecoder:
                 m = int(((c[i] == c[i + L]) & geldig[i]).sum())
                 if beste is None or m > beste[0]:
                     beste = (m, par, L)
-        _, par, L = beste
+        m, par, L = beste
+        # echte NAVTEX: bijna elk teken komt twee keer (DX en RX). Storing (bijv. 100 Hz-brom van het
+        # lichtnet) kan veel 'geldige' tekens geven, maar die herhalen zich niet
+        self.sync = m >= 0.3 * (len(c) // 2)
+        if not self.sync:
+            return
         tekens = []
         for i in range(par, len(c) - L, 2):
             t_abs = self.v0 + p + (off + 7 * i) * SPB
@@ -258,7 +300,7 @@ class NavtexDecoder:
             pass
 
     def info(self):
-        return {"sync": self.sync, "goed": self.goed, "tekst": self.tekst[-400:],
+        return {"sync": self.sync, "goed": self.goed, "naast": round(self.naast), "tekst": self.tekst[-400:],
                 "huidig": {x: y for x, y in self.huidig.items() if x != "_k"} if self.huidig else None,
                 "berichten": self.berichten[-8:]}
 
@@ -299,17 +341,28 @@ class DscHfDecoder(atis.AtisDecoder):
 
     def __init__(self):
         super().__init__()
-        self.ingang = FskIngang()
+        self.ingang = FskIngang(smal=False)
 
     def reset(self):
         super().reset()
-        self.ingang = FskIngang()
+        self.ingang = FskIngang(smal=False)
+        self.ruw = np.zeros(0, np.float32)
+
+    def _zoek(self):
+        # verstemd? het midden van de twee tonen zoeken en de hele buffer daarmee rechtzetten
+        naast = self.ingang.naast()
+        ruw = self.v
+        self.v = (-(ruw - naast) / SHIFT_HALF).astype(np.float32)   # + = lage toon = Y = 1
+        try:
+            super()._zoek()
+        finally:
+            self.v = ruw
 
     def voed_iq(self, b, toon=0.0):
         hz = self.ingang(b, toon)
         if not len(hz):
             return
-        v = (-(hz / SHIFT_HALF)).astype(np.float32)               # + = lage toon = Y = 1
+        v = hz.astype(np.float32)                   # in Hz; omrekenen in _zoek (na het zoeken van de tonen)
         self.v = np.concatenate((self.v, v))
         self.nieuw += len(v)
         if len(self.v) > self.BUF_MAX:
