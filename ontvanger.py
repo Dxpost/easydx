@@ -34,6 +34,7 @@ import rotor
 import tropo
 import geluid2
 import luchtvaart
+import navtex
 import geluidwissel
 from rtlsdr_dll import RtlSdr, SdrFout, TUNERS, lijst_dongles
 
@@ -48,7 +49,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.17"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.18"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -105,6 +106,9 @@ BANDEN = [
     ("MIL LUCHTVAART", 225_000_000, 400_000_000, 243_000_000, 25000, "AM"),
     ("70cm HAM", 430_000_000, 440_000_000, 433_500_000, 12500, "FM"),
     ("PMR446", 446_000_000, 446_200_000, 446_006_250, 12500, "FM"),
+    # scheepvaart op LG/MG/KG (sinds 1.16.18): NAVTEX, DSC en de spraak-noodkanalen. Alleen de kanalen
+    # zelf horen bij deze band (ze liggen allemaal tussen de omroepbanden in); STAP KANAAL springt ertussen
+    ("SCHEEPVAART", 490_000, 16_804_500, 518_000, navtex.STAP_KANAAL, "CW"),
 ]
 STAPPEN = [10, 100, 1000, 5000, 8333, 9000, 10000, 12500, 25000, 50000, 100000]   # 8333 = 8,33 kHz-raster (luchtvaart)
 # scanner (stoppen bij signaal, verder als het wegvalt)
@@ -150,6 +154,8 @@ def kanaal_lijst(f, stap):
         return atis.MARIFOON
     if b == "PMR446" and stap == 12500:
         return atis.PMR446
+    if b == "SCHEEPVAART" and stap == navtex.STAP_KANAAL:
+        return [(fk, n) for fk, n, _m in navtex.SCHEEPVAART]
     return None
 
 
@@ -333,6 +339,7 @@ class Staat:
                         d["f"] = next((fk for fk, _n in lijst if fk > d["f"] + 1000), lijst[0][0])
                     else:
                         d["f"] = next((fk for fk, _n in reversed(lijst) if fk < d["f"] - 1000), lijst[-1][0])
+                zee_mode(d)
             elif cmd == "tune":
                 stap = d["stap"]
                 if c.get("_scanner"):         # scanner: niet kruipen met een fijne STAP (die blijft voor bijstemmen)
@@ -371,6 +378,7 @@ class Staat:
                     else:                          # buiten band III: geen DAB meer
                         d["mode"] = "AM" if d["f"] < 30_000_000 else "FM"
                         d["bw"] = STANDAARD_BW[d["mode"]]
+                zee_mode(d)
             elif cmd == "band":
                 self.t_band = time.time()
                 i = band_index(d["f"])
@@ -399,6 +407,7 @@ class Staat:
                 d["mode"] = nieuw
                 if nieuw == "DAB":
                     d["f"] = dab.kanaal_bij(d["f"])[1]
+                zee_mode(d)
             elif cmd == "mode" and d["mode"] == "DAB":
                 return                                         # in band III blijft het DAB
             elif cmd == "mode":
@@ -527,18 +536,19 @@ def f_txt(f):
 
 def band_index(f):
     for i, b in enumerate(BANDEN):
-        if b[1] <= f <= b[2]:
+        if b[1] <= f <= b[2] and (b[0] != "SCHEEPVAART" or navtex.kanaal(f)):
             return i
     return None
 
 
 def volgende_band(f, richting):
+    gewoon = [i for i, b in enumerate(BANDEN) if b[0] != "SCHEEPVAART"]   # die kies je in het bandvenster
     if richting > 0:
-        for i, b in enumerate(BANDEN):
-            if b[1] > f:
+        for i in gewoon:
+            if BANDEN[i][1] > f:
                 return i
-        return len(BANDEN) - 1          # boven de hoogste band: daar blijven (niet rondom)
-    for i in range(len(BANDEN) - 1, -1, -1):
+        return gewoon[-1]               # boven de hoogste band: daar blijven (niet rondom)
+    for i in reversed(gewoon):
         if BANDEN[i][2] < f:
             return i
     return 0
@@ -646,6 +656,25 @@ class Naar48k:
         uit = y[self.fase::self.down]
         self.fase = (self.fase - len(y)) % self.down
         return uit.astype(np.float32)
+
+
+def zee_mode(d):
+    """Band SCHEEPVAART: bij aankomst op een kanaal de mode van dat kanaal (CW voor NAVTEX/DSC, USB voor spraak)."""
+    sk = navtex.kanaal(d["f"])
+    if sk and band_naam(d["f"]) == "SCHEEPVAART" and sk[1] != d["mode"]:
+        d["mode"] = sk[1]
+        d["bw"] = STANDAARD_BW[sk[1]]
+
+
+def scheepv_digi(s):
+    """Op een NAVTEX- of DSC-frequentie (MG/KG) lezen die decoders; de CW/RTTY-regel dan niet tonen."""
+    return s["mode"] not in ("WFM", "FM", "DAB") and (navtex.is_navtex(s["f"]) or navtex.is_dsc_hf(s["f"]))
+
+
+def is_ais(s):
+    """AIS-decoder aan: smalle FM op AIS 1 (161,975) of AIS 2 (162,025 MHz)."""
+    import ais
+    return s["mode"] == "FM" and min(abs(s["f"] - ais.AIS1), abs(s["f"] - ais.AIS2)) <= 3000
 
 
 def is_marifoon(s):
@@ -1497,13 +1526,21 @@ class Motor(threading.Thread):
             self.rx.wfm_sql = s["wfm_sql"]
             self.rx.am_sql = am_sql_hier(s) and s.get("am_sql", True)   # AM-squelch: alleen boven 30 MHz (luchtvaart)
             self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW", "RTTY")
-            self.rx.atis_aan = is_marifoon(s)
+            self.rx.ais_aan = is_ais(s)
+            self.rx.atis_aan = is_marifoon(s) and not self.rx.ais_aan
             self.rx.atis.freq = s["f"]
+            digi = s["mode"] not in ("WFM", "FM", "DAB")
+            self.rx.navtex_aan = digi and navtex.is_navtex(s["f"])
+            self.rx.dschf_aan = digi and navtex.is_dsc_hf(s["f"])
+            self.rx.navtex.freq = self.rx.dschf.freq = s["f"]
             if self.staat.cw_wis:
                 self.staat.cw_wis = False
                 self.rx.cw.wis()
                 self.rx.rtty.wis()
                 self.rx.atis.wis()
+                self.rx.ais.wis()
+                self.rx.navtex.wis()
+                self.rx.dschf.wis()
             if (s["f"], s["mode"]) != self.vorig_station:
                 self.vorig_station = (s["f"], s["mode"])
                 self.rx.nieuw_station()
@@ -1756,7 +1793,7 @@ class Motor(threading.Thread):
         return {
             "aan": s["aan"] and not uit, "f": s["f"], "band": band_naam(s["f"]),
             "band_i": band_index(s["f"]), "band_n": len(BANDEN), "cb": cb_kanaal(s["f"]),
-            "vhf_kanaal": vhf_kanaal(s["f"]), "stap_kanaal": bool(kanaal_lijst(s["f"], s["stap"])),
+            "vhf_kanaal": vhf_kanaal(s["f"]), "zee_kanaal": (navtex.kanaal(s["f"]) or [None])[0], "stap_kanaal": bool(kanaal_lijst(s["f"], s["stap"])),
             "lv": luchtvaart.naam(s["f"], 500), "lv25": luchtvaart.naam_25(s["f"], 500),
             "lv_off": luchtvaart.offset(s["f"]),
             "verzamel": self.verzamel_info(),
@@ -1781,9 +1818,13 @@ class Motor(threading.Thread):
                 "scoop": (None if not self.rx.scoop or self.rx.scoop_env is None else
                           {"env": [round(float(v), 3) for v in self.rx.scoop_env],
                            "re": [round(float(v), 3) for v in self.rx.scoop_re]})}),
-            "cw": self.rx.cw.info() if s["mode"] == "CW" and not uit else None,
-            "rtty": self.rx.rtty.info() if s["mode"] == "RTTY" and not uit else None,
-            "atis": self.rx.atis.info() if is_marifoon(s) and not uit else None,   # ATIS/DSC van schepen
+            "cw": self.rx.cw.info() if s["mode"] == "CW" and not uit and not scheepv_digi(s) else None,
+            "rtty": self.rx.rtty.info() if s["mode"] == "RTTY" and not uit and not scheepv_digi(s) else None,
+            "navtex": self.rx.navtex.info() if navtex.is_navtex(s["f"]) and s["mode"] not in ("WFM", "FM", "DAB") and not uit else None,
+            "atis": (self.rx.atis.info() if is_marifoon(s) and not is_ais(s) and not uit else
+                     self.rx.dschf.info() if navtex.is_dsc_hf(s["f"]) and s["mode"] not in ("WFM", "FM", "DAB") and not uit
+                     else None),   # ATIS/DSC van schepen (marifoon), of DSC op MG/KG
+            "ais": self.rx.ais.info() if is_ais(s) and not uit else None,            # AIS: schepen met naam en positie
             "auto_mode": s["auto_mode"], "mode_herk": self.rx.mh.laatste if self.rx.auto_mode else None,
             "tx": ((self.zdb.zoek(s["f"], rds_info["pi"], rds_info["ps"]) or STATIONS.fm_zoek(s["f"], rds_info["pi"], self.zdb.qth))
                    if rds_info and rds_info["pi"] else None),   # zendmastlijst; anders Engelse zender uit Ofcom

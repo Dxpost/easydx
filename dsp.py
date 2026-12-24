@@ -19,6 +19,8 @@ import rds as rds_mod
 import cw as cw_mod
 import rtty as rtty_mod
 import atis as atis_mod
+import ais as ais_mod
+import navtex as navtex_mod
 import modeherkenning
 from scipy.signal import firwin, upfirdn, lfilter, butter, lfilter_zi, oaconvolve
 
@@ -254,6 +256,12 @@ class Ontvanger:
         self.rtty = rtty_mod.RttyDecoder()         # telex -> tekst (alleen in RTTY-stand)
         self.atis = atis_mod.AtisDecoder()         # ATIS/DSC van schepen (alleen FM op de marifoonband)
         self.atis_aan = False
+        self.ais = ais_mod.AisDecoder()            # AIS van schepen (alleen FM op AIS 1/2)
+        self.ais_aan = False
+        self.navtex = navtex_mod.NavtexDecoder()    # NAVTEX (518/490/4209,5 kHz)
+        self.navtex_aan = False
+        self.dschf = navtex_mod.DscHfDecoder()      # DSC op MG/KG (2187,5 … 16804,5 kHz)
+        self.dschf_aan = False
         self.nco_fase = 0.0
         self.mode = None
         self.bw = None
@@ -407,6 +415,12 @@ class Ontvanger:
             return (self._wfm(self.chan(b), b) * volume).astype(np.float32)   # al stereo (n, 2)
 
         b = self.dec2(self.dec1(iq))             # 48 kHz complex, ±24 kHz
+        if self.ais_aan:
+            self.ais.voed(b)                     # AIS: eigen filter op het brede signaal
+        if self.navtex_aan:
+            self.navtex.voed(b, toon(self.mode))   # NAVTEX/DSC: eigen smal filter rond de afgestemde frequentie
+        if self.dschf_aan:
+            self.dschf.voed_iq(b, toon(self.mode))
         self._meters(b)
         if self.auto_mode:
             self.mh.voed(b, float(toon(self.mode)))
@@ -534,6 +548,9 @@ class Ontvanger:
         self.sam.reset()
         self.rtty.reset()
         self.atis.reset()
+        self.ais.reset()
+        self.navtex.reset()
+        self.dschf.reset()
         self.stereo = False
         self.stereo_b = 0.0
         self.pilot_db = 0.0
@@ -936,6 +953,47 @@ class DemoBron:
         self.atis_fase0 = float(fase[-1] % (2 * np.pi))
         return self.atis_aan_pat[i], fase
 
+    def _ais_fase(self, t):
+        """Demo-AIS op 161,975 MHz: een vrachtschip (positie + naam) en een plezierjacht, om de 4 s."""
+        if not hasattr(self, "ais_dev"):
+            A = 48_000
+            dev = np.zeros(4 * A)
+            aan = np.zeros(4 * A)
+            ms = [(0.3, {"type": 1, "mmsi": "244999801", "lat": 52.47, "lon": 5.69, "sog": 8.4, "cog": 30.0}),
+                  (1.3, {"type": 5, "mmsi": "244999801", "naam": "DEMO VAART", "roepnaam": "PD9999", "soort": 79,
+                         "bestemming": "AMSTERDAM"}),
+                  (2.3, {"type": 18, "mmsi": "244999802", "lat": 52.36, "lon": 5.60, "sog": 4.0, "cog": 210.0})]
+            for t0, m in ms:
+                bits = ais_mod.nrzi(ais_mod.maak_frame_bits(ais_mod.maak_bericht(m)))
+                f = np.diff(ais_mod.gmsk_fase(bits), prepend=0.0) * A / (2 * np.pi)
+                i = int(t0 * A)
+                dev[i:i + len(f)] = f
+                aan[i:i + len(f)] = 1
+            self.ais_dev, self.ais_aan_pat, self.ais_fase0 = dev, aan, 0.0
+        i = (t * 48_000).astype(np.int64) % len(self.ais_dev)
+        fase = self.ais_fase0 + np.cumsum(2 * np.pi * self.ais_dev[i] / FS)
+        self.ais_fase0 = float(fase[-1] % (2 * np.pi))
+        return self.ais_aan_pat[i], fase
+
+    def _fsk100_fase(self, t, soort):
+        """Demo op MG/KG, 100 bit/s FSK ± 85 Hz: NAVTEX (518 kHz) of DSC (2187,5 kHz). Bit 1 = -85 Hz."""
+        naam = "fsk_" + soort
+        if not hasattr(self, naam):
+            if soort == "navtex":
+                tekst = ("ZCZC PA01\nDEMO NAVTEX EASYDX\nNAV WARNING 1/26\nBUOY 52-30N 005-40E UNLIT\nNNNN\n")
+                bits = navtex_mod.navtex_bits(tekst)
+                bits = bits + navtex_mod.navtex_bits("", voorloop=150)   # daarna alleen phasing (rust)
+            else:
+                mm = lambda s: [int((s + "0")[i:i + 2]) for i in range(0, 10, 2)]
+                m = [112, 112] + mm("244999803") + [110] + [126] * 10 + [127]   # verzonnen noodmelding
+                bits = atis_mod.maak_bits(m + [atis_mod.ecc(m[1:])]) + [1, 0] * 400
+            setattr(self, naam, (np.array(bits, np.float64), [0.0]))
+        bits, f0 = getattr(self, naam)
+        b = bits[(t * 100).astype(np.int64) % len(bits)]
+        fase = f0[0] + np.cumsum(2 * np.pi * 85 * (1 - 2 * b) / FS)
+        f0[0] = float(fase[-1] % (2 * np.pi))
+        return fase
+
     def _cw_sleutel(self, t):
         if not hasattr(self, "cw_patroon"):
             inv = {v: k for k, v in cw_mod.MORSE.items()}
@@ -978,6 +1036,14 @@ class DemoBron:
         if abs(off) < FS / 2 - 20_000:
             aan, fase = self._atis_fase(t)
             x += 0.02 * aan * np.exp(1j * (2 * np.pi * off * t + fase))
+        off = 161_975_000 - self.mid                 # AIS 1: twee demo-schepen
+        if abs(off) < FS / 2 - 20_000:
+            aan, fase = self._ais_fase(t)
+            x += 0.02 * aan * np.exp(1j * (2 * np.pi * off * t + fase))
+        for fz, soort in ((518_000, "navtex"), (2_187_500, "dsc")):   # scheepvaart op MG/KG
+            off = fz - self.mid
+            if abs(off) < FS / 2 - 20_000:
+                x += 0.004 * np.exp(1j * (2 * np.pi * off * t + self._fsk100_fase(t, soort)))
         off = 144_430_000 - self.mid                 # morsebaken (CW): lange draaggolf + roepnaam
         if abs(off) < FS / 2 - 20_000:
             x += 0.004 * self._cw_sleutel(t) * np.exp(2j * np.pi * off * t)

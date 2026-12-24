@@ -724,7 +724,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   const MODES = ['AM','SAM','SAM-L','SAM-U','FM','WFM','LSB','USB','CW','RTTY'], BWS=[500,1000,2400,3000,4000,4500,5000,6000,8000,9000,10000,12000,16000],
         BWS_WFM=[0,56000,64000,72000,84000,97000,114000,133000,151000,168000,184000,200000], STAPPEN=[10,100,1000,5000,8333,9000,10000,12500,25000,50000,100000];
   const stapTxt = s => s === 8333 ? '8,33 kHz' : s >= 1000 ? String(s/1000).replace('.',',')+' kHz' : s+' Hz';
-  const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MIL LUCHTVAART','MARIFOON','PMR446'];
+  const OMROEP = ['LG','MG','KG','3,5m','FM'], NUTS = ['LUCHTVAART','MIL LUCHTVAART','MARIFOON','SCHEEPVAART','PMR446'];
   const rot = (id, deg) => $(id).style.transform = `rotate(${deg}deg)`;
   // signaalsterkte in dBm, dBµV of S-punten; keuze bewaard in de browser
   const EENHEDEN = ['dbm', 'dbuv', 's'];
@@ -951,6 +951,25 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       }
       _storingTitel = 'Klik voor de zenderlijst' + (D.dls ? '\n' + D.dls : ''); zetStoringTitel();
       $('dStoring').style.cursor = 'pointer';
+    } else if (st.navtex){
+      $('dStoring').dataset.dab = '';
+      // NAVTEX (518/490/4209,5 kHz): scheepvaartberichten als tekst. Klik = wissen
+      const n = st.navtex, T = window.T || (x => x);
+      $('dFiltLab').textContent = 'NAVTEX:';
+      $('dStoring').style.cursor = 'pointer';
+      const regel = n.tekst.replace(/\s+/g, ' ').trim();
+      if (regel){
+        $('dStoring').textContent = regel.length > 38 ? '…' + regel.slice(-37) : regel;
+        $('dStoring').style.color = n.sync ? '#7fd17f' : '#bdbdbd';
+      } else {
+        $('dStoring').textContent = n.sync ? T('NAVTEX ontvangen…') : T('wacht op NAVTEX (stem precies af)');
+        $('dStoring').style.color = '#7a7a7a';
+      }
+      const kop = b => b.id + (b.soort ? ' · ' + T(b.soort) : '') + ' · ' + b.tijd;
+      _storingTitel = T('NAVTEX: scheepvaartberichten') + (n.sync ? ' · ' + T('goed') + ' ' + n.goed + '%' : '') +
+        (n.huidig ? '\n' + T('Nu') + ': ' + kop(n.huidig) : '') +
+        n.berichten.slice().reverse().map(b => '\n\n' + kop(b) + '\n' + b.tekst.slice(0, 400)).join('') +
+        '\n' + T('Klik = tekst wissen') + ' · ' + T('logboek: map navtexlog'); zetStoringTitel();
     } else if (st.cw){
       $('dStoring').dataset.dab = '';
       // CW: gedecodeerde morse als tekst. Klik = wissen
@@ -981,19 +1000,37 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
         $('dStoring').style.color = '#7a7a7a';
       }
       _storingTitel = T('Telex naar tekst') + ' · ' + (r.sync ? `${r.baud} Bd · shift ${r.shift} Hz` + (r.stop_ok != null ? ` · ${T('goed')} ${r.stop_ok}%` : '') : T(r.status)) + '\n' + T('Klik = tekst wissen') + '\n' + r.tekst.slice(-400); zetStoringTitel();
+    } else if (st.ais){
+      $('dStoring').dataset.dab = '';
+      // AIS 1/2: schepen met naam, positie, koers en snelheid. Klik = lijst wissen
+      const a = st.ais, T = window.T || (x => x), L = a.schepen, b = L[0];
+      const kn = x => x.sog != null ? String(x.sog).replace('.', ',') + ' kn' : '';
+      const regel = x => [x.naam || ('MMSI ' + x.mmsi), x.land, x.km != null ? x.km.toFixed(0) + ' km ' + (x.windroos || '') : '', kn(x)].filter(Boolean).join(' · ');
+      $('dFiltLab').textContent = 'AIS:';
+      $('dStoring').style.cursor = 'pointer';
+      if (b){
+        $('dStoring').textContent = regel(b) + ' · ' + b.tijd;
+        $('dStoring').style.color = b.geleden < 60 ? '#7fd17f' : '#bdbdbd';
+      } else {
+        $('dStoring').textContent = T('wacht op AIS van een schip');
+        $('dStoring').style.color = '#7a7a7a';
+      }
+      _storingTitel = T('AIS van schepen') + ' · ' + a.n + ' ' + T('schepen') + ' · ' + a.aantal + ' ' + T('berichten') + '\n' +
+        L.map(x => x.tijd + ' · ' + regel(x) + (x.soort ? ' · ' + T(x.soort) : '') + (x.roepnaam ? ' · ' + x.roepnaam : '') + ' · MMSI ' + x.mmsi + (x.bestemming ? ' → ' + x.bestemming : '')).join('\n') +
+        (L.length ? '\n' : '') + T('Klik = lijst wissen') + ' · ' + T('logboek: map aislog'); zetStoringTitel();
     } else if (st.atis){
       $('dStoring').dataset.dab = '';
       // Marifoon (FM): ATIS-code (binnenvaart) of DSC-oproep van het laatste schip. Klik = lijst wissen
       const a = st.atis, T = window.T || (x => x), L = a.berichten, b = L[L.length - 1];
       const deel = x => x ? x.split(' · ').map(T).join(' · ') : '';
       const regel = x => (x.soort === 'DSC' ? 'DSC ' : '') + x.code + (x.land ? ' · ' + x.land : '') + (x.tekst ? ' · ' + deel(x.tekst) : '');
-      $('dFiltLab').textContent = 'ATIS:';
+      $('dFiltLab').textContent = a.hf ? 'DSC:' : 'ATIS:';
       $('dStoring').style.cursor = 'pointer';
       if (b){
         $('dStoring').textContent = regel(b) + ' · ' + b.tijd;
         $('dStoring').style.color = b.cat === 'nood' ? '#ff5a4f' : b.geleden < 60 ? '#7fd17f' : '#bdbdbd';
       } else {
-        $('dStoring').textContent = T('wacht op ATIS van een schip');
+        $('dStoring').textContent = T(a.hf ? 'wacht op DSC (stem precies af)' : 'wacht op ATIS van een schip');
         $('dStoring').style.color = '#7a7a7a';
       }
       _storingTitel = T('ATIS en DSC van schepen') + ' · ' + a.aantal + ' ' + T('ontvangen') + '\n' +
@@ -1155,6 +1192,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     if (st.band === 'CB') $('dBand').textContent = st.cb ? 'CB KANAAL ' + st.cb : 'CB';
     if (st.band === 'MARIFOON' && st.vhf_kanaal) $('dBand').textContent = 'MARIFOON KANAAL ' + st.vhf_kanaal;
     if (st.band === 'PMR446' && st.vhf_kanaal) $('dBand').textContent = 'PMR KANAAL ' + st.vhf_kanaal;
+    if (st.band === 'SCHEEPVAART' && st.zee_kanaal) $('dBand').textContent = 'SCHEEPVAART · ' + st.zee_kanaal;
     if (st.band === 'LUCHTVAART'){        // 8,33 kHz-kanaalnaam (niet de echte frequentie)
       $('dBand').textContent = st.lv ? 'LUCHTVAART ' + st.lv : (st.lv_off ? st.lv_off[0] + ' OFFSET' : 'LUCHTVAART');
       $('dBand').title = st.lv ? 'Kanaalnaam ' + st.lv + (st.lv25 ? ' · oud 25 kHz-kanaal ' + st.lv25 : '') + ' · echte frequentie ' + (st.f/1e6).toFixed(6) + ' MHz (zo in de scanner zetten)'
@@ -2053,7 +2091,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   $('dSt').onclick = () => { if (st.mode !== 'DAB') stuur('mono'); };
   $('dMode').style.cursor = 'pointer';
   $('dMode').onclick = () => { if (st.mode !== 'DAB') stuur('auto_mode'); };
-  $('dStoring').addEventListener('click', () => { if (st && (st.cw || st.rtty || st.atis)) stuur('cw_wis'); });
+  $('dStoring').addEventListener('click', () => { if (st && (st.cw || st.rtty || st.atis || st.ais || st.navtex)) stuur('cw_wis'); });
   // Uitleg onder de muis: niet veranderen zolang de muis erop staat (anders haalt de browser hem
   // steeds weg, bijv. bij CW/RTTY waar elke nieuwe letter de uitleg verandert)
   $('dStoring').addEventListener('mouseenter', () => { storingMuis = true; });

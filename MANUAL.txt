@@ -269,6 +269,41 @@ may miss one, but you will not see a wrong code.
 You need an antenna for the marine band (around 156 MHz); a loop for medium
 wave does not work here.
 
+SHIPS WITH NAME AND DISTANCE (AIS)
+
+Large ships (and many yachts) keep transmitting their name, position and
+speed: AIS. Choose BAND MARINE and tune to 161.975 MHz (AIS 1) or
+162.025 MHz (AIS 2). The line below the frequency is then called "AIS:" and
+shows the last ship: name (or MMSI number), country, distance and direction
+from your location, speed in knots and the time. Point the mouse at the line
+for all recent ships; click it to clear the list. Everything is also saved in
+the folder aislog (one file per day, opens in Excel).
+The name comes in a separate message (every few minutes); until then you only
+see the number. Distance and direction are from the home town you chose at
+the first start.
+
+MARITIME ON LONG, MEDIUM AND SHORT WAVE (NAVTEX, DSC, DISTRESS CHANNELS)
+
+Choose MARITIME HF on the BAND knob. STEP CHANNEL jumps along:
+  NAVTEX 490, NAVTEX 518, NAVTEX 4209.5 kHz   messages for shipping
+  DSC 2187.5 / 4207.5 / 6312 / 8414.5 / 12577 / 16804.5 kHz   digital calls
+  VOICE 2182 / 4125 / 6215 / 8291 / 12290 / 16420 kHz   distress and calling
+The mode follows by itself: CW for NAVTEX and DSC (you hear two tones), USB
+for voice. You don't need to set anything.
+- NAVTEX: the line below the frequency is called "NAVTEX:" and shows the text
+  as it comes in. A message starts with ZCZC and a code (e.g. PA12: P = the
+  station, A = navigational warning, B = gale, E = weather forecast, D =
+  search and rescue) and ends with NNNN. Point the mouse at the line for the
+  last complete messages; they are also saved in the folder navtexlog.
+  A "_" is a character that came in wrong both times.
+  518 kHz is the English channel; 490 kHz is in the national language.
+  In the evening and at night they come from much further away.
+- DSC: the line is called "DSC:" and shows the MMSI number of the ship or
+  coast station and what kind of call it is, just like on marine channel 70.
+  A distress call is shown in red. Saved in the folder atislog.
+Tune exactly (the channel knob does that); filter and mode don't matter for
+decoding. Your MW/SW antenna (loop) works fine here.
+
 AIRBAND: COLLECTING CHANNELS FOR YOUR SCANNER
 
 In Europe airband channels are 8.33 kHz apart. The channel name in the

@@ -165,6 +165,8 @@ def mmsi_land(mmsi):
 
 # ---------------------------------------------------------------- decoder
 class AtisDecoder:
+    FB, SPB, VERWERK, BUF_MAX, OUD = FB, SPB, VERWERK, BUF_MAX, 1.2   # VHF: 1200 bit/s (zie DscHfDecoder)
+
     def __init__(self):
         self.lp_b, self.lp_a = butter(3, 1100, fs=FA)
         self.berichten = []          # laatste 50 ontvangen (nieuwste achteraan)
@@ -201,15 +203,15 @@ class AtisDecoder:
             return
         zz = np.concatenate(([self.vorige], z))
         self.vorige = z[-1]
-        f = np.angle(zz[1:] * np.conj(zz[:-1])) * FB / (2 * np.pi)
+        f = np.angle(zz[1:] * np.conj(zz[:-1])) * self.FB / (2 * np.pi)
         v = (-(f / 400.0)).astype(np.float32)           # + = 1300 Hz = Y = 1
         self.v = np.concatenate((self.v, v))
         self.nieuw += len(v)
-        if len(self.v) > BUF_MAX:
-            weg = len(self.v) - BUF_MAX
+        if len(self.v) > self.BUF_MAX:
+            weg = len(self.v) - self.BUF_MAX
             self.v = self.v[weg:]
             self.v0 += weg
-        if self.nieuw >= VERWERK:
+        if self.nieuw >= self.VERWERK:
             self.nieuw = 0
             try:
                 self._zoek()
@@ -218,11 +220,11 @@ class AtisDecoder:
 
     # ---------------------------------------------------- fasepatroon zoeken
     def _symbolen(self, p, inv):
-        nbit = (len(self.v) - p) // SPB
+        nbit = (len(self.v) - p) // self.SPB
         if nbit < 200:
             return None, None
-        blok = self.v[p:p + nbit * SPB].reshape(nbit, SPB)
-        zacht = blok[:, 1:SPB - 1].sum(axis=1)
+        blok = self.v[p:p + nbit * self.SPB].reshape(nbit, self.SPB)
+        zacht = blok[:, 1:self.SPB - 1].sum(axis=1)
         bits = (zacht > 0).astype(np.int32)
         if inv:
             bits ^= 1
@@ -233,7 +235,7 @@ class AtisDecoder:
     def _zoek(self):
         kandidaten = []
         for inv in (False, True):
-            for p in range(SPB):
+            for p in range(self.SPB):
                 sym, zacht = self._symbolen(p, inv)
                 if sym is None:
                     continue
@@ -248,7 +250,7 @@ class AtisDecoder:
                     if j % 2:
                         rx += hit
                 for k in np.nonzero((score >= 3) & (rx >= 1))[0]:
-                    start = self.v0 + p + SPB * int(k)
+                    start = self.v0 + p + self.SPB * int(k)
                     if start < self.klaar_tot:
                         continue
                     marge = float(zacht[k:k + 160].mean())
@@ -256,7 +258,7 @@ class AtisDecoder:
         if not kandidaten:
             return
         kandidaten.sort(key=lambda c: (-c[0], -c[1]))
-        oud = self.v0 + len(self.v) - int(1.2 * FB)   # fasepatronen die al zo lang binnen zijn, worden niet meer beter
+        oud = self.v0 + len(self.v) - int(self.OUD * self.FB)   # fasepatronen die al zo lang binnen zijn, worden niet meer beter
         mislukt = []
         for score, marge, start, p, inv, k, sym in kandidaten:
             if start < self.klaar_tot:
@@ -265,12 +267,12 @@ class AtisDecoder:
             if uitslag == "wacht":
                 continue                          # bericht nog niet helemaal binnen: volgende keer
             if uitslag:
-                self.klaar_tot = start + SPB * 10 * uitslag[1]
+                self.klaar_tot = start + self.SPB * 10 * uitslag[1]
                 self._nieuw_bericht(uitslag[0])
             elif start < oud:
                 mislukt.append(start)
         for start in mislukt:
-            self.klaar_tot = max(self.klaar_tot, start + SPB * 10 * 16)
+            self.klaar_tot = max(self.klaar_tot, start + self.SPB * 10 * 16)
 
     # ---------------------------------------------------- bericht lezen
     def _lees(self, sym, k):

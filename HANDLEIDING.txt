@@ -266,6 +266,41 @@ ontvangst mis je er dus soms een, maar een verkeerde code zie je niet.
 Je hebt een antenne voor de marifoonband (rond 156 MHz) nodig; een loop voor
 de middengolf werkt hier niet.
 
+SCHEPEN MET NAAM EN AFSTAND (AIS)
+
+Grote schepen (en veel jachten) zenden steeds hun naam, positie en snelheid
+uit: AIS. Kies BAND MARIFOON en stem af op 161,975 MHz (AIS 1) of
+162,025 MHz (AIS 2). De regel onder de frequentie heet dan "AIS:" en toont het
+laatste schip: naam (of MMSI-nummer), land, afstand en richting vanaf jouw
+plek, snelheid in knopen en de tijd. Wijs met de muis naar de regel voor alle
+schepen van de laatste tijd; klik erop om de lijst te wissen. Alles wordt ook
+bewaard in de map aislog (één bestand per dag, te openen in Excel).
+De naam komt uit een apart bericht (om de paar minuten); tot die tijd zie je
+alleen het nummer. Afstand en richting zijn vanaf de woonplaats die je bij de
+eerste start hebt gekozen.
+
+SCHEEPVAART OP LANGE-, MIDDEN- EN KORTEGOLF (NAVTEX, DSC, NOODKANALEN)
+
+Kies op de BAND-knop SCHEEPVAART. Met STAP KANAAL spring je langs:
+  NAVTEX 490, NAVTEX 518, NAVTEX 4209,5 kHz   berichten voor de scheepvaart
+  DSC 2187,5 / 4207,5 / 6312 / 8414,5 / 12577 / 16804,5 kHz   digitale oproepen
+  SPRAAK 2182 / 4125 / 6215 / 8291 / 12290 / 16420 kHz   nood- en oproepkanalen
+De mode gaat vanzelf mee: CW voor NAVTEX en DSC (je hoort twee tonen), USB
+voor spraak. Je hoeft niets in te stellen.
+- NAVTEX: de regel onder de frequentie heet "NAVTEX:" en toont de tekst die
+  binnenkomt. Een bericht begint met ZCZC en een code (bijv. PA12: P = het
+  station, A = navigatiewaarschuwing, B = storm, E = weerbericht, D = zoek en
+  redding) en eindigt met NNNN. Wijs met de muis naar de regel voor de
+  laatste complete berichten; ze worden ook bewaard in de map navtexlog.
+  Een "_" is een teken dat beide keren verkeerd binnenkwam.
+  518 kHz is het Engelstalige kanaal; 490 kHz is in de eigen taal van het
+  land. 's Avonds en 's nachts komen ze van veel verder.
+- DSC: de regel heet "DSC:" en toont het MMSI-nummer van het schip of
+  kuststation en wat voor oproep het is, net als op marifoonkanaal 70. Een
+  noodoproep staat in het rood. Bewaard in de map atislog.
+Stem precies af (de kanaalknop doet dat); het filter en de mode doen er voor
+het lezen niet toe. Je MG/KG-antenne (loop) werkt hier gewoon.
+
 LUCHTVAART: KANALEN VERZAMELEN VOOR JE SCANNER
 
 In Europa liggen de luchtvaartkanalen 8,33 kHz uit elkaar. De kanaalnaam in de
