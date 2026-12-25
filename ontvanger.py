@@ -49,7 +49,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.19"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.20"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -96,7 +96,7 @@ BANDEN = [
     # ---- VHF / UHF (andere antenne!) ----
     ("6m HAM", 50_000_000, 52_000_000, 50_150_000, 100, "USB"),
     ("4m HAM", 70_000_000, 70_500_000, 70_200_000, 100, "USB"),
-    ("3,5m", 84_000_000, 87_499_999, 86_000_000, 100000, "WFM"),   # 84 t/m 87,4 (piraten); 87,5 hoort bij FM (1.16.19)
+    ("3,5m", 84_000_000, 87_499_999, 86_000_000, 100000, "WFM"),   # 84 t/m 87,4 (piraten); 87,5 hoort bij FM (1.16.20)
     ("FM", 87_500_000, 108_000_000, 88_000_000, 100000, "WFM"),
     ("LUCHTVAART", 118_000_000, 137_000_000, 118_100_000, luchtvaart.STAP, "AM"),   # 8,33 kHz-raster
     ("2m HAM", 144_000_000, 146_000_000, 145_500_000, 12500, "FM"),
