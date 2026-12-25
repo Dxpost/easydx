@@ -2332,20 +2332,30 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     }
     g.innerHTML = h;
   })();
-  // sleutel voor een onthouden (gemeten) beste richting: frequentie + RDS-PI of zendernaam uit het logboek
+  // sleutel voor een onthouden (gemeten) beste richting: frequentie + zendernaam uit het logboek (of RDS-PI).
+  // Sinds 1.16.21 eerst de naam: piraten hebben vaak een wisselende of slecht ontvangen PI, dan werd de
+  // meting bij de volgende uitzending niet meer teruggevonden
+  const zenderFk = () => st.f < 30e6 ? Math.round(st.f / 1000) + 'k' : (st.f / 1e6).toFixed(2) + 'M';
   function zenderSleutel(){
     if (!st.f) return null;
-    const fk = st.f < 30e6 ? Math.round(st.f / 1000) + 'k' : (st.f / 1e6).toFixed(2) + 'M';
     const lt = st.logtx ? logToon() : null;
-    return fk + '|' + ((st.rds && st.rds.pi) || (lt && lt.station) || '');
+    return zenderFk() + '|' + ((lt && lt.station) || (st.rds && st.rds.pi) || '');
   }
   // gemeten beste richting (met ZOEK BESTE RICHTING) voor de zender waar je nu op staat, of null
   function geleerdeRichting(){
-    const g = (st.rotor && st.rotor.geleerd) || {}, k = zenderSleutel();
-    if (!k) return null;
-    if (g[k]) return Object.assign({sleutel: k}, g[k]);
-    const fk = k.split('|')[0] + '|', L = Object.keys(g).filter(x => x.startsWith(fk));
-    return L.length === 1 ? Object.assign({sleutel: L[0]}, g[L[0]]) : null;   // PI nog niet binnen: enige op deze frequentie
+    const g = (st.rotor && st.rotor.geleerd) || {};
+    if (!st.f) return null;
+    const fk = zenderFk() + '|', L = Object.keys(g).filter(x => x.startsWith(fk));
+    if (!L.length) return null;
+    const lt = st.logtx ? logToon() : null, wie = [lt && lt.station, st.rds && st.rds.pi].filter(Boolean);
+    const neem = k => Object.assign({sleutel: k}, g[k]);
+    const raak = L.filter(k => wie.includes(k.slice(fk.length)));            // zelfde naam of PI
+    const nieuwste = M => M.sort((x, y) => String(g[y].t || '').localeCompare(String(g[x].t || '')))[0];
+    if (raak.length) return neem(nieuwste(raak));
+    // meer zenders op deze frequentie in het logboek: alleen een meting die bij één van hen hoort telt
+    const namen = ((st.logtx && st.logtx.alle) || []).map(t => t.station);
+    if (namen.length > 1) return null;
+    return neem(nieuwste(L));                                               // anders: de laatste meting op deze frequentie
   }
   // richting op de ZENDER-regel (DX-logboek of zendmastlijst) in graden, of null
   function zenderRichting(){

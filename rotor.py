@@ -263,7 +263,10 @@ class Rotor:
         self.cfg = dict(STANDAARD)
         try:
             with open(pad, encoding="utf-8") as fh:
-                self.cfg.update({k: v for k, v in json.load(fh).items() if k in STANDAARD})
+                # ook de gemeten beste richtingen ("geleerd"): tot 1.16.20 vielen die bij het starten weg
+                self.cfg.update({k: v for k, v in json.load(fh).items() if k in STANDAARD or k == "geleerd"})
+            if not isinstance(self.cfg.get("geleerd", {}), dict):
+                self.cfg.pop("geleerd", None)
         except (OSError, ValueError):
             pass
         self.lock = threading.Lock()
