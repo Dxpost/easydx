@@ -96,7 +96,7 @@ BANDEN = [
     # ---- VHF / UHF (andere antenne!) ----
     ("6m HAM", 50_000_000, 52_000_000, 50_150_000, 100, "USB"),
     ("4m HAM", 70_000_000, 70_500_000, 70_200_000, 100, "USB"),
-    ("3,5m", 84_000_000, 87_500_000, 86_000_000, 100000, "WFM"),   # t/m 87,5 (piraten), overlapt 1 kanaal met FM
+    ("3,5m", 84_000_000, 87_499_999, 86_000_000, 100000, "WFM"),   # 84 t/m 87,4 (piraten); 87,5 hoort bij FM (1.16.19)
     ("FM", 87_500_000, 108_000_000, 88_000_000, 100000, "WFM"),
     ("LUCHTVAART", 118_000_000, 137_000_000, 118_100_000, luchtvaart.STAP, "AM"),   # 8,33 kHz-raster
     ("2m HAM", 144_000_000, 146_000_000, 145_500_000, 12500, "FM"),
@@ -1667,7 +1667,7 @@ class Motor(threading.Thread):
 
     def scanner_volgende(self, s, sc):
         if "grenzen" not in sc:                # band onthouden waarin de scanner begon
-            i = band_index(s["f"])             # (3,5m en FM delen 87,5 MHz)
+            i = band_index(s["f"])
             sc["grenzen"] = (BANDEN[i][1], BANDEN[i][2]) if i is not None else (F_MIN, F_MAX)
         lo, hi = sc["grenzen"]
         for _ in range(200):                   # overgeslagen frequenties voorbij
