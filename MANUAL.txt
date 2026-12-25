@@ -229,6 +229,9 @@ broad, the null is sharp.
 Logged several stations on the same frequency? If the rotator clearly
 points at one of them, that station stays on the STATION line with
 "? (rotor)" after it, instead of alternating.
+Know yourself who is on air (e.g. for a video recording)? Click the STATION
+line while the right station is shown: it then stays, without question
+mark. Click again or choose another frequency = alternate again.
 
 
 MORSE AND TELEX AS TEXT (MODE CW AND RTTY)

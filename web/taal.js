@@ -48,7 +48,7 @@
     'Klik voor de zenderlijst': 'Click for the station list', 'morse ontvangen…': 'receiving morse…',
     'geen morse (stem af op de toon)': 'no morse (tune to the tone)',
     'telex ontvangen…': 'receiving telex…', 'geen telex (stem af tussen de twee tonen)': 'no telex (tune between the two tones)',
-    'Telex naar tekst': 'Telex to text', 'Klik = tekst wissen': 'Click = clear text', 'goed': 'good', 'Telex': 'Telex',
+    'Telex naar tekst': 'Telex to text', 'Klik = tekst wissen': 'Click = clear text', 'Vastgezet met een klik (wisselt niet meer). Klik nog eens = weer wisselen tussen de gelogde zenders.': 'Fixed with a click (no longer switches). Click again = switch between the logged stations again.', 'Klik = deze zender vastzetten (bijv. voor een video-opname)': 'Click = keep this station on screen (e.g. for a video recording)', 'goed': 'good', 'Telex': 'Telex',
     'zoeken': 'searching', 'geen twee tonen gevonden': 'no two tones found', 'geen telex-snelheid herkend': 'no telex speed recognised',
     'geen leesbare telex (versleuteld of geen start-stop)': 'no readable telex (encrypted or not start-stop)',
     'kHz / MHz / kanaal': 'kHz / MHz / channel', 'STAP KANAAL': 'STEP CHANNEL', 'WAL': 'SHORE',

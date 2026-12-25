@@ -226,6 +226,10 @@ breed, het nulpunt is scherp.
 Meer zenders gelogd op dezelfde frequentie? Wijst de rotor duidelijk naar
 een van die zenders, dan blijft die op de ZENDER-regel staan met
 "? (rotor)" erachter, in plaats van te wisselen.
+Weet je zelf wie er uitzendt (bijv. voor een video-opname)? Klik op de
+ZENDER-regel terwijl de goede zender in beeld staat: die blijft dan staan,
+zonder vraagteken. Nog een keer klikken of een andere frequentie kiezen =
+weer wisselen.
 
 
 MORSE EN TELEX ALS TEKST (MODE CW EN RTTY)
