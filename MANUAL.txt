@@ -95,6 +95,9 @@ ANTENNAS
   then go through the HF input (direct sampling).
 - Normal stick with one connector: box unticked. Everything from 24 MHz
   then works (CB, FM, 3.5 m, DAB+, 2 m, 70 cm etc.).
+- Preamplifier (LNA) or active antenna powered through the antenna cable:
+  tick "Bias-T on" in the DONGLE window (4.5 V on the connector, e.g.
+  RTL-SDR Blog V3/V4). Normal antenna: leave it off.
 
 
 OPERATION IN SHORT

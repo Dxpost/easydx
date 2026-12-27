@@ -95,6 +95,9 @@ ANTENNES
   gaan dan via de HF-ingang (direct sampling).
 - Gewoon stickje met één aansluiting: vinkje uit. Dan werkt alles vanaf 24 MHz
   (CB, FM, 3,5 m, DAB+, 2 m, 70 cm enz.).
+- Voorversterker (LNA) of actieve antenne die stroom via de antennekabel
+  krijgt: vink in het venster DONGLE "Bias-T aan" aan (4,5 V op de
+  aansluiting, o.a. RTL-SDR Blog V3/V4). Gewone antenne: uit laten.
 
 
 BEDIENING IN HET KORT

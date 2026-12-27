@@ -141,6 +141,10 @@
     'Alleen aanvinken als je dongle een': 'Only tick this if your dongle has a',
     'tweede aansluiting voor middengolf en kortegolf': 'second connector for medium wave and short wave',
     'heeft (meestal "100 kHz – 30 MHz" of "HF" erbij). Een gewoon stickje met één aansluiting: vinkje': '(usually marked "100 kHz – 30 MHz" or "HF"). A normal stick with one connector: box',
+    'Bias-T aan (stroom voor een LNA of actieve antenne)': 'Bias-T on (power for an LNA or active antenna)',
+    'Zet 4,5 V op de antenne-aansluiting, voor een voorversterker (LNA) of actieve antenne die zo gevoed wordt.': 'Puts 4.5 V on the antenna connector, for a preamplifier (LNA) or active antenna powered this way.',
+    'Alleen aanzetten als je antenne of versterker dat nodig heeft': 'Only switch it on if your antenna or amplifier needs it',
+    ': een antenne zonder condensator ertussen (bijv. een loop of dipool die gelijkstroom kortsluit) kan de dongle dan te veel stroom laten leveren. Wordt onthouden.': ': an antenna without a capacitor in between (e.g. a loop or dipole that shorts DC) can make the dongle deliver too much current. Remembered.',
     'TAAL / LANGUAGE': 'TAAL / LANGUAGE',
     // venster EIGEN LUISTERPOST
     'EIGEN LUISTERPOST': 'MY LISTENING POST',

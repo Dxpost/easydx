@@ -49,7 +49,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.21"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.22"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -220,6 +220,7 @@ class Staat:
         self.kalibreer = None              # "zet" / "wis": frequentiecorrectie van de dongle
         self.heropen = False               # andere dongle gekozen: opnieuw openen
         self.hf_wissel = False             # HF-ingang aan/uit gezet voor deze dongle
+        self.bias_wissel = False           # bias-T (stroom op de antenne-aansluiting) aan/uit gezet (1.16.22)
         try:
             with open(INSTELLINGEN, encoding="utf-8") as fh:
                 opgeslagen = json.load(fh)
@@ -277,6 +278,11 @@ class Staat:
             if cmd == "dongle_kies":
                 d["dongle_keuze"] = str(c.get("sleutel", ""))
                 self.heropen = True
+                self._bewaar_na = time.time()
+                return
+            if cmd == "biastee":
+                d["biastee"] = bool(c.get("aan"))
+                self.bias_wissel = True
                 self._bewaar_na = time.time()
                 return
             if cmd == "hf_ingang":
@@ -1489,6 +1495,11 @@ class Motor(threading.Thread):
                         self.dev.zet_hf_ingang(hf)
                         self.hc = None
                         print(t("HF-ingang: ", "HF input: ") + (t("ja – onder 28,8 MHz direct sampling", "yes – direct sampling below 28.8 MHz") if hf else t("nee – tuner vanaf 24 MHz", "no – tuner from 24 MHz")))
+            if self.staat.bias_wissel:
+                self.staat.bias_wissel = False
+                if not DEMO and self.dev is not None:
+                    self.dev.zet_biastee(s["biastee"])
+                print(t("Bias-T: ", "Bias-T: ") + (t("aan – 4,5 V op de antenne-aansluiting", "on – 4.5 V on the antenna input") if s["biastee"] else t("uit", "off")))
             if self.staat.kalibreer and s["mode"] != "DAB":
                 self.kalibreer_stap(s)
             if self.scan_vraag is not None:
@@ -1747,6 +1758,9 @@ class Motor(threading.Thread):
             else:
                 self.tijd_melding = None
         st["dongle"] = self.dongle_status()
+        if st["dongle"] is not None:
+            st["dongle"]["biastee"] = bool(s.get("biastee"))
+            st["dongle"]["biastee_kan"] = DEMO or bool(getattr(self.dev, "_heeft_biastee", False))
         st["driver_ontbreekt"] = bool(getattr(self, "driver_ontbreekt", False))
         self._sinpo_bij(st, uit or bool(melding))
         return st

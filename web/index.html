@@ -366,6 +366,10 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       <div id="dongleUit2Txt" style="color:#bdbdbd;font-size:14px;margin-top:4px;line-height:1.45">Voor decodeerprogramma's (FT8/WSPR met WSJT-X, RTTY/weerfax/NAVTEX met fldigi, SSTV, DRM): kies een virtuele kabel, bijv. CABLE Input (VB-Audio Virtual Cable), en kies in het decodeerprogramma als ingang CABLE Output. Het geluid gaat op vol niveau, los van de VOL-knop; je luidspreker blijft gewoon werken.</div>
       <div id="dongleUit2Fout" style="font-size:14px;margin-top:4px;color:#ffcc66"></div>
     </div>
+    <div id="dongleBiasBlok" style="display:none;margin-top:16px">
+      <label style="font-size:17px;cursor:pointer"><input type="checkbox" id="dongleBias" style="transform:scale(1.3);margin-right:8px">Bias-T aan (stroom voor een LNA of actieve antenne)</label>
+      <div style="color:#bdbdbd;font-size:14px;margin-top:4px">Zet 4,5 V op de antenne-aansluiting, voor een voorversterker (LNA) of actieve antenne die zo gevoed wordt. <b>Alleen aanzetten als je antenne of versterker dat nodig heeft</b>: een antenne zonder condensator ertussen (bijv. een loop of dipool die gelijkstroom kortsluit) kan de dongle dan te veel stroom laten leveren. Wordt onthouden.</div>
+    </div>
     <div id="dongleHfBlok" style="display:none;margin-top:16px">
       <label style="font-size:17px;cursor:pointer"><input type="checkbox" id="dongleHf" style="transform:scale(1.3);margin-right:8px">Deze dongle heeft twee antenne-aansluitingen</label>
       <div style="color:#bdbdbd;font-size:14px;margin-top:4px">Alleen aanvinken als je dongle een <b>tweede aansluiting voor middengolf en kortegolf</b> heeft (meestal "100 kHz – 30 MHz" of "HF" erbij). Een gewoon stickje met één aansluiting: vinkje <b>uit</b> laten.</div>
@@ -2163,6 +2167,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     $('dongleNaam').textContent = 'In gebruik: ' + g.naam;
     $('donglePpm').textContent = (g.ppm > 0 ? '+' : '') + g.ppm + ' ppm';
     $('dongleHfBlok').style.display = g.hf_ingang === null || g.hf_ingang === undefined ? 'none' : 'block';
+    $('dongleBiasBlok').style.display = g.biastee_kan ? 'block' : 'none';
+    if (document.activeElement !== $('dongleBias')) $('dongleBias').checked = !!g.biastee;
     if (document.activeElement !== $('dongleHf')) $('dongleHf').checked = !!g.hf_ingang;
     const lijst = g.lijst || [];
     $('dongleLijstBlok').style.display = lijst.length > 1 ? 'block' : 'none';
@@ -2564,6 +2570,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   $('dongleKal').onclick = () => stuur('kalibreer');
   $('dongleIq').onclick = () => stuur('iq_opname');
   $('dongleKalWis').onclick = () => stuur('kalibreer_wis');
+  $('dongleBias').onchange = () => stuur('biastee', {aan: $('dongleBias').checked});
   $('dongleHf').onchange = () => { if (st.dongle) stuur('hf_ingang', {sleutel: st.dongle.sleutel, aan: $('dongleHf').checked}); };
   $('afstem').onclick = () => { if (st.afwijking !== null && st.afwijking !== undefined) stuur('fijn', {hz: st.afwijking}); };
   $('aanuit').onclick = () => stuur('aan');
