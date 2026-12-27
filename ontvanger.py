@@ -49,7 +49,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.22"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.23"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -542,6 +542,10 @@ def dab_demo_kanaal():
 
 def f_txt(f):
     return f"{f / 1000:.1f}kHz" if f < 30_000_000 else f"{f / 1e6:.4f}MHz"
+
+
+# AUTO-mode laat de mode in deze banden met rust (op deze mode); sinds 1.16.23
+VASTE_MODE = {"PMR446": "FM", "LPD433": "FM", "MARIFOON": "FM", "LUCHTVAART": "AM", "MIL LUCHTVAART": "AM"}
 
 
 def band_index(f):
@@ -1606,6 +1610,15 @@ class Motor(threading.Thread):
         if not self.rx.auto_mode:
             return
         bi = band_index(s["f"])
+        vast = VASTE_MODE.get(BANDEN[bi][0]) if bi is not None else None
+        if vast:
+            # kanaalbanden met één soort uitzending (PMR, LPD, marifoon, luchtvaart): daar nooit naar USB/LSB.
+            # Een portofoon die een paar honderd Hz naast het kanaal zit, leek anders "eenzijdig" = USB (1.16.23)
+            if s["mode"] != vast and not (vast == "AM" and is_am(s["mode"])):
+                print(t(f"AUTO-mode: {s['mode']} -> {vast} op {f_txt(s['f'])} ({BANDEN[bi][0]})", f"AUTO mode: {s['mode']} -> {vast} on {f_txt(s['f'])} ({BANDEN[bi][0]})"))
+                self.staat.opdracht({"cmd": "zet_mode", "mode": vast})
+            self.rx.mh.oordelen = []
+            return
         wfm_band = bi is not None and BANDEN[bi][5] == "WFM"     # FM-omroep en 3,5m: breed
         if wfm_band and s["mode"] == "FM":
             # smalle FM hoort hier niet (3,5m op smalle FM 9 kHz klinkt nergens naar)
