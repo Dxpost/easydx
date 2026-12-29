@@ -35,6 +35,7 @@ import tropo
 import geluid2
 import luchtvaart
 import navtex
+import iss
 import geluidwissel
 from rtlsdr_dll import RtlSdr, SdrFout, TUNERS, lijst_dongles
 
@@ -49,12 +50,15 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.23"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.23-ISS1"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
 INSTELLINGEN = os.path.join(HIER, "instellingen.json")
 ROTOR = None                       # rotorbesturing (rotor.py), gemaakt bij het starten
+ISS = None                         # ISS: baangegevens, overkomsten en doppler (iss.py), gemaakt bij het starten
+SSTV_MAP = os.path.join(HIER, "sstv")   # ontvangen ISS-plaatjes (Robot 36)
+ISS_BW = 16000                     # filter voor het ISS (NFM ± 5 kHz zwaai)
 TROPO = None                       # tropo-verwachting (tropo.py), gemaakt bij het starten
 UIT2 = None                        # tweede geluidsuitgang (geluid2.py), bijv. VB-Cable voor een decoder
 STATIONS = stations.Stations()     # WIE IS DIT? (stations.json) en Engelse FM-zenders op RDS-code
@@ -221,6 +225,7 @@ class Staat:
         self.heropen = False               # andere dongle gekozen: opnieuw openen
         self.hf_wissel = False             # HF-ingang aan/uit gezet voor deze dongle
         self.bias_wissel = False           # bias-T (stroom op de antenne-aansluiting) aan/uit gezet (1.16.22)
+        self.iss = False                   # knop ISS: 437,550 MHz NFM met doppler en SSTV (niet bewaard)
         try:
             with open(INSTELLINGEN, encoding="utf-8") as fh:
                 opgeslagen = json.load(fh)
@@ -260,6 +265,22 @@ class Staat:
                 if f is None:
                     return
                 cmd, c = "zet_f", {"cmd": "zet_f", "f": f}
+            if cmd == "iss":                       # knop ISS: aan = naar 437,550 MHz NFM, uit = gewoon blijven staan
+                if self.iss and not c.get("aan"):
+                    self.iss = False
+                    return
+                self.iss = True
+                self.scanner = None
+                bi = band_index(d["f"])
+                if bi is not None:
+                    d["band_f"][BANDEN[bi][0]] = d["f"]
+                d["f"], d["mode"], d["bw"], d["stap"] = iss.F_SSTV, "FM", ISS_BW, 12500
+                self.bewaar_later()
+                return
+            if self.iss and cmd == "zet_mode":
+                return                             # ISS: AUTO-mode blijft eraf (altijd NFM)
+            if self.iss and cmd in ("band", "tune", "fijn", "zet_f", "recall", "mode", "kanaal", "scanner"):
+                self.iss = False                   # zelf ergens anders heen: ISS uit
             if cmd == "cw_wis":
                 self.cw_wis = True
                 return
@@ -1531,9 +1552,17 @@ class Motor(threading.Thread):
                     self.sluit_dev()
                     time.sleep(2)
                 continue
+            iss_hier = self.staat.iss and s["mode"] == "FM" and s["f"] == iss.F_SSTV
+            if iss_hier and ISS is not None:
+                ISS.ververs()                        # baangegevens: hooguit eens per 12 uur van internet
+                dop = ISS.doppler()                  # het ISS komt met ± 7 km/s langs: tot ± 10 kHz ernaast
+                self.iss_dop = dop if (ISS.demo or ISS.nu() is None or ISS.nu()[0] > -3) else 0.0
+            else:
+                self.iss_dop = 0.0
+            f_rx = s["f"] + int(round(self.iss_dop))  # hier ontvangen we echt
             try:
                 self.zet_if(s["mode"])
-                self.afstemmen(s["f"], s["mode"] == "WFM")
+                self.afstemmen(f_rx, s["mode"] == "WFM")
                 raw = self.lees()
             except SdrFout as e:
                 self.status = self.maak_status(s, melding=str(e))
@@ -1552,7 +1581,9 @@ class Motor(threading.Thread):
             self.rx.mono = s["mono"]
             self.rx.wfm_sql = s["wfm_sql"]
             self.rx.am_sql = am_sql_hier(s) and s.get("am_sql", True)   # AM-squelch: alleen boven 30 MHz (luchtvaart)
-            self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW", "RTTY")
+            self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW", "RTTY") and not iss_hier
+            self.rx.sstv_aan = iss_hier
+            self.rx.fm_altijd_open = iss_hier
             self.rx.ais_aan = is_ais(s)
             self.rx.atis_aan = is_marifoon(s) and not self.rx.ais_aan
             self.rx.atis.freq = s["f"]
@@ -1568,6 +1599,7 @@ class Motor(threading.Thread):
                 self.rx.ais.wis()
                 self.rx.navtex.wis()
                 self.rx.dschf.wis()
+                self.rx.sstv.wis()
             if (s["f"], s["mode"]) != self.vorig_station:
                 self.vorig_station = (s["f"], s["mode"])
                 self.rx.nieuw_station()
@@ -1576,14 +1608,14 @@ class Motor(threading.Thread):
                 vol = 0.0                          # scanner zoekt: geen ruis tussen de kanalen door
             elif self.sc_fase == "stop" and s["mode"] == "WFM" and not self.rx.fm_open:
                 vol = 0.0                          # gestopt, maar zender weg: ook stil (squelch staat in WFM uit)
-            audio = self.rx.verwerk(raw, s["f"] - self.hc, 1.0)   # opnames: altijd op vol niveau
+            audio = self.rx.verwerk(raw, f_rx - self.hc, 1.0)   # opnames: altijd op vol niveau
             self.abuf.schrijf(audio * vol)                          # luisteren: met de VOL-knop
             if UIT2 is not None:
                 UIT2.schrijf(audio)                     # tweede uitgang (decoder): vol niveau, los van VOL
             self.vid_schrijf(audio)                     # onafhankelijk van de VOL-knop
             if self.wv.aan:
                 try:
-                    self.wv.voed(raw, s["f"], s["f"] - self.hc, s["mode"],
+                    self.wv.voed(raw, s["f"], f_rx - self.hc, s["mode"],
                                  self.gains[self.gain_i] if self.gains else 0.0)
                 except Exception as e:             # de waterval mag de ontvangst nooit hinderen
                     print(t("Waterval:", "Waterfall:"), e, flush=True)
@@ -1778,6 +1810,17 @@ class Motor(threading.Thread):
         self._sinpo_bij(st, uit or bool(melding))
         return st
 
+    def iss_info(self, s):
+        """Korte ISS-stand voor het paneel (elke statusronde)."""
+        if ISS is None:
+            return None
+        st = ISS.status()
+        st.pop("lijst", None)
+        st["doppler_nu"] = int(round(getattr(self, "iss_dop", 0.0)))
+        st["hier"] = s["mode"] == "FM" and s["f"] == iss.F_SSTV
+        st["sstv"] = self.rx.sstv.info()
+        return st
+
     def _sinpo_bij(self, st, overslaan):
         """Meetgeschiedenis (laatste 30 s) voor de SINPO in het DX-logboek.
         Twee metingen per seconde; bij een andere frequentie of mode begint hij opnieuw."""
@@ -1864,6 +1907,7 @@ class Motor(threading.Thread):
                      self.rx.dschf.info() if navtex.is_dsc_hf(s["f"]) and s["mode"] not in ("WFM", "FM", "DAB") and not uit
                      else None),   # ATIS/DSC van schepen (marifoon), of DSC op MG/KG
             "ais": self.rx.ais.info() if is_ais(s) and not uit else None,            # AIS: schepen met naam en positie
+            "iss": self.iss_info(s) if self.staat.iss and not uit else None,       # ISS: doppler, overkomst, SSTV
             "auto_mode": s["auto_mode"], "mode_herk": self.rx.mh.laatste if self.rx.auto_mode else None,
             "tx": ((self.zdb.zoek(s["f"], rds_info["pi"], rds_info["ps"]) or STATIONS.fm_zoek(s["f"], rds_info["pi"], self.zdb.qth))
                    if rds_info and rds_info["pi"] else None),   # zendmastlijst; anders Engelse zender uit Ofcom
@@ -1888,6 +1932,67 @@ class Motor(threading.Thread):
             "scanner_vast": len(s["scan_skip"]),
             "scan_gevoelig": bool(s.get("scan_gevoelig")),
         }
+
+
+# ---------------------------------------------------------------- web: ISS
+def iss_plaatjes(n=24):
+    """Bewaarde ISS-plaatjes, nieuwste eerst."""
+    try:
+        namen = [x for x in os.listdir(SSTV_MAP) if x.lower().endswith(".png")]
+    except OSError:
+        return []
+    namen.sort(key=lambda x: os.path.getmtime(os.path.join(SSTV_MAP, x)), reverse=True)
+    return namen[:n]
+
+
+async def iss_lees(req):
+    m = req.app["motor"]
+    if ISS is None:
+        return web.json_response({"tle": False})
+    ISS.ververs()
+    st = ISS.status()
+    st["sstv"] = m.rx.sstv.info()
+    st["aan"] = bool(req.app["staat"].iss)
+    st["plaatjes"] = iss_plaatjes()
+    st["map"] = SSTV_MAP
+    return web.json_response(st)
+
+
+async def iss_beeld(req):
+    data = req.app["motor"].rx.sstv.png_nu()
+    if data is None:
+        return web.Response(status=404)
+    return web.Response(body=data, content_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+async def iss_plaatje(req):
+    naam = os.path.basename(req.query.get("naam", ""))
+    pad = os.path.join(SSTV_MAP, naam)
+    if not naam.lower().endswith(".png") or not os.path.isfile(pad):
+        return web.Response(status=404)
+    return web.FileResponse(pad, headers={"Cache-Control": "no-cache"})
+
+
+async def iss_actie(req):
+    try:
+        c = await req.json()
+    except ValueError:
+        c = {}
+    actie = c.get("actie")
+    if actie == "map":                       # map met plaatjes openen in de Verkenner
+        os.makedirs(SSTV_MAP, exist_ok=True)
+        try:
+            if sys.platform.startswith("win"):
+                os.startfile(SSTV_MAP)       # noqa: S606 (eigen map)
+            else:
+                return web.json_response({"ok": False, "map": SSTV_MAP})
+        except OSError as e:
+            return web.json_response({"ok": False, "fout": str(e)})
+        return web.json_response({"ok": True})
+    if actie == "tle" and ISS is not None:
+        ISS.ververs(dwing=True)
+        return web.json_response({"ok": True})
+    return web.json_response({"ok": False})
 
 
 # ---------------------------------------------------------------- web
@@ -2525,6 +2630,8 @@ def main():
     UIT2 = geluid2.TweedeUitgang(os.path.join(HIER, "geluid2.json"))
     global ROTOR
     ROTOR = rotor.Rotor(os.path.join(HIER, "rotor.json"), lambda: motor.status)
+    global ISS
+    ISS = iss.Iss(zenderdb.lees_qth, demo=DEMO)
     global TROPO
     TROPO = tropo.Tropo(zenderdb.lees_qth, os.path.join(HIER, "tropo_verwachting.json"))
 
@@ -2543,6 +2650,10 @@ def main():
     app.router.add_post("/video/start", video_start)
     app.router.add_post("/scan/start", scan_start)
     app.router.add_get("/scan/status", scan_status)
+    app.router.add_get("/iss", iss_lees)
+    app.router.add_get("/iss/beeld.png", iss_beeld)
+    app.router.add_get("/iss/plaatje", iss_plaatje)
+    app.router.add_post("/iss", iss_actie)
     app.router.add_get("/luchtvaart", luchtvaart_lees)
     app.router.add_post("/luchtvaart", luchtvaart_actie)
     app.router.add_get("/mem", mem_lijst)

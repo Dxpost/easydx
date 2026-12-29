@@ -312,6 +312,37 @@ for voice. You don't need to set anything.
 Tune exactly (the channel knob does that); filter and mode don't matter for
 decoding. Your MW/SW antenna (loop) works fine here.
 
+RECEIVING PICTURES FROM THE ISS (BUTTON ISS, SSTV)
+
+During an ARISS SSTV event the space station ISS sends pictures on
+437.550 MHz. EasyDX can receive and show them itself; MMSSTV or a virtual
+audio cable is not needed. You need an antenna for 70 cm (a discone is
+fine); the loop for medium wave does not work here.
+- Click the button ISS (left of NB). EasyDX tunes to 437.550 MHz, narrow FM,
+  filter 16 kHz, and opens the squelch. The window ISS · SSTV opens.
+- The line below the frequency is called "ISS:" and shows the next pass over
+  your home town, or (during a pass) how high the ISS is, the Doppler shift
+  and how far the picture is. Click the line = the window.
+- Doppler: the ISS passes at about 7 km/s, so the signal is up to 10 kHz off
+  437.550. EasyDX corrects this itself; the display keeps showing 437.550.
+- Passes: the window lists the passes of the coming days (times of your PC).
+  Green = 30° or higher: best chance of a nice picture. A pass lasts at most
+  about 10 minutes.
+- Pictures (Robot 36): the picture appears line by line. One picture takes
+  about 36 seconds; then it is usually quiet for two minutes. Every picture
+  is saved in the folder sstv (e.g. ISS_2026-12-31_015732.png). A picture
+  whose start or end is missing gets "_deel" (part) in its name. Stripes or
+  noise in the picture are normal with a weak signal.
+- Click a small picture at the bottom of the window to see it large; click
+  again = back to the live picture. FOLDER WITH PICTURES opens the folder.
+- For the pass times EasyDX fetches the ISS orbit data from the internet (at
+  most twice a day). Without internet the last fetched data is used.
+- Tuning or choosing another band = ISS off. ISS OFF in the window does the
+  same.
+- Tip: switch on REC during a pass, then you also have the audio.
+The ISS only sends SSTV during such an event (see ariss.org); on other days
+you hear nothing on 437.550.
+
 AIRBAND: COLLECTING CHANNELS FOR YOUR SCANNER
 
 In Europe airband channels are 8.33 kHz apart. The channel name in the

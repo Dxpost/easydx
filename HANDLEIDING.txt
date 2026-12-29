@@ -310,6 +310,39 @@ voor spraak. Je hoeft niets in te stellen.
 Stem precies af (de kanaalknop doet dat); het filter en de mode doen er voor
 het lezen niet toe. Je MG/KG-antenne (loop) werkt hier gewoon.
 
+PLAATJES VAN HET ISS ONTVANGEN (KNOP ISS, SSTV)
+
+Tijdens een ARISS-SSTV-actie zendt het ruimtestation ISS plaatjes uit op
+437,550 MHz. EasyDX kan die zelf ontvangen en tonen; MMSSTV of een virtuele
+geluidskabel is niet nodig. Je hebt een antenne voor 70 cm nodig (een
+discone is prima); de loop voor de middengolf werkt hier niet.
+- Klik op de knop ISS (links van NB). EasyDX stemt af op 437,550 MHz, smalle
+  FM, filter 16 kHz, en zet de squelch open. Het venster ISS · SSTV gaat open.
+- De regel onder de frequentie heet "ISS:" en toont de volgende overkomst
+  boven jouw woonplaats, of (tijdens een overkomst) hoe hoog het ISS staat,
+  de doppler en hoe ver het plaatje is. Klik op de regel = het venster.
+- Doppler: het ISS komt met ± 7 km/s langs, daardoor ligt het signaal tot
+  ± 10 kHz naast 437,550. EasyDX regelt dat vanzelf bij; het display blijft
+  gewoon 437.550 tonen.
+- Overkomsten: in het venster staan de overkomsten van de komende dagen
+  (tijden van je pc). Groen = 30° of hoger: die geven de beste kans op een
+  mooi plaatje. Een overkomst duurt hooguit ± 10 minuten.
+- Plaatjes (Robot 36): het plaatje verschijnt regel voor regel. Een plaatje
+  duurt ± 36 seconden; daarna is het meestal twee minuten stil. Elk plaatje
+  wordt bewaard in de map sstv (bijv. ISS_2026-12-31_015732.png). Een plaatje
+  waarvan het begin of eind mist, krijgt "_deel" in de naam. Strepen of
+  ruis in het plaatje zijn normaal bij een zwak signaal.
+- Klik op een klein plaatje onderin het venster om het groot te zien; nog
+  eens klikken = terug naar het live beeld. MAP MET PLAATJES opent de map.
+- Voor de overkomsttijden haalt EasyDX de baangegevens van het ISS van
+  internet (hooguit twee keer per dag). Zonder internet worden de laatst
+  opgehaalde gebruikt.
+- Afstemmen of een andere band kiezen = ISS uit. ISS UIT in het venster
+  doet hetzelfde.
+- Tip: zet REC aan tijdens een overkomst, dan heb je ook het geluid.
+Het ISS zendt alleen SSTV tijdens zo'n actie (zie ariss.org); op andere
+dagen hoor je op 437,550 niets.
+
 LUCHTVAART: KANALEN VERZAMELEN VOOR JE SCANNER
 
 In Europa liggen de luchtvaartkanalen 8,33 kHz uit elkaar. De kanaalnaam in de

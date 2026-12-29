@@ -222,7 +222,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       <button class="pbtn" id="scSkipVast" title="Deze frequentie altijd overslaan (blijft bewaard; wissen via SCAN → OVERSLAAN WISSEN)"><span class="led"></span><span>ALTIJD OVERSLAAN</span></button>
       <button class="pbtn" id="scUit" title="Scanner uit"><span class="led" style="background:#7fd17f;box-shadow:0 0 5px #7fd17f"></span><span>SCANNER UIT</span></button>
     </div>
-    <div style="position:absolute;left:596px;top:478px;display:flex;align-items:center;gap:6px">
+    <div style="position:absolute;left:566px;top:478px;display:flex;align-items:center;gap:4px">
+      <button class="pbtn" id="issKnop" aria-pressed="false" title="ISS: afstemmen op 437,550 MHz (NFM) met automatische dopplercorrectie, de volgende overkomst en SSTV-plaatjes (Robot 36) – antenne voor 70 cm nodig (bijv. de discone)"><span class="led" id="issLed"></span><span>ISS</span></button>
       <button class="pbtn schakel" data-cmd="nb" aria-pressed="false" aria-label="NB, noise blanker" title="Noise blanker: knipt korte tikken en knetters weg (pomp, schakelaars, bougies)"><span class="led"></span><span>NB</span></button>
       <button class="pbtn schakel" data-cmd="nr" aria-pressed="false" aria-label="NR, ruisonderdrukking" title="Ruisonderdrukking: dempt het gelijkmatige geruis"><span class="led"></span><span>NR</span></button>
       <button class="pbtn schakel" data-cmd="notch" aria-pressed="false" aria-label="NOTCH, bromfilter" title="Notch: haalt netbrom (50 Hz) en fluittonen automatisch weg, en de lage tonen onder 200 Hz. Uit = volle klank met bas"><span class="led"></span><span>NOTCH</span></button>
@@ -317,6 +318,41 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     <div id="lvVoortgang" style="height:6px;background:#1d1e1f;border-radius:3px;margin-bottom:8px"><div id="lvBalk" style="height:6px;width:0;background:#c58cff;border-radius:3px"></div></div>
     <div id="lvTekst" style="font-size:16px;margin-bottom:6px">–</div>
     <div style="max-height:52vh;overflow:auto"><table class="tabel"><thead><tr><th>Frequentie voor de scanner</th><th>Kanaal</th><th>Gezien</th></tr></thead><tbody id="lvLijst"></tbody></table></div>
+  </div>
+</div>
+
+<div class="scherm2" id="issScherm" role="dialog" aria-modal="true" aria-labelledby="issTitel">
+  <div class="venster2" style="width:min(1060px,96vw)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 id="issTitel">ISS · SSTV</h2><span id="issStand" style="font-size:18px;color:#7fd17f"></span>
+      <span style="flex:1"></span>
+      <button class="lknop" id="issAanUit">ISS AAN</button>
+      <button class="lknop" id="issMap" title="Opent de map met ontvangen plaatjes in de Verkenner">MAP MET PLAATJES</button>
+      <button class="lknop" id="issSluit">SLUITEN</button>
+    </div>
+    <div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap">
+      <div style="flex:0 0 auto">
+        <div style="width:480px;height:360px;background:#000;border:1px solid #333;display:flex;align-items:center;justify-content:center;position:relative">
+          <img id="issBeeld" alt="ISS-plaatje" style="width:480px;height:360px;image-rendering:auto;display:none">
+          <span id="issGeenBeeld" style="color:#7a7a7a;font-size:15px;text-align:center;padding:20px">Nog geen plaatje. Tijdens een overkomst verschijnt het hier regel voor regel.</span>
+        </div>
+        <div id="issBeeldInfo" style="font-size:14px;color:#9a9a9a;margin-top:6px">–</div>
+        <div id="issBalkBuiten" style="height:6px;background:#1d1e1f;border-radius:3px;margin-top:6px;width:480px"><div id="issBalk" style="height:6px;width:0;background:#7fd17f;border-radius:3px"></div></div>
+      </div>
+      <div style="flex:1;min-width:300px">
+        <table class="tabel" style="font-size:16px"><tbody>
+          <tr><td style="color:#9a9a9a;width:40%">Nu</td><td id="issNu">–</td></tr>
+          <tr><td style="color:#9a9a9a">Doppler</td><td id="issDop">–</td></tr>
+          <tr><td style="color:#9a9a9a">Volgende overkomst</td><td id="issVolg">–</td></tr>
+          <tr><td style="color:#9a9a9a">Volgende goede (30° of hoger)</td><td id="issGoed">–</td></tr>
+        </tbody></table>
+        <div style="font-size:14px;color:#9a9a9a;margin:12px 0 4px">Overkomsten boven je woonplaats (tijden van je pc)</div>
+        <div style="max-height:190px;overflow:auto"><table class="tabel" style="font-size:14px"><thead><tr><th>Dag</th><th>Op</th><th>Hoogste</th><th>Onder</th><th>Hoogte</th><th>Van → naar</th></tr></thead><tbody id="issLijst"></tbody></table></div>
+      </div>
+    </div>
+    <div style="font-size:14px;color:#9a9a9a;margin:12px 0 6px">Ontvangen plaatjes (klik = groot tonen) · bewaard in de map <b>sstv</b></div>
+    <div id="issDuimen" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div>
+    <div style="font-size:13px;color:#8a8a8a;margin-top:10px;line-height:1.45">Antenne voor 70 cm aansluiten (bijv. de discone). EasyDX regelt de frequentie zelf bij (doppler) en zet de squelch open. Het ISS zendt alleen tijdens een ARISS-SSTV-actie; na elk plaatje (± 36 s) is het meestal twee minuten stil. Afstemmen of een andere band kiezen = ISS uit. Ook leuk: REC aanzetten, dan heb je het geluid van de overkomst als opname.</div>
   </div>
 </div>
 
@@ -963,6 +999,15 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
       }
       _storingTitel = 'Klik voor de zenderlijst' + (D.dls ? '\n' + D.dls : ''); zetStoringTitel();
       $('dStoring').style.cursor = 'pointer';
+    } else if (st.iss){
+      $('dStoring').dataset.dab = '';
+      // ISS: waar het ISS staat, doppler, plaatje; anders de volgende overkomst. Klik = ISS-venster
+      $('dFiltLab').textContent = 'ISS:';
+      $('dStoring').style.cursor = 'pointer';
+      const r = issRegel(st.iss);
+      $('dStoring').textContent = r.tekst;
+      $('dStoring').style.color = r.kleur;
+      _storingTitel = r.titel; zetStoringTitel();
     } else if (st.navtex){
       $('dStoring').dataset.dab = '';
       // NAVTEX (518/490/4209,5 kHz): scheepvaartberichten als tekst. Klik = wissen
@@ -1083,6 +1128,8 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     $('scanLed').style.cssText = st.scanner ? 'background:#7fd17f;box-shadow:0 0 6px #7fd17f'
       : st.scan ? 'background:#4fb3ff;box-shadow:0 0 6px #4fb3ff' : '';
     $('scanBalkje').style.display = st.scanner ? 'flex' : 'none';
+    $('issLed').style.cssText = st.iss ? (st.iss.boven && st.iss.hier ? 'background:#7fd17f;box-shadow:0 0 6px #7fd17f' : 'background:#4fb3ff;box-shadow:0 0 6px #4fb3ff') : '';
+    $('issKnop').setAttribute('aria-pressed', st.iss ? 'true' : 'false');
     // logo en versie wijken zolang de scannerknoppen op die plek staan
     for (const id of ['eigenLogo', 'versie']) { const el = $(id); if (el) el.style.visibility = st.scanner ? 'hidden' : ''; }
     ['scVerder', 'scSkip1', 'scSkipVast'].forEach(id => $(id).disabled = st.scanner !== 'stop');
@@ -2069,6 +2116,96 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
     setTimeout(lvLaad, 300);
   });
 
+  // ---------- ISS (437,550 MHz NFM, doppler, overkomsten, SSTV Robot 36)
+  const ISS_EN = window.EASYDX_TAAL === 'en';
+  const DAGEN = ISS_EN ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['zo','ma','di','wo','do','vr','za'];
+  const ROOS = ISS_EN ? ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'] : ['N','NNO','NO','ONO','O','OZO','ZO','ZZO','Z','ZZW','ZW','WZW','W','WNW','NW','NNW'];
+  const roos = g => ROOS[Math.round(((g % 360) + 360) % 360 / 22.5) % 16];
+  const tt = u => { const d = new Date(u * 1000); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+  const dag = u => { const d = new Date(u * 1000); return DAGEN[d.getDay()] + ' ' + d.getDate() + '-' + (d.getMonth() + 1); };
+  const duur = s => { s = Math.max(0, Math.round(s / 60)); const u = Math.floor(s / 60), m = s % 60;
+    return ISS_EN ? (u ? u + ' h ' : '') + m + ' min' : (u ? u + ' u ' : '') + m + ' min'; };
+  const khz = hz => (hz >= 0 ? '+' : '−') + (Math.abs(hz) / 1000).toFixed(1).replace('.', ISS_EN ? '.' : ',') + ' kHz';
+  const overk = p => p ? `${dag(p.op)} ${tt(p.op)} · ${Math.round(p.max)}° · ${roos(p.rich_op)} → ${roos(p.rich_onder)}` : '–';
+  function issRegel(I){
+    const T = window.T || (x => x);
+    if (!I.tle) return {tekst: T(I.melding || 'baangegevens ophalen…'), kleur: '#bdbdbd', titel: T('ISS: voor de overkomsten zijn baangegevens van internet nodig') + '\n' + T('Klik = ISS-venster')};
+    const s = I.sstv || {};
+    let tekst, kleur = '#bdbdbd';
+    if (!I.hier){
+      tekst = T('afgestemd op een andere frequentie – klik op de knop ISS'); kleur = '#7a7a7a';
+    } else if (I.boven){
+      tekst = (ISS_EN ? 'overhead ' : 'boven ') + Math.round(I.hoogte) + '° ' + roos(I.richting) + ' · doppler ' + khz(I.doppler_nu || 0) +
+        (s.bezig ? ' · ' + (ISS_EN ? 'picture ' : 'beeld ') + s.regel + '/240' : ' · ' + (ISS_EN ? 'waiting for a picture' : 'wacht op een plaatje'));
+      kleur = s.bezig ? '#7fd17f' : '#9fd8ff';
+    } else if (I.volgende){
+      tekst = (ISS_EN ? 'next pass ' : 'volgende overkomst ') + dag(I.volgende.op) + ' ' + tt(I.volgende.op) + ' (' + Math.round(I.volgende.max) + '°) · ' +
+        (ISS_EN ? 'in ' : 'over ') + duur(I.volgende.op - I.nu);
+    } else tekst = T('geen overkomst in de komende dagen');
+    const titel = (ISS_EN ? 'ISS · 437.550 MHz NFM · doppler correction automatic' : 'ISS · 437,550 MHz NFM · dopplercorrectie automatisch') +
+      (I.goede ? '\n' + (ISS_EN ? 'Next good pass (30° or higher): ' : 'Volgende goede overkomst (30° of hoger): ') + overk(I.goede) : '') +
+      (s.bewaard ? '\n' + (ISS_EN ? 'Pictures saved this session: ' : 'Plaatjes bewaard (deze keer): ') + s.bewaard + ' · ' + s.laatste : '') +
+      (I.tle_dagen > 7 ? '\n' + (ISS_EN ? 'Orbit data is ' : 'Baangegevens zijn ') + Math.round(I.tle_dagen) + (ISS_EN ? ' days old (internet?)' : ' dagen oud (internet?)') : '') +
+      '\n' + T('Klik = ISS-venster');
+    return {tekst, kleur, titel};
+  }
+  let issData = null, issTimer = null, issVersie = -2, issGroot = null;
+  async function issLaad(){
+    try { issData = await (await fetch('/iss')).json(); } catch (e) { return; }
+    issToon();
+    clearTimeout(issTimer);
+    if ($('issScherm').style.display === 'flex') issTimer = setTimeout(issLaad, issData.sstv && issData.sstv.bezig ? 700 : 2000);
+  }
+  function issToon(){
+    const I = issData; if (!I) return;
+    const T = window.T || (x => x), s = I.sstv || {};
+    $('issAanUit').textContent = I.aan ? 'ISS UIT' : 'ISS AAN';
+    $('issStand').textContent = I.aan ? (I.boven ? (ISS_EN ? '● ISS overhead' : '● ISS boven de horizon') : (ISS_EN ? '● listening on 437.550' : '● luistert op 437,550')) : '';
+    if (!I.tle){
+      $('issNu').textContent = T(I.melding || 'baangegevens ophalen…');
+      ['issDop','issVolg','issGoed'].forEach(id => $(id).textContent = '–');
+      $('issLijst').innerHTML = '';
+    } else {
+      $('issNu').textContent = I.boven ? (ISS_EN ? 'overhead: ' : 'boven de horizon: ') + Math.round(I.hoogte) + '° ' + roos(I.richting) + ' · ' + I.km + ' km'
+        : (ISS_EN ? 'below the horizon' : 'onder de horizon') + (I.demo ? ' (demo)' : '');
+      $('issDop').textContent = I.boven ? khz(I.doppler) + (ISS_EN ? ' (corrected automatically)' : ' (wordt vanzelf bijgeregeld)') : '–';
+      $('issVolg').textContent = I.lopend ? (ISS_EN ? 'now, until ' : 'nu, tot ') + tt(I.lopend.onder) + ' (' + Math.round(I.lopend.max) + '°)'
+        : (I.volgende ? overk(I.volgende) + ' · ' + (ISS_EN ? 'in ' : 'over ') + duur(I.volgende.op - I.nu) : '–');
+      $('issGoed').textContent = I.goede ? overk(I.goede) : '–';
+      $('issLijst').innerHTML = (I.lijst || []).map(p => `<tr style="${p.max >= 30 ? 'color:#7fd17f' : p.max < 15 ? 'color:#8a8a8a' : ''}">
+        <td>${dag(p.op)}</td><td>${tt(p.op)}</td><td>${tt(p.top)}</td><td>${tt(p.onder)}</td><td>${Math.round(p.max)}°</td><td>${roos(p.rich_op)} → ${roos(p.rich_onder)}</td></tr>`).join('');
+    }
+    if (I.tle_dagen > 7) $('issNu').textContent += ' · ' + (ISS_EN ? 'orbit data ' : 'baangegevens ') + Math.round(I.tle_dagen) + (ISS_EN ? ' days old' : ' dagen oud');
+    // plaatje
+    if (!issGroot){
+      if (s.beeld && s.versie !== issVersie){ issVersie = s.versie; $('issBeeld').src = '/iss/beeld.png?v=' + Date.now(); }
+      $('issBeeld').style.display = s.beeld ? '' : 'none';
+      $('issGeenBeeld').style.display = s.beeld ? 'none' : '';
+      $('issBeeldInfo').textContent = s.bezig ? (ISS_EN ? 'Receiving: ' : 'Bezig: ') + s.soort + ' · ' + (ISS_EN ? 'line ' : 'regel ') + s.regel + '/240' + (s.sync != null ? ' · sync ' + s.sync + '%' : '')
+        : (s.beeld ? (ISS_EN ? 'Last picture' : 'Laatste plaatje') + (s.laatste ? ' · ' + s.laatste : '') : (s.soort ? (ISS_EN ? 'Heard: ' : 'Gehoord: ') + s.soort + (s.soort !== 'Robot 36' ? (ISS_EN ? ' (only Robot 36 is decoded)' : ' (alleen Robot 36 wordt gedecodeerd)') : '') : '–'));
+      $('issBalk').style.width = (s.bezig ? Math.round(s.regel / 2.4) : 0) + '%';
+    }
+    const duimen = (I.plaatjes || []).map(n => `<img src="/iss/plaatje?naam=${encodeURIComponent(n)}" data-naam="${esc(n)}" title="${esc(n)}" style="width:96px;height:72px;cursor:pointer;border:1px solid ${issGroot === n ? '#7fd17f' : '#333'};flex:0 0 auto">`).join('');
+    if ($('issDuimen').dataset.h !== duimen){ $('issDuimen').innerHTML = duimen || `<span style="color:#7a7a7a;font-size:14px">${T('Nog geen plaatjes bewaard.')}</span>`; $('issDuimen').dataset.h = duimen; }
+  }
+  function issOpen(){ open('issScherm'); issVersie = -2; issLaad(); }
+  $('issKnop').onclick = () => { if (!(st && st.iss)) stuur('iss', {aan: true}); issOpen(); };
+  $('issAanUit').onclick = () => { stuur('iss', issData && issData.aan ? {} : {aan: true}); setTimeout(issLaad, 400); };
+  $('issMap').onclick = async () => { const r = await (await fetch('/iss', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({actie:'map'})})).json();
+    if (!r.ok) $('issBeeldInfo').textContent = (ISS_EN ? 'Folder: ' : 'Map: ') + (r.map || r.fout || ''); };
+  const issDicht = () => { dicht('issScherm'); clearTimeout(issTimer); };
+  $('issSluit').onclick = issDicht;
+  $('issScherm').addEventListener('click', e => { if (e.target === $('issScherm')) issDicht(); });
+  $('issDuimen').addEventListener('click', e => {
+    const im = e.target.closest('img[data-naam]'); if (!im) return;
+    if (issGroot === im.dataset.naam){ issGroot = null; issVersie = -2; issToon(); return; }   // nog eens klikken = terug naar live
+    issGroot = im.dataset.naam;
+    $('issBeeld').src = im.src; $('issBeeld').style.display = ''; $('issGeenBeeld').style.display = 'none';
+    $('issBeeldInfo').textContent = issGroot + ' · ' + (ISS_EN ? 'click again = live picture' : 'nog eens klikken = live beeld');
+    $('issBalk').style.width = '0';
+    $('issDuimen').dataset.h = ''; issToon();
+  });
+
   // ---------- MEM
   let memData = [];
   async function laadMem(){ const r = await fetch('/mem'); memData = await r.json(); toonMem(); }
@@ -2107,7 +2244,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   $('dSt').onclick = () => { if (st.mode !== 'DAB') stuur('mono'); };
   $('dMode').style.cursor = 'pointer';
   $('dMode').onclick = () => { if (st.mode !== 'DAB') stuur('auto_mode'); };
-  $('dStoring').addEventListener('click', () => { if (st && (st.cw || st.rtty || st.atis || st.ais || st.navtex)) stuur('cw_wis'); });
+  $('dStoring').addEventListener('click', () => { if (st && st.iss){ issOpen(); return; } if (st && (st.cw || st.rtty || st.atis || st.ais || st.navtex)) stuur('cw_wis'); });
   // Uitleg onder de muis: niet veranderen zolang de muis erop staat (anders haalt de browser hem
   // steeds weg, bijv. bij CW/RTTY waar elke nieuwe letter de uitleg verandert)
   $('dStoring').addEventListener('mouseenter', () => { storingMuis = true; });
@@ -2772,7 +2909,7 @@ body,body *{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     if (kies.style.display !== 'none' && kies.contains(e.target)) return;   // kiesvenster heeft eigen pijltjes
-    const openOverlay = ['logScherm','scanScherm','memScherm','dabScherm','dabLogScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm','wieScherm','lvScherm'].find(id => $(id).style.display === 'flex');
+    const openOverlay = ['logScherm','scanScherm','memScherm','dabScherm','dabLogScherm','dxScherm','dongleScherm','rotorScherm','tropoScherm','eigenScherm','wieScherm','lvScherm','issScherm'].find(id => $(id).style.display === 'flex');
     if (openOverlay){ if (e.key === 'Escape') $(openOverlay).style.display = 'none'; return; }
     if (e.key === 'Escape' && wv.open){ wvOpen(false); return; }
     if (e.key === 'ArrowRight'){ tune(1); e.preventDefault(); }

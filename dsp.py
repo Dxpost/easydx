@@ -13,6 +13,7 @@ Breedband-FM (WFM, omroep en 3,5m): mixer -> /4 (384 kHz) -> breed kanaalfilter
 Meters: S-meter (kanaalvermogen), ruisvloer naast het kanaal, S/N.
 """
 import os
+import time
 import numpy as np
 import nr as nr_mod
 import rds as rds_mod
@@ -21,6 +22,9 @@ import rtty as rtty_mod
 import atis as atis_mod
 import ais as ais_mod
 import navtex as navtex_mod
+import sstv as sstv_mod
+import iss as iss_mod
+import paden
 import modeherkenning
 from scipy.signal import firwin, upfirdn, lfilter, butter, lfilter_zi, oaconvolve
 
@@ -262,6 +266,9 @@ class Ontvanger:
         self.navtex_aan = False
         self.dschf = navtex_mod.DscHfDecoder()      # DSC op MG/KG (2187,5 … 16804,5 kHz)
         self.dschf_aan = False
+        self.sstv = sstv_mod.Robot36Decoder(os.path.join(paden.BASIS, "sstv"), "ISS")   # ISS-plaatjes (Robot 36)
+        self.sstv_aan = False
+        self.fm_altijd_open = False           # ISS: squelch altijd open (het signaal is vaak zwak)
         self.nco_fase = 0.0
         self.mode = None
         self.bw = None
@@ -514,8 +521,12 @@ class Ontvanger:
         hz = d * FA / (2 * np.pi)
         if self.atis_aan:
             self.atis.voed(hz)                     # vóór de de-emfase: ATIS/DSC-tonen 1300/2100 Hz
+        if self.sstv_aan:
+            self.sstv.voed(hz)                     # ISS: SSTV-plaatjes (Robot 36), los van de squelch
         # automatische squelch op S/N, met hysterese
-        if self.fm_open and self.sn < 4.0:
+        if self.fm_altijd_open:
+            self.fm_open = True
+        elif self.fm_open and self.sn < 4.0:
             self.fm_open = False
         elif not self.fm_open and self.sn > 7.0:
             self.fm_open = True
@@ -551,6 +562,7 @@ class Ontvanger:
         self.ais.reset()
         self.navtex.reset()
         self.dschf.reset()
+        self.sstv.reset()                          # half ISS-plaatje: wordt nog bewaard als het groot genoeg is
         self.stereo = False
         self.stereo_b = 0.0
         self.pilot_db = 0.0
@@ -953,6 +965,23 @@ class DemoBron:
         self.atis_fase0 = float(fase[-1] % (2 * np.pi))
         return self.atis_aan_pat[i], fase
 
+    def _iss_fase(self, t):
+        """Demo-ISS: elke 60 s een Robot 36-testbeeld (38 s), daarna 22 s geen draaggolf; alleen
+        tijdens een (nagebootste) overkomst."""
+        if not hasattr(self, "iss_audio"):
+            g = sstv_mod.maak_robot36(sstv_mod.testbeeld(), stilte_ms=200)
+            n = 60 * 48_000
+            a = np.zeros(n)
+            a[:len(g)] = g / 0.5
+            aan = np.zeros(n)
+            aan[:len(g)] = 1.0
+            self.iss_audio, self.iss_aan_pat, self.iss_fase0 = a, aan, 0.0
+        i = (t * 48_000).astype(np.int64) % len(self.iss_audio)
+        fase = self.iss_fase0 + np.cumsum(2 * np.pi * 3000 * self.iss_audio[i] / FS)
+        self.iss_fase0 = float(fase[-1] % (2 * np.pi))
+        boven = iss_mod.demo_boven(time.time())
+        return self.iss_aan_pat[i] * boven, fase
+
     def _ais_fase(self, t):
         """Demo-AIS op 161,975 MHz: een vrachtschip (positie + naam) en een plezierjacht, om de 4 s."""
         if not hasattr(self, "ais_dev"):
@@ -1036,6 +1065,12 @@ class DemoBron:
         if abs(off) < FS / 2 - 20_000:
             aan, fase = self._atis_fase(t)
             x += 0.02 * aan * np.exp(1j * (2 * np.pi * off * t + fase))
+        off = iss_mod.F_SSTV - self.mid              # ISS (demo): Robot 36-testbeeld met doppler
+        if abs(off) < FS / 2 - 30_000:
+            aan, fase = self._iss_fase(t)
+            if aan.any():
+                dop = iss_mod.demo_doppler(time.time())
+                x += 0.006 * aan * np.exp(1j * (2 * np.pi * (off + dop) * t + fase))
         off = 161_975_000 - self.mid                 # AIS 1: twee demo-schepen
         if abs(off) < FS / 2 - 20_000:
             aan, fase = self._ais_fase(t)

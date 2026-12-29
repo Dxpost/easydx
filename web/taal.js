@@ -370,6 +370,26 @@
     'Te weinig metingen – draaide de rotor wel?': 'Too few measurements – did the rotator turn?',
     'Uit logboek': 'From log', 'op raster': 'on grid', 'zoekt': 'searching', 'loopt': 'running',
     'Frequentie:': 'Frequency:',
+    // ISS (SSTV, 1.16.23-ISS1)
+    'ISS AAN': 'ISS ON', 'ISS UIT': 'ISS OFF', 'MAP MET PLAATJES': 'FOLDER WITH PICTURES',
+    'Opent de map met ontvangen plaatjes in de Verkenner': 'Opens the folder with received pictures in Explorer',
+    'ISS-plaatje': 'ISS picture', 'Nu': 'Now', 'Doppler': 'Doppler', 'Volgende overkomst': 'Next pass',
+    'Volgende goede (30° of hoger)': 'Next good one (30° or higher)',
+    'Overkomsten boven je woonplaats (tijden van je pc)': 'Passes over your home town (times of your PC)',
+    'Dag': 'Day', 'Op': 'Rise', 'Hoogste': 'Highest', 'Onder': 'Set', 'Hoogte': 'Elevation', 'Van → naar': 'From → to',
+    'Nog geen plaatje. Tijdens een overkomst verschijnt het hier regel voor regel.': 'No picture yet. During a pass it appears here line by line.',
+    'Nog geen plaatjes bewaard.': 'No pictures saved yet.',
+    'Ontvangen plaatjes (klik = groot tonen)': 'Received pictures (click = show large)', 'bewaard in de map': 'saved in the folder',
+    'baangegevens ophalen…': 'fetching orbit data…', 'geen baangegevens': 'no orbit data',
+    'geen baangegevens – internet nodig': 'no orbit data – internet needed',
+    'ISS: voor de overkomsten zijn baangegevens van internet nodig': 'ISS: the passes need orbit data from the internet',
+    'Klik = ISS-venster': 'Click = ISS window',
+    'afgestemd op een andere frequentie – klik op de knop ISS': 'tuned to another frequency – click the button ISS',
+    'geen overkomst in de komende dagen': 'no pass in the coming days',
+    'ISS: afstemmen op 437,550 MHz (NFM) met automatische dopplercorrectie, de volgende overkomst en SSTV-plaatjes (Robot 36) – antenne voor 70 cm nodig (bijv. de discone)':
+      'ISS: tune to 437.550 MHz (NFM) with automatic Doppler correction, the next pass and SSTV pictures (Robot 36) – antenna for 70 cm needed (e.g. a discone)',
+    'Antenne voor 70 cm aansluiten (bijv. de discone). EasyDX regelt de frequentie zelf bij (doppler) en zet de squelch open. Het ISS zendt alleen tijdens een ARISS-SSTV-actie; na elk plaatje (± 36 s) is het meestal twee minuten stil. Afstemmen of een andere band kiezen = ISS uit. Ook leuk: REC aanzetten, dan heb je het geluid van de overkomst als opname.':
+      'Connect an antenna for 70 cm (e.g. a discone). EasyDX corrects the frequency itself (Doppler) and opens the squelch. The ISS only transmits during an ARISS SSTV event; after each picture (about 36 s) it is usually quiet for two minutes. Tuning or choosing another band = ISS off. Also nice: switch on REC, then you have the audio of the pass as a recording.',
     // luchtvaart: 8,33 kHz en VERZAMELEN
     'VERZAMELEN…': 'COLLECT…', 'LUCHTVAART VERZAMELEN': 'AIRBAND COLLECT', 'START': 'START',
     'OPSLAAN CSV': 'SAVE CSV', 'KOPIEER VOOR ARC260': 'COPY FOR ARC260', 'LIJST WISSEN': 'CLEAR LIST', 'NIEUWE LIJST': 'NEW LIST', 'Frequentie voor de scanner': 'Frequency for the scanner',
