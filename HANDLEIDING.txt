@@ -331,7 +331,8 @@ discone is prima); de loop voor de middengolf werkt hier niet.
   duurt ± 36 seconden; daarna is het meestal twee minuten stil. Elk plaatje
   wordt bewaard in de map sstv (bijv. ISS_2026-12-31_015732.png). Een plaatje
   waarvan het begin of eind mist, krijgt "_deel" in de naam. Strepen of
-  ruis in het plaatje zijn normaal bij een zwak signaal.
+  ruis in het plaatje zijn normaal bij een zwak signaal. Zakt het signaal even
+  weg, dan leest EasyDX door: je ziet ruisstroken en daarna weer beeld.
 - Klik op een klein plaatje onderin het venster om het groot te zien; nog
   eens klikken = terug naar het live beeld. MAP MET PLAATJES opent de map.
 - Voor de overkomsttijden haalt EasyDX de baangegevens van het ISS van

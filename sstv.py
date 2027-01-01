@@ -12,6 +12,10 @@ De decoder krijgt het FM-gedemoduleerde geluid (48 kHz), bepaalt per moment de t
 zoekt de VIS-code of (als die gemist is, bijv. halverwege een overkomst) een reeks syncpulsen.
 Elke regel wordt op de syncpuls gelegd; een rechte lijn door de gevonden pulsen houdt het beeld
 recht, ook als een paar pulsen in de ruis verdwijnen.
+
+Zakt het signaal weg, dan leest de decoder gewoon door op de berekende regelduur (1.16.23-ISS2): komt
+het ISS terug, dan loopt het beeld verder op de goede plek. Aan het eind wordt het hele beeld nog een
+keer gelezen met alle gevonden syncpulsen samen.
 """
 import os
 import struct
@@ -29,7 +33,9 @@ B, H = 320, 240
 MS = FS / 1000.0
 REGEL = 150.0                     # ms per regel
 VIS_ROBOT36 = 8
-GEEN_SYNC_STOP = 20               # zoveel regels achter elkaar geen syncpuls (3 s) = signaal weg
+GEEN_SYNC_STOP = 20               # zoveel regels achter elkaar geen syncpuls (3 s) = signaal (even) weg
+MIN_SYNCS = 8                     # minder gevonden syncpulsen = geen echt beeld, niet bewaren
+KLOK_PPM = 100.0                  # zoveel wijkt de klok van een dongle/zender gewoonlijk hooguit af
 VIS_NAMEN = {8: "Robot 36", 12: "Robot 72", 44: "Martin 1", 40: "Martin 2", 60: "Scottie 1", 56: "Scottie 2",
              76: "Scottie DX", 93: "PD 50", 99: "PD 90", 95: "PD 120", 98: "PD 160", 96: "PD 180", 97: "PD 240"}
 
@@ -204,7 +210,8 @@ class Robot36Decoder:
         self._snoei()
 
     def _snoei(self):
-        houd = (int(self._regel_pos(self.regel)) if self.toestand == "beeld" else min(self.zoek_v, self.zoek_s)) - int(2 * FS)
+        # tijdens een beeld alles bewaren (36 s, ± 2 MB): aan het eind wordt het opnieuw gelezen
+        houd = (int(self._regel_pos(0)) if self.toestand == "beeld" else min(self.zoek_v, self.zoek_s)) - int(2 * FS)
         weg = houd - self.basis
         if weg > FS:
             self.f = self.f[weg:]
@@ -231,6 +238,8 @@ class Robot36Decoder:
         if self.toestand == "beeld":
             while self.toestand == "beeld" and self._regel_pos(self.regel) + (REGEL + 6) * MS < self.eind:
                 self._lees_regel()
+            if self.toestand == "beeld" and self._signaal_zwak():
+                self._zoek_vis()                   # begint er intussen een nieuw beeld (VIS)? Dan dat volgen
 
     def _zoek_vis(self):
         """VIS: 1900 (300 ms) · 1200 (10 ms) · 1900 (300 ms) · 1200 (30 ms) · 8 bits · 1200. True = gevonden."""
@@ -280,6 +289,8 @@ class Robot36Decoder:
                 self.vis_tekst = naam
                 print(f"SSTV: {naam} gehoord – alleen Robot 36 wordt gedecodeerd", flush=True)
                 return False
+            if self.toestand == "beeld":
+                self._klaar(tot=self._regel_op(sb - 610 * MS))      # het vorige beeld afronden
             self._begin(sb + 300 * MS, "VIS")
             return True
         self.zoek_v = self.basis + stop
@@ -368,7 +379,17 @@ class Robot36Decoder:
         self.goede_syncs = 0
         self.geen_sync = 0
         self.herlezen = False
+        self.kleur_stem = 0                       # > 0: even regels zijn R-Y (zoals het hoort)
         self._png_regel = -1
+
+    def _signaal_zwak(self):
+        """Bijna geen syncpulsen in de laatste 20 regels (af en toe lijkt ruis er toevallig op)."""
+        if self.regel < GEEN_SYNC_STOP:
+            return False
+        return sum(1 for n, _ in self.syncs[-GEEN_SYNC_STOP:] if n >= self.regel - GEEN_SYNC_STOP) <= 5
+
+    def _regel_op(self, pos):
+        return int(min(max((pos - self.t0) / self.periode, 0), H))
 
     def _regel_pos(self, n):
         return self.t0 + n * self.periode
@@ -392,36 +413,31 @@ class Robot36Decoder:
             self._pas_aan()
         else:
             self.geen_sync += 1
-        if len(self.syncs) == 8 and not self.herlezen:
+        if len(self.syncs) == MIN_SYNCS and not self.herlezen:
             self.herlezen = True                   # eerste regels opnieuw, nu met de goede regelduur
             for q in range(n):
                 self._inhoud(q)
-        self._inhoud(n)
+        self._inhoud(n, stem=True)
         self.regel += 1
-        if self.geen_sync >= GEEN_SYNC_STOP and self.syncs:
-            # signaal weg (ISS onder de horizon, zender uit): stoppen, de regels na de laatste goede sync zwart
-            laatste = self.syncs[-1][0]
-            self.beeld[laatste + 2:] = 0
-            self.regel = laatste + 1
-            print(f"SSTV: signaal weg na regel {self.regel}", flush=True)
-            self._klaar(onvolledig=True)
+        if self.geen_sync >= GEEN_SYNC_STOP and self.goede_syncs < MIN_SYNCS and self.hoe != "VIS":
+            self._klaar()                          # toch geen beeld (ruis leek op syncpulsen): verder zoeken
             return
         if self.regel >= H:
             self._klaar()
 
-    def _inhoud(self, n):
+    def _inhoud(self, n, stem=False):
         """Beeldpunten van regel n lezen (op de plek die de syncpulsen aangeven)."""
         p = self._regel_pos(n)
         # helderheid
         t = p + (12.0 + (np.arange(B) + 0.5) * 88.0 / B) * MS
         self.y[n] = self._waarden(t)
-        # welke kleur (scheidingstoon), anders volgens even/oneven
-        sep = self._gem(p + 100.5 * MS, p + 104 * MS)
-        soort = n % 2
-        if abs(sep - 1500) < 250:
-            soort = 0
-        elif abs(sep - 2300) < 250:
-            soort = 1
+        # welke kleur: even regels R-Y, oneven B-Y. Alleen als de scheidingstonen van het hele beeld samen
+        # het omgekeerde zeggen (verkeerd begonnen zonder VIS) andersom; één regel met ruis telt zo niet
+        if stem:
+            sep = self._gem(p + 100.5 * MS, p + 104 * MS)
+            if abs(sep - 1500) < 250 or abs(sep - 2300) < 250:
+                self.kleur_stem += 1 if (sep < 1900) == (n % 2 == 0) else -1
+        soort = n % 2 if self.kleur_stem >= 0 else 1 - n % 2
         t = p + (106.0 + (np.arange(B) + 0.5) * 44.0 / B) * MS
         c = self._waarden(t)
         c[-3:] = c[-4]                         # laatste puntjes lopen al in de volgende syncpuls
@@ -431,14 +447,21 @@ class Robot36Decoder:
 
     def _waarden(self, t):
         i = np.asarray(t, np.float64) - self.basis
-        f = np.interp(i, np.arange(len(self.f)), self.f)
+        a = max(int(i[0]) - 4, 0)                 # alleen het stukje van deze regel (de buffer is lang)
+        g = self.f[a:int(i[-1]) + 6]
+        if len(g) < 2:
+            return np.zeros(len(i))
+        i = i - a
+        x = np.arange(len(g))
         # gemiddelde over een beeldpunt (≈ 3 monsters)
-        f2 = (np.interp(i - 1, np.arange(len(self.f)), self.f) + f + np.interp(i + 1, np.arange(len(self.f)), self.f)) / 3
+        f2 = (np.interp(i - 1, x, g) + np.interp(i, x, g) + np.interp(i + 1, x, g)) / 3
         return np.clip((f2 - 1500.0) / 800.0 * 255.0, 0, 255)
 
-    def _pas_aan(self):
-        """Rechte lijn door de laatste gevonden syncpulsen: begin en regelduur."""
-        s = self.syncs[-80:]
+    def _pas_aan(self, alles=False):
+        """Rechte lijn door de gevonden syncpulsen: begin en regelduur. Uitschieters (ruis die op een
+        syncpuls lijkt) tellen niet. Met weinig pulsen blijft de regelduur dicht bij de nominale: anders
+        loopt het beeld tijdens een wegval van het signaal weg."""
+        s = self.syncs if alles else self.syncs[-80:]
         if len(s) < 6:
             if len(s) >= 1:
                 n, p = s[-1]
@@ -446,17 +469,21 @@ class Robot36Decoder:
                 fout = p - self._regel_pos(n)
                 self.t0 += 0.5 * fout
             return
-        n = np.array([a for a, _ in s], np.float64)
-        p = np.array([b for _, b in s], np.float64)
-        a, b = np.polyfit(n, p, 1)
         nom = REGEL * MS
-        a = min(max(a, nom * 0.998), nom * 1.002)          # dongle hooguit ± 2000 ppm
-        res = p - (a * n + b)
-        goed = np.abs(res) < 1.5 * MS
-        if goed.sum() >= 6 and not goed.all():
-            a, b = np.polyfit(n[goed], p[goed], 1)
-            a = min(max(a, nom * 0.998), nom * 1.002)
-        self.periode, self.t0 = a, b
+        n = np.array([a for a, _ in s], np.float64)
+        p = np.array([b for _, b in s], np.float64) - n * nom     # afwijking van de nominale regelduur
+        a, b = 0.0, float(np.median(p))
+        w0 = (0.3 * MS / (nom * KLOK_PPM * 1e-6)) ** 2            # gewicht van "de klok klopt ongeveer"
+        for grens in (3.0, 2.0, 1.5, 1.0):
+            goed = np.abs(p - (a * n + b)) < grens * MS
+            if goed.sum() < 4:
+                break
+            nm, pm = n[goed].mean(), p[goed].mean()
+            dn = n[goed] - nm
+            a = float((dn * (p[goed] - pm)).sum() / ((dn ** 2).sum() + w0))
+            a = min(max(a, -0.002 * nom), 0.002 * nom)            # hooguit ± 2000 ppm
+            b = float(pm - a * nm)
+        self.periode, self.t0 = nom + a, b
 
     def _teken(self, n):
         """Regel n (en zijn partner) in RGB omzetten."""
@@ -482,13 +509,26 @@ class Robot36Decoder:
                 return self.c[q]
         return np.full(B, 128.0, np.float32)
 
-    def _klaar(self, onvolledig=False):
-        regels = self.regel
+    def _klaar(self, onvolledig=False, tot=None):
+        """Beeld afronden. tot = tot hier hoort het bij dit beeld (er begon al een nieuw)."""
+        regels = self.regel if tot is None else min(self.regel, tot)
+        laatste = self.syncs[-1][0] if self.syncs else 0
+        if self.hoe != "VIS":
+            regels = min(regels, laatste + 2)      # zonder VIS weten we niet waar het beeld eindigt: na de laatste sync
         self.toestand = "zoek"
-        self.zoek = int(self._regel_pos(self.regel)) if regels else self.zoek
-        if regels < 40:
+        self.zoek = int(self._regel_pos(regels)) if regels else self.zoek
+        if regels < 40 or self.goede_syncs < MIN_SYNCS:
             print(f"SSTV: beeld afgebroken na {regels} regels – niet bewaard", flush=True)
             return
+        self._pas_aan(alles=True)                  # alles nog een keer lezen, met alle syncpulsen samen
+        self.beeld[:] = 0
+        for q in range(regels):
+            self._inhoud(q)
+        self.regel = regels
+        self._png = None
+        self._png_regel = regels
+        if regels < H or laatste < H - GEEN_SYNC_STOP:
+            onvolledig = True
         pad = None
         if self.map:
             try:

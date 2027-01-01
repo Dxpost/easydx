@@ -332,7 +332,8 @@ fine); the loop for medium wave does not work here.
   about 36 seconds; then it is usually quiet for two minutes. Every picture
   is saved in the folder sstv (e.g. ISS_2026-12-31_015732.png). A picture
   whose start or end is missing gets "_deel" (part) in its name. Stripes or
-  noise in the picture are normal with a weak signal.
+  noise in the picture are normal with a weak signal. If the signal fades for a
+  while, EasyDX keeps reading: you see bands of noise, then picture again.
 - Click a small picture at the bottom of the window to see it large; click
   again = back to the live picture. FOLDER WITH PICTURES opens the folder.
 - For the pass times EasyDX fetches the ISS orbit data from the internet (at

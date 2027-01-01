@@ -58,6 +58,14 @@ def via_fm(geluid, cnr_db, zwaai=3000.0, offset=0.0, seed=1):
     return d * fa / (2 * np.pi)
 
 
+def via_fm_wegval(geluid, cnr_db, wegval, diep_db=-10.0, seed=1):
+    """Zoals via_fm, maar met stukken (van, tot in s) waarin het signaal in de ruis wegzakt."""
+    goed, slecht = via_fm(geluid, cnr_db, seed=seed), via_fm(geluid, diep_db, seed=seed)
+    for a, b in wegval:
+        goed[int(a * 48000):int(b * 48000)] = slecht[int(a * 48000):int(b * 48000)]
+    return goed
+
+
 def decodeer(x, naam):
     dec = sstv.Robot36Decoder(UIT, "TEST_" + naam)
     for i in range(0, len(x), 2048):                    # blokken van ± 43 ms, zoals in EasyDX
@@ -98,6 +106,12 @@ def main():
         ("fm_9dB", via_fm(g, 9), 0),
         ("fm_7dB_offset2kHz", via_fm(g, 7, offset=2000), 0),
         ("twee_beelden", np.concatenate((g, np.zeros(48000 * 3), g)), 0),
+        ("wegval_5s", via_fm_wegval(g, 12, [(9, 14)]), 0),
+        ("wegval_10s", via_fm_wegval(g, 10, [(8, 18)]), 0),
+        ("wegval_3x", via_fm_wegval(g, 9, [(3, 6.5), (12, 17), (25, 29)]), 0),
+        ("signaal_weg", via_fm_wegval(g, 12, [(12, 60)]), 0),
+        ("weg_en_nieuw", np.concatenate((via_fm_wegval(g[:48000 * 12], 12, [(8, 12)]), via_fm(g, 12, seed=5))), 0),
+        ("alleen_ruis_fm", via_fm(np.zeros(48000 * 120), -20, seed=4), 0),
         ("alleen_ruis", 0.3 * np.random.default_rng(3).standard_normal(48000 * 40), 0),
     ]
     for naam, x, v in tests:
