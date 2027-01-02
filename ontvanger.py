@@ -50,7 +50,7 @@ import echtheid
 from taal import t
 import taal as taalmod
 EIGEN = {"naam": eigen.paneel_naam(), "eerste_start": eigen.eerste_start()}   # bijgewerkt na EIGEN LUISTERPOST
-VERSIE = "1.16.23-ISS2"                     # ook subtiel op het paneel (rechts naast het logo)
+VERSIE = "1.16.23-ISS3"                     # ook subtiel op het paneel (rechts naast het logo)
 # zelf aangepast (bestanden wijken af van echtheid.json)? Dan "aangepast" achter het versienummer
 ECHT, ANDERS = echtheid.controleer(BRON)
 VERSIE_TOON = VERSIE if ECHT else VERSIE + " aangepast"
@@ -1583,6 +1583,7 @@ class Motor(threading.Thread):
             self.rx.am_sql = am_sql_hier(s) and s.get("am_sql", True)   # AM-squelch: alleen boven 30 MHz (luchtvaart)
             self.rx.auto_mode = s["auto_mode"] and s["mode"] not in ("WFM", "CW", "RTTY") and not iss_hier
             self.rx.sstv_aan = iss_hier
+            self.rx.sstv_dop = f_rx - s["f"]
             self.rx.fm_altijd_open = iss_hier
             self.rx.ais_aan = is_ais(s)
             self.rx.atis_aan = is_marifoon(s) and not self.rx.ais_aan

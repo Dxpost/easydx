@@ -35,7 +35,13 @@ REGEL = 150.0                     # ms per regel
 VIS_ROBOT36 = 8
 GEEN_SYNC_STOP = 20               # zoveel regels achter elkaar geen syncpuls (3 s) = signaal (even) weg
 MIN_SYNCS = 8                     # minder gevonden syncpulsen = geen echt beeld, niet bewaren
+TERUG_S = 42                      # zoveel seconden geluid onthouden om een gemist begin terug te lezen
+VOUW = 44                         # regels (6,6 s) samen bekijken om het regelritme in de ruis te vinden
 KLOK_PPM = 100.0                  # zoveel wijkt de klok van een dongle/zender gewoonlijk hooguit af
+VOUW_Z = 6.5                      # zo ver moet het regelritme boven de ruis uitsteken
+# toonhoogte van de VIS van Robot 36, per 10 ms: 1900 · 1200 · 1900 · startbit · 8 bits (0001000 + pariteit 1) · stop
+VIS_PATROON = np.repeat([1900.0, 1200.0, 1900.0, 1200.0, 1300.0, 1300.0, 1300.0, 1100.0, 1300.0, 1300.0, 1300.0, 1100.0, 1200.0],
+                        [30, 1, 30, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3])
 VIS_NAMEN = {8: "Robot 36", 12: "Robot 72", 44: "Martin 1", 40: "Martin 2", 60: "Scottie 1", 56: "Scottie 2",
              76: "Scottie DX", 93: "PD 50", 99: "PD 90", 95: "PD 120", 98: "PD 160", 96: "PD 180", 97: "PD 240"}
 
@@ -69,6 +75,86 @@ def van_rgb(rgb):
     r, g, b = (rgb[..., i].astype(np.float32) for i in range(3))
     y = 0.299 * r + 0.587 * g + 0.114 * b
     return y, np.clip((r - y) / 1.40 + 128, 0, 255), np.clip((b - y) / 1.78 + 128, 0, 255)
+
+
+# ---------------------------------------------------------------- vaste storende draaggolf wegfilteren
+class DraaggolfFilter:
+    """Haalt een vaste storende draaggolf (fluitje van een apparaat in de buurt) uit het ISS-signaal.
+
+    Het ISS schuift door de doppler, een storing op de grond niet. Daarom wordt gerekend vanaf de vaste
+    frequentie (437,550 MHz): een lijn in het spectrum die daar 13 s op dezelfde plek staat is storing en
+    krijgt een heel smal filter (80 Hz). Het ISS zelf (rond de bijgeregelde frequentie) blijft buiten schot."""
+    N = 16384
+    ZEKER = 38                                    # zo vaak gezien (× 0,34 s) = storing
+
+    def __init__(self, naam_f=None):
+        self.naam_f = naam_f                      # vaste frequentie in Hz, voor de melding
+        self.venster = np.blackman(self.N)
+        self.freq = np.fft.fftfreq(self.N, 1.0 / FA)
+        self.reset()
+
+    def reset(self):
+        self.buf = np.zeros(0, np.complex64)
+        self.fase = 0.0
+        self.spec = None
+        self.lijnen = []                          # [f, gezien, gemist, fase, filterstand]
+
+    def __call__(self, breed, y, dop):
+        """breed: 48 kHz-signaal vóór het smalle filter (om te leren); y: na het filter. Geeft y zonder storing."""
+        n = len(y)
+        draai = np.exp(1j * (self.fase + 2 * np.pi * dop / FA * np.arange(1, n + 1)))
+        self.fase = float((self.fase + 2 * np.pi * dop / FA * n) % (2 * np.pi))
+        self.buf = np.concatenate((self.buf, (breed * draai).astype(np.complex64)))
+        while len(self.buf) >= self.N:
+            self._leer(self.buf[:self.N], dop)
+            self.buf = self.buf[self.N:]
+        uit = None
+        for lijn in self.lijnen:
+            if lijn[1] < self.ZEKER:
+                continue
+            w = 2 * np.pi * lijn[0] / FA
+            osc = np.exp(1j * (lijn[3] + w * np.arange(1, n + 1)))
+            lijn[3] = float((lijn[3] + w * n) % (2 * np.pi))
+            if abs(lijn[0] - dop) > 9500:
+                lijn[4] = np.zeros(1, complex)
+                continue
+            if uit is None:
+                uit = y * draai
+            k = 1 - np.exp(-2 * np.pi * 40.0 / FA)
+            lp, lijn[4] = lfilter([k], [1.0, k - 1.0], uit * np.conj(osc), zi=lijn[4])
+            uit = uit - lp * osc
+        return y if uit is None else uit * np.conj(draai)
+
+    def _leer(self, x, dop):
+        p = np.abs(np.fft.fft(x * self.venster)) ** 2
+        self.spec = p if self.spec is None else 0.7 * self.spec + 0.3 * p
+        mag = np.abs(self.freq - dop) < 20_000
+        ruis = float(np.median(self.spec[mag])) + 1e-30
+        s = np.where(mag & (np.abs(self.freq - dop) > 600), self.spec, 0.0)
+        gezien = []
+        for _ in range(6):
+            i = int(np.argmax(s))
+            if s[i] < 250 * ruis:
+                break
+            bij = np.abs(self.freq - self.freq[i]) < 12
+            gezien.append(float((self.freq[bij] * self.spec[bij]).sum() / self.spec[bij].sum()))
+            s[np.abs(self.freq - self.freq[i]) < 60] = 0.0
+        for lijn in self.lijnen:
+            d = [g for g in gezien if abs(g - lijn[0]) < 20]
+            if d:
+                g = min(d, key=lambda q: abs(q - lijn[0]))
+                gezien.remove(g)
+                lijn[0] += 0.3 * (g - lijn[0])
+                lijn[1] += 1
+                lijn[2] = 0
+                if lijn[1] == self.ZEKER:
+                    waar = f"{(self.naam_f + lijn[0]) / 1e6:.4f} MHz" if self.naam_f else f"{lijn[0]:+.0f} Hz"
+                    print(f"SSTV: vaste storing op {waar} – wordt weggefilterd", flush=True)
+            elif 600 < abs(lijn[0] - dop) < 20_000:
+                lijn[2] += 1
+        self.lijnen = [q for q in self.lijnen if q[2] < (130 if q[1] >= self.ZEKER else 4)]
+        for g in gezien[:max(0, 8 - len(self.lijnen))]:
+            self.lijnen.append([g, 1, 0, 0.0, np.zeros(1, complex)])
 
 
 # ---------------------------------------------------------------- testgeluid
@@ -211,7 +297,8 @@ class Robot36Decoder:
 
     def _snoei(self):
         # tijdens een beeld alles bewaren (36 s, ± 2 MB): aan het eind wordt het opnieuw gelezen
-        houd = (int(self._regel_pos(0)) if self.toestand == "beeld" else min(self.zoek_v, self.zoek_s)) - int(2 * FS)
+        houd = (int(self._regel_pos(0)) if self.toestand == "beeld" else
+                min(self.zoek_v, max(self.zoek, self.eind - TERUG_S * FS))) - int(2 * FS)
         weg = houd - self.basis
         if weg > FS:
             self.f = self.f[weg:]
@@ -236,10 +323,15 @@ class Robot36Decoder:
             if not self._zoek_vis():
                 self._zoek_syncs()
         if self.toestand == "beeld":
-            while self.toestand == "beeld" and self._regel_pos(self.regel) + (REGEL + 6) * MS < self.eind:
+            for _ in range(8):                     # hooguit 8 regels per keer: bij terugkijken haalt hij zo rustig in
+                if self.toestand != "beeld" or not self._regel_klaar():
+                    break
                 self._lees_regel()
             if self.toestand == "beeld" and self._signaal_zwak():
                 self._zoek_vis()                   # begint er intussen een nieuw beeld (VIS)? Dan dat volgen
+
+    def _regel_klaar(self):
+        return self._regel_pos(self.regel) + (REGEL + 6) * MS < self.eind
 
     def _zoek_vis(self):
         """VIS: 1900 (300 ms) · 1200 (10 ms) · 1900 (300 ms) · 1200 (30 ms) · 8 bits · 1200. True = gevonden."""
@@ -247,9 +339,11 @@ class Robot36Decoder:
         self.zoek_v = max(self.zoek_v, self.zoek)
         if self.eind - self.zoek_v < nodig + int(320 * MS):
             return False
-        f = self.f
+        # alleen het nieuwe stuk bekijken (de buffer is lang)
+        basis = max(self.zoek_v - int(320 * MS), self.basis)
+        f = self.f[basis - self.basis:]
         # gladgestreken toonhoogte, dan zoeken naar de overgang 1900 → 1200 (de korte "break")
-        start = max(self.zoek_v, self.basis + int(300 * MS)) - self.basis
+        start = max(self.zoek_v, basis + int(300 * MS)) - basis
         stop = len(f) - nodig
         if stop <= start:
             return False
@@ -268,10 +362,10 @@ class Robot36Decoder:
             j = i
             while j > i - stap * 2 and j > 0 and gem10[j - 1] < 1550:
                 j -= 1
-            na = self._gem(self.basis + j + int(40 * MS), self.basis + j + int(300 * MS))
+            na = self._gem(basis + j + int(40 * MS), basis + j + int(300 * MS))
             if not (1800 < na < 2000):
                 continue
-            sb = self.basis + j + int(310 * MS)              # startbit
+            sb = basis + j + int(310 * MS)              # startbit
             if not (1100 < self._gem(sb + 5 * MS, sb + 25 * MS) < 1300):
                 continue
             bits = []
@@ -293,7 +387,7 @@ class Robot36Decoder:
                 self._klaar(tot=self._regel_op(sb - 610 * MS))      # het vorige beeld afronden
             self._begin(sb + 300 * MS, "VIS")
             return True
-        self.zoek_v = self.basis + stop
+        self.zoek_v = basis + stop
         return False
 
     def _sync_op(self, pos):
@@ -328,40 +422,68 @@ class Robot36Decoder:
         return beste
 
     def _zoek_syncs(self):
-        """Geen VIS gehoord (bijv. het ISS kwam halverwege een beeld op): 5 syncpulsen op 150 ms."""
-        f = self.f
-        self.zoek_s = max(self.zoek_s, self.zoek)
-        if self.eind - self.zoek_s < int(5 * REGEL * MS + 50 * MS):
+        """Geen VIS gehoord (ruis, of het ISS kwam halverwege op): het regelritme zoeken. De laatste 44
+        regels worden op elkaar gelegd (150 ms); syncpulsen vallen dan samen, ruis en beeld niet. Zo is een
+        beeld ook te vinden als losse pulsen in de ruis verdwijnen. Daarna terugkijken naar het begin."""
+        lijn = int(REGEL * MS)
+        nodig = (VOUW + 1) * lijn
+        self.zoek_s = max(self.zoek_s, self.zoek + nodig)
+        if self.eind < self.zoek_s:
             return
+        self.zoek_s = self.eind + int(1.5 * FS)
+        p0 = self.eind - nodig
+        g = (self.f[p0 - self.basis:] < 1350).astype(np.float64)
         k = int(8 * MS)
-        start = self.zoek_s - self.basis
-        laag = (f < 1350).astype(np.float64)
-        c = np.concatenate(([0.0], np.cumsum(laag)))
-        aandeel = (c[k:] - c[:-k]) / k
-        stop = len(f) - int(4 * REGEL * MS + 20 * MS)
-        if stop <= start:
+        c = np.concatenate(([0.0], np.cumsum(g)))
+        deel = ((c[k:] - c[:-k]) / k)[:VOUW * lijn].reshape(VOUW, lijn)
+        prof = deel.mean(0)
+        i = int(np.argmax(prof))
+        afst = np.abs((np.arange(lijn) - i + lijn // 2) % lijn - lijn // 2)
+        rest = prof[afst > 15 * MS]
+        z = (prof[i] - rest.mean()) / (rest.std() + 0.01)
+        if z < VOUW_Z or prof[i] - rest.mean() < 0.2:
             return
-        kand = start + np.flatnonzero(aandeel[start:stop] >= 0.85)
-        verder = start
-        for i in kand:
-            if i < verder:
-                continue
-            verder = i + int(20 * MS)
-            # links uitlijnen op het begin van de puls (hooguit 3 ms terug)
-            j = i
-            while j > i - int(3 * MS) and j > 0 and f[j - 1] < 1350:
-                j -= 1
-            p0 = self.basis + j
-            goed = all(min(self._sync_op(p0 + n * REGEL * MS + d * MS) for d in (-1, 0, 1)) < 160 for n in range(1, 5))
-            if goed and self._sync_op(p0) < 160:
-                # liggen de pulsen op scheidingstonen die bij een Robot 36-regel horen?
-                sep = self._gem(p0 + 101 * MS, p0 + 104 * MS)
-                if abs(sep - 1500) < 200 or abs(sep - 2300) < 200:
-                    oneven = abs(sep - 2300) < 200
-                    self._begin(p0, "sync", regel=1 if oneven else 0)
-                    print("SSTV: Robot 36 opgepikt zonder VIS (halverwege begonnen?)", flush=True)
-                    return
-        self.zoek_s = self.basis + stop
+        self._terugkijken(float(p0 + i) - 0.5 * MS)
+
+    def _terugkijken(self, p):
+        """p = plek van een syncpuls. Zoek terug waar dit beeld begon en begin daar met lezen."""
+        lijn = REGEL * MS
+        nu = int((self.eind - p) / lijn)
+        eerste = max(nu - H + 1, int(np.ceil((max(self.zoek, self.basis + 10 * MS) - p) / lijn)))
+        # syncpulsen op het ritme, van nu terug; de plek schuift mee (klokverschil)
+        plek, q = {}, p
+        for n in range(nu - 1, eerste - 1, -1):
+            f = self._flank(q + n * lijn)
+            if f is not None and abs(f - (q + n * lijn)) < 3 * MS and self._sync_op(f) < 200:
+                plek[n] = f
+                q += 0.2 * (f - (q + n * lijn))
+        begin = None
+        for n in sorted(plek):                    # begin: vanaf hier minstens 4 pulsen in 12 regels
+            if sum(1 for m in range(n, n + 12) if m in plek) >= 4:
+                begin = n
+                break
+        if begin is None:
+            return
+        # de herkenningstoon (VIS) past precies vóór regel 0: in ruis is hij op die plekken wél te vinden
+        beste, waar = 0.0, None
+        for n in range(begin, eerste - 1, -1):
+            s = self._vis_score(plek[begin] + (n - begin) * lijn)
+            if s > beste:
+                beste, waar = s, n
+        print(f"SSTV: Robot 36 opgepikt zonder herkenningstoon, {nu - begin} regels teruggelezen", flush=True)
+        if beste >= 0.6:
+            self._begin(plek[begin] + (waar - begin) * lijn, "VIS")
+        else:
+            self._begin(plek[begin], "sync")
+
+    def _vis_score(self, pos):
+        """Hoeveel van de herkenningstoon (VIS, 910 ms) past er vlak vóór pos? 0..1"""
+        a = int(pos - 910 * MS) - self.basis
+        if a < 0:
+            return 0.0
+        k = int(10 * MS)
+        g = np.median(self.f[a:a + 91 * k].reshape(91, k), axis=1)
+        return float(np.mean(np.abs(g - VIS_PATROON) < 110))
 
     def _begin(self, pos, hoe, regel=0):
         self.toestand = "beeld"
@@ -380,6 +502,7 @@ class Robot36Decoder:
         self.geen_sync = 0
         self.herlezen = False
         self.kleur_stem = 0                       # > 0: even regels zijn R-Y (zoals het hoort)
+        self.boven = 0                            # zoveel regels bovenaan ontbreken (begin gemist)
         self._png_regel = -1
 
     def _signaal_zwak(self):
@@ -419,9 +542,6 @@ class Robot36Decoder:
                 self._inhoud(q)
         self._inhoud(n, stem=True)
         self.regel += 1
-        if self.geen_sync >= GEEN_SYNC_STOP and self.goede_syncs < MIN_SYNCS and self.hoe != "VIS":
-            self._klaar()                          # toch geen beeld (ruis leek op syncpulsen): verder zoeken
-            return
         if self.regel >= H:
             self._klaar()
 
@@ -511,10 +631,15 @@ class Robot36Decoder:
 
     def _klaar(self, onvolledig=False, tot=None):
         """Beeld afronden. tot = tot hier hoort het bij dit beeld (er begon al een nieuw)."""
+        while onvolledig and self.regel < H and self._regel_klaar():
+            self._lees_regel()                     # wat nog in de buffer zit ook lezen
+            if self.toestand != "beeld":
+                return                             # was net compleet en is al bewaard
         regels = self.regel if tot is None else min(self.regel, tot)
         laatste = self.syncs[-1][0] if self.syncs else 0
         if self.hoe != "VIS":
             regels = min(regels, laatste + 2)      # zonder VIS weten we niet waar het beeld eindigt: na de laatste sync
+            regels = self._onderaan(regels)
         self.toestand = "zoek"
         self.zoek = int(self._regel_pos(regels)) if regels else self.zoek
         if regels < 40 or self.goede_syncs < MIN_SYNCS:
@@ -522,12 +647,12 @@ class Robot36Decoder:
             return
         self._pas_aan(alles=True)                  # alles nog een keer lezen, met alle syncpulsen samen
         self.beeld[:] = 0
-        for q in range(regels):
+        for q in range(self.boven, regels):
             self._inhoud(q)
         self.regel = regels
         self._png = None
         self._png_regel = regels
-        if regels < H or laatste < H - GEEN_SYNC_STOP:
+        if regels < H or self.boven or laatste < H - GEEN_SYNC_STOP:
             onvolledig = True
         pad = None
         if self.map:
@@ -547,6 +672,30 @@ class Robot36Decoder:
             except OSError as e:
                 print("SSTV: bewaren mislukt:", e, flush=True)
         print(f"SSTV: beeld klaar ({regels} regels, {self.goede_syncs} syncpulsen)" + (f" → {pad}" if pad else ""), flush=True)
+
+    def _onderaan(self, regels):
+        """Begin gemist, maar het einde wel gehoord (goede syncpulsen die ineens ophouden)? Dan hoort de
+        laatste regel onderaan het beeld: alles zoveel regels omlaag schuiven."""
+        if regels >= H or not self.syncs:
+            return regels
+        # ruis lijkt soms toevallig op een syncpuls: alleen die precies op het ritme liggen tellen mee
+        self._pas_aan(alles=True)
+        n = {a for a, p in self.syncs if abs(p - self._regel_pos(a)) < 1.0 * MS}
+        beste, laatste = 0, None
+        for a in n:                               # waar gaat "bijna elke regel goed" over in "niets meer"?
+            voor = sum(1 for m in range(a - 11, a + 1) if m in n)
+            na = sum(1 for m in range(a + 1, a + 25) if m in n)
+            if voor >= 9 and na <= 4 and voor - na > beste:
+                beste, laatste = voor - na, a
+        if laatste is None or self.regel < laatste + 13:
+            return regels
+        d = H - 1 - laatste
+        self.syncs = [(a + d, b) for a, b in self.syncs if a <= laatste]
+        self.t0 -= d * self.periode
+        if d % 2:
+            self.kleur_stem = -self.kleur_stem
+        self.boven = d
+        return H
 
     # ---- voor het paneel
     def png_nu(self):

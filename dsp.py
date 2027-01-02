@@ -268,6 +268,8 @@ class Ontvanger:
         self.dschf_aan = False
         self.sstv = sstv_mod.Robot36Decoder(os.path.join(paden.BASIS, "sstv"), "ISS")   # ISS-plaatjes (Robot 36)
         self.sstv_aan = False
+        self.sstv_dop = 0                        # doppler waarop nu ontvangen wordt (Hz)
+        self.sstv_filter = sstv_mod.DraaggolfFilter(iss_mod.F_SSTV)     # vaste storing in de buurt weghalen
         self.fm_altijd_open = False           # ISS: squelch altijd open (het signaal is vaak zwak)
         self.nco_fase = 0.0
         self.mode = None
@@ -451,6 +453,8 @@ class Ontvanger:
             a = self._hoogdoorlaat(a)
             audio = a.astype(np.float32)
         elif self.mode == "FM":
+            if self.sstv_aan:
+                y = self.sstv_filter(b, y, self.sstv_dop)
             return (self._fm(y) * volume).astype(np.float32)
         else:
             if self.mode == "CW":
